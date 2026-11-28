@@ -382,13 +382,15 @@ class ReviewFramesRewardTests(TransactionTestCase):
             follow=True,
         )
 
-    def test_new_review_rewards_frames_and_displays_notification(self):
+    def test_new_review_rewards_frames_with_a_bell_notification_and_no_toast(self):
         response = self.submit_review("First review")
 
         self.user.refresh_from_db()
         self.assertEqual(self.user.user_frames, 101)
-        self.assertContains(response, "+100 Frames")
-        self.assertContains(response, "frames-reward")
+        self.assertNotContains(response, "+100 Frames")
+        self.assertNotContains(response, "frames-reward")
+        notification = Notification.objects.get(recipient=self.user)
+        self.assertEqual((notification.kind, notification.amount), ("frames", 100))
 
     def test_editing_review_does_not_reward_frames_again(self):
         self.submit_review("First review")

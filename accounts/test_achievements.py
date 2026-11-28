@@ -17,6 +17,7 @@ from django.contrib.messages import SUCCESS
 from accounts.models import Achievement, User, UserAchievement
 from accounts.services.achievements import REVIEW_OR_TREAT_CODE, award_review_or_treat
 from movies.models import Movie, Review
+from notifications.models import Notification
 
 
 UTC5 = dt_timezone(timedelta(hours=5))
@@ -136,9 +137,11 @@ class ReviewOrTreatFormTests(TransactionTestCase):
         self.assertEqual(UserAchievement.objects.count(), 1)
         response = self.client.get(response.url)
         messages = list(get_messages(response.wsgi_request))
-        self.assertEqual(len(messages), 2)
-        self.assertTrue(any('frames-reward' in m.tags.split() for m in messages))
-        self.assertTrue(any({'success','halloween-award-earned',REVIEW_OR_TREAT_CODE} <= set(m.tags.split()) for m in messages))
+        # Frames now go to the notification bell; the achievement toast is the only message.
+        self.assertEqual(len(messages), 1)
+        self.assertTrue({'success','halloween-award-earned',REVIEW_OR_TREAT_CODE} <= set(messages[0].tags.split()))
+        frames = Notification.objects.get(recipient=self.user, kind='frames')
+        self.assertEqual(frames.amount, 100)
         self.assertContains(response, 'data-halloween-award')
         self.assertContains(response, 'data-src="/static/images/halloween/jigsaw_boo.jpg"')
         self.assertNotContains(response, ' src="/static/images/halloween/jigsaw_boo.jpg"')
@@ -239,7 +242,7 @@ class ReviewOrTreatFormTests(TransactionTestCase):
         self.assertIn('data-halloween-award', render(tags))
         self.assertNotIn('data-halloween-award', render(f'not-halloween-award-earned {REVIEW_OR_TREAT_CODE}'))
         self.assertNotIn('data-halloween-award', render(f'halloween-award-earned {REVIEW_OR_TREAT_CODE}-fake'))
-        self.assertNotIn('data-halloween-award', render('frames-reward'))
+        self.assertNotIn('data-halloween-award', render('success'))
 
 
 @skipUnless(connection.vendor == 'postgresql', 'Real concurrent award checks require isolated PostgreSQL')

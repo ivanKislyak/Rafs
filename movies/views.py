@@ -191,9 +191,6 @@ def make_review_form(request, movie_id):
                 if is_new_review and not request.user.movies.filter(id=movie_id).exists():
                     request.user.movies.add(movie)
                     award_frames(request.user, 100)
-                    transaction.on_commit(lambda: messages.success(
-                        request, _("+100 Frames"), extra_tags="frames-reward",
-                    ))
                 review.save()
                 award, created = award_review_or_treat(review, previous_text)
                 if created:
