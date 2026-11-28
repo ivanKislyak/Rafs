@@ -90,29 +90,13 @@ images are never downloaded. See css/halloween.css for the handoff.
                  aria-live="polite"
                  aria-atomic="true">
                 {% for message in messages %}
-                    <aside class="site-toast{% if 'frames-reward' in message.tags %} site-toast--frames{% endif %}"
+                    <aside class="site-toast"
                            data-site-toast
                            data-toast-tags="{{ message.tags }}"
                            role="status">
-                        {% if "frames-reward" in message.tags %}
-                            <div class="site-toast-frame-icon"
-                                 data-toast-particle-origin
-                                 aria-hidden="true">
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                            </div>
-                            <div class="site-toast-copy">
-                                <span class="site-toast-kicker">{% translate "Awarded" %}</span>
-                                <strong class="site-toast-title">{{ message }}</strong>
-                                <span class="site-toast-caption">{% translate "For a New Review" %}</span>
-                            </div>
-                        {% else %}
-                            <div class="site-toast-copy">
-                                <strong class="site-toast-title">{{ message }}</strong>
-                            </div>
-                        {% endif %}
+                        <div class="site-toast-copy">
+                            <strong class="site-toast-title">{{ message }}</strong>
+                        </div>
                         <button class="site-toast-close"
                                 type="button"
                                 data-toast-close
