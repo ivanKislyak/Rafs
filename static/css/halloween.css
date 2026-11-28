@@ -215,13 +215,6 @@ html[data-event="halloween-2026"] .wd-search-submit-spinner {
 html[data-event="halloween-2026"] .site-toast {
   background: var(--color-surface);
 }
-html[data-event="halloween-2026"] .site-toast-frame-icon {
-  border-color: var(--color-border);
-  background: var(--color-accent-glow);
-}
-html[data-event="halloween-2026"] :is(.site-toast-frame-icon span, .frames-flight-square) {
-  box-shadow: none;
-}
 
 html[data-event="halloween-2026"] .register-page {
   background: var(--color-bg);
