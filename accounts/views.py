@@ -11,14 +11,14 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Case, Count, IntegerField, OuterRef, Prefetch, Subquery, Value, When
+from django.db.models import BooleanField, Case, Count, Exists, IntegerField, OuterRef, Prefetch, Subquery, Value, When
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.formats import get_format
 
 from movies.models import (
-    KindChoice, Playlist, PlaylistItem, Review, ReviewReply, WatchStatus,
+    KindChoice, Playlist, PlaylistItem, Review, ReviewReply, SavedPlaylist, WatchStatus,
     PLAYLIST_NAME_MAX_LENGTH,
 )
 from movies.utils import url_template
@@ -117,8 +117,14 @@ def profile(request, username):
     playlists = Playlist.objects.filter(owner=profile_user)
     if not is_owner:
         playlists = playlists.filter(is_public=True)
+    if request.user.is_authenticated and not is_owner:
+        # Bookmark state on someone else's profile: one EXISTS per row, in the same query.
+        is_saved = Exists(SavedPlaylist.objects.filter(user=request.user, playlist=OuterRef("pk")))
+    else:
+        is_saved = Value(False, output_field=BooleanField())
     playlists = list(
         playlists.annotate(
+            is_saved=is_saved,
             movies_count=Count("items"),
             favourite_first=Case(
                 When(kind=KindChoice.FAVOURITE, then=Value(0)),
