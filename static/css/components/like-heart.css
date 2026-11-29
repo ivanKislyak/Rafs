@@ -80,6 +80,15 @@
   pointer-events: none;
 }
 
+/* Bookmark variant over a playlist cover (accounts/profile.html + movies/js/playlist-bookmarks.js).
+ * Its saved state comes with the page, so while a request runs it stays visible instead of hiding.
+ * pointer-events must stay on: the chip sits over the card link, and a click must not fall through to it. */
+.like-heart--bookmark:disabled {
+  opacity: 1;
+  pointer-events: auto;
+  cursor: progress;
+}
+
 .like-heart.is-popping svg {
   animation: like-heart-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
 }

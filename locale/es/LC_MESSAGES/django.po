@@ -2364,3 +2364,8 @@ msgstr "Notificaciones"
 #: notifications/templates/notifications/_bell.html
 msgid "Show more"
 msgstr "Mostrar más"
+
+#: accounts/templates/accounts/profile.html
+#, python-format
+msgid "Save %(name)s to the library"
+msgstr "Guardar «%(name)s» en la biblioteca"

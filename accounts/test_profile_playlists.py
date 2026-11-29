@@ -59,3 +59,40 @@ class ProfilePlaylistSavedStateTests(TestCase):
                 SavedPlaylist.objects.create(user=self.viewer, playlist=playlist)
         self.assertEqual(len(self.playlists()), 6)
         self.assertEqual(count_queries(), with_two)
+
+
+class ProfilePlaylistBookmarkMarkupTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+        self.owner = User.objects.create_user(username="curator", email="curator@example.com")
+        self.viewer = User.objects.create_user(username="visitor", email="visitor@example.com")
+        self.saved = Playlist.objects.create(owner=self.owner, name="Saved one", is_public=True)
+        self.unsaved = Playlist.objects.create(owner=self.owner, name="Not saved", is_public=True)
+        SavedPlaylist.objects.create(user=self.viewer, playlist=self.saved)
+        self.url = reverse("profile", args=[self.owner.username])
+
+    def bookmarks(self):
+        html = self.client.get(self.url).content.decode()
+        return html.count("data-playlist-bookmark"), html
+
+    def test_someone_elses_profile_has_a_bookmark_per_playlist_with_its_state(self):
+        self.client.force_login(self.viewer)
+        count, html = self.bookmarks()
+        self.assertEqual(count, 2)
+        save_url = reverse("movies:playlist_save_api", kwargs={"pl_external_id": self.saved.external_id})
+        saved_button = html[html.index(f'data-save-url="{save_url}"'):]
+        self.assertIn('aria-pressed="true"', saved_button[:300])
+        unsave_url = reverse("movies:playlist_save_api", kwargs={"pl_external_id": self.unsaved.external_id})
+        unsaved_button = html[html.index(f'data-save-url="{unsave_url}"'):]
+        self.assertIn('aria-pressed="false"', unsaved_button[:300])
+        self.assertIn("movies/js/playlist-bookmarks.js", html)
+
+    def test_own_profile_and_guests_have_no_bookmarks(self):
+        count, html = self.bookmarks()
+        self.assertEqual(count, 0)
+        self.assertNotIn("playlist-bookmarks.js", html)
+        self.client.force_login(self.owner)
+        count, html = self.bookmarks()
+        self.assertEqual(count, 0)
+        self.assertNotIn("playlist-bookmarks.js", html)

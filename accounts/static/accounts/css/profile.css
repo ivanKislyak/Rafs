@@ -947,6 +947,23 @@
   display: none;
 }
 
+/* Someone else's profile: card link plus its bookmark (.like-heart--bookmark) over the cover. */
+.profile-playlist-item {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+.profile-playlists-error {
+  margin: 0 0 12px;
+  color: var(--color-accent);
+  font-size: 0.9rem;
+}
+
+.profile-playlists-error[hidden] {
+  display: none;
+}
+
 .profile-playlist-card {
   display: grid;
   gap: 10px;

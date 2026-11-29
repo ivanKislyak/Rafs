@@ -229,7 +229,11 @@
                      data-api-url="{% url 'movies:playlist_create_api' %}"
                      data-playlist-page-template="{{ playlist_page_template }}"
                      data-msg-create-error="{% translate 'Could not create the playlist' %}"
-                     data-msg-cover-type="{% translate 'Choose an image file' %}">
+                     data-msg-cover-type="{% translate 'Choose an image file' %}"
+                     data-msg-save-error="{% translate 'Could not save the playlist' %}"
+                     data-msg-unsave-error="{% translate 'Could not remove the playlist from the library' %}"
+                     data-label-save="{% translate 'Save' %}"
+                     data-label-saved="{% translate 'Saved' %}">
                 <div class="profile-section-heading">
                     <div>
                         <p class="profile-eyebrow">{% translate "Collections" %}</p>
@@ -250,6 +254,9 @@
                         <span class="profile-section-count">{{ playlists|length }}</span>
                     {% endif %}
                 </div>
+                {% if user.is_authenticated and not is_owner %}
+                    <p class="profile-playlists-error" data-bookmark-error role="alert" hidden></p>
+                {% endif %}
                 <div class="profile-playlist-grid" data-playlists-list>
                     {% if is_owner %}
                         <button class="profile-playlist-new"
@@ -266,6 +273,8 @@
                     {% endif %}
                     {% for playlist in playlists %}
                         {% with first_movie=playlist.cover_items.0.movie %}
+                            {# Someone else's profile: the bookmark is a sibling of the card link, like the movie heart. #}
+                            {% if user.is_authenticated and not is_owner %}<div class="profile-playlist-item">{% endif %}
                             <a class="profile-playlist-card"
                                href="{% url 'movies:playlist' playlist.external_id %}"
                                data-playlist-id="{{ playlist.external_id }}">
@@ -324,6 +333,20 @@
                                     </span>
                                 </span>
                             </a>
+                            {% if user.is_authenticated and not is_owner %}
+                                <button class="like-heart like-heart--bookmark"
+                                        type="button"
+                                        data-playlist-bookmark
+                                        data-save-url="{% url 'movies:playlist_save_api' pl_external_id=playlist.external_id %}"
+                                        aria-pressed="{{ playlist.is_saved|yesno:'true,false' }}"
+                                        aria-label="{% blocktranslate with name=playlist.display_name %}Save {{ name }} to the library{% endblocktranslate %}"
+                                        title="{% if playlist.is_saved %}{% translate 'Saved' %}{% else %}{% translate 'Save' %}{% endif %}">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                        <path d="M6 4h12v17l-6-4-6 4Z"></path>
+                                    </svg>
+                                </button>
+                                </div>
+                            {% endif %}
                         {% endwith %}
                     {% endfor %}
                 </div>
@@ -444,6 +467,9 @@
 {% endblock %}
 {% block extra_js %}
     <script src="{% static 'accounts/js/profile-library.js' %}" defer></script>
+    {% if user.is_authenticated and not is_owner %}
+        <script src="{% static 'movies/js/playlist-bookmarks.js' %}" defer></script>
+    {% endif %}
     {% if is_owner %}
         <script src="{% static 'movies/js/profile-playlists.js' %}" defer></script>
     {% endif %}
