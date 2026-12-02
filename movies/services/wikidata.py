@@ -1,6 +1,7 @@
 import requests
 import json
 import re
+from core.perf import retry_on
 
 LANGUAGES = ["ru", "en", "uk", "kk", "es", "de"]
 WIKIDATA_SPARQL_URL = "https://query.wikidata.org/sparql"
@@ -10,6 +11,10 @@ DEFAULT_HEADERS = {
     "User-Agent": USER_AGENT
 }
 
+@retry_on(
+    requests.exceptions.Timeout,
+    requests.exceptions.ConnectionError, 
+    attempts=3)
 def fetch_movie_raw(qid: str) -> dict:
     if not qid.startswith("Q") or not qid[1:].isdigit():
         raise ValueError("qid is an invalid value")
