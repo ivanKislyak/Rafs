@@ -12,6 +12,8 @@ from rest_framework.test import APITestCase
 from accounts.models import User
 from movies.models import Movie, Playlist, PlaylistItem, SavedPlaylist
 
+from core.perf import QueryBudget
+
 EXCHANGES = []
 
 
@@ -149,11 +151,8 @@ class SavedPlaylistTests(RecordingMixin, APITestCase):
             self.client.get(self.library_url())
         for p in playlists[2:]:
             SavedPlaylist.objects.create(user=self.fan, playlist=p)
-        with CaptureQueriesContext(connection) as big:
+        with QueryBudget(len(small)):
             self.client.get(self.library_url())
-        self.assertEqual(len(big), len(small),
-                         f"2 playlists took {len(small)} queries, 8 took {len(big)}. This is N+1: the owner and "
-                         "the movie count are fetched one by one. Use select_related + annotate(Count(...)).")
 
     def test_11_playlist_deleted(self):
         """Deleting a playlist deletes its saves as well"""
