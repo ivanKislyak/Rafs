@@ -236,6 +236,27 @@ AUTH_USER_MODEL = "accounts.User"
 # Celery config
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "")
 
+# Cache
+# CACHE_URL is a separate Redis database (redis://127.0.0.1:6381/1): /0 is the Celery broker.
+# Empty CACHE_URL -> LocMemCache. Tests (manage.py test) always use LocMemCache,
+# so they never read or clear the cache of the live site.
+CACHE_URL = os.getenv("CACHE_URL", "").strip()
+if CACHE_URL and "test" not in sys.argv:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": CACHE_URL,
+            "KEY_PREFIX": "rafs",
+        }
+    }
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "KEY_PREFIX": "rafs",
+        }
+    }
+
 # Email: Resend SMTP. The key lives only in .env (API_RESEND).
 # Console by default: this server is also production, so real sending is switched on
 # from .env (EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend), not in code.
