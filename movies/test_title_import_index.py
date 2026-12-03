@@ -21,6 +21,11 @@ from movies.test_title_import import FreshCacheTestCase, matrix_api
 MODULE = "movies.services.title_import"
 
 
+def import_callbacks(callbacks):
+    """on_commit callbacks of the import itself: saving a Movie also queues cache resets (movies.cache_signals)."""
+    return [callback for callback in callbacks if callback.__module__ != "movies.cache_signals"]
+
+
 class IndexScheduleTests(FreshCacheTestCase):
     def test_indexes_the_title_then_new_people_and_studios_after_commit(self):
         order = []
@@ -31,8 +36,9 @@ class IndexScheduleTests(FreshCacheTestCase):
             with self.captureOnCommitCallbacks(execute=False) as callbacks:
                 result = import_tmdb("movie", 603, api=matrix_api())
             self.assertEqual(order, [], "Indexing must wait for the commit")
-            self.assertEqual(len(callbacks), 1)
-            callbacks[0]()
+            index_callbacks = import_callbacks(callbacks)
+            self.assertEqual(len(index_callbacks), 1)
+            index_callbacks[0]()
         self.assertEqual(order, [("movie", [result.movie.pk]), ("persons",), ("studios",)])
         self.assertEqual(result.warnings, [])
 
@@ -41,7 +47,7 @@ class IndexScheduleTests(FreshCacheTestCase):
                 patch(f"{MODULE}.refresh_movie_documents") as refresh:
             with self.captureOnCommitCallbacks(execute=True) as callbacks:
                 import_tmdb("movie", 603, api=matrix_api())
-        self.assertEqual(callbacks, [])
+        self.assertEqual(import_callbacks(callbacks), [])
         refresh.assert_not_called()
 
     def test_vendor_check_follows_the_connection(self):
@@ -66,7 +72,7 @@ class IndexScheduleTests(FreshCacheTestCase):
             with self.captureOnCommitCallbacks(execute=True) as callbacks:
                 with self.assertRaises(title_import.StaffImportError):
                     import_tmdb("movie", 603, api=matrix_api())
-        self.assertEqual(callbacks, [])
+        self.assertEqual(import_callbacks(callbacks), [])
         refresh.assert_not_called()
 
 

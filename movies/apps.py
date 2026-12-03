@@ -8,4 +8,4 @@ class MoviesConfig(AppConfig):
     verbose_name = _("Movies")
 
     def ready(self):
-        from . import signals  # noqa: F401
+        from . import signals, cache_signals  # noqa: F401
