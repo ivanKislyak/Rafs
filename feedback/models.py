@@ -39,6 +39,7 @@ class Feedback(models.Model):
         default=False,
         verbose_name=_("Resolved")
     )
+    email_sent_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(
         auto_now_add=True, 
         verbose_name=_("Created at")
