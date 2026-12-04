@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 from dotenv import load_dotenv
 from django.utils.translation import gettext_lazy as _
+from celery.schedules import crontab
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -235,6 +236,18 @@ AUTH_USER_MODEL = "accounts.User"
 
 # Celery config
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "")
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {
+    'cleanup-read-notifications-daily': {
+        'task': 'notifications.tasks.cleanup_read_notifications',
+        'schedule': crontab(hour=14, minute=40),
+    },
+    
+    'resend-unsent-feedback-every-30-min': {
+        'task': 'feedback.tasks.resend_unsent_feedback',
+        'schedule': crontab(minute="*/30"),
+    },
+}
 
 # Cache
 # CACHE_URL is a separate Redis database (redis://127.0.0.1:6381/1): /0 is the Celery broker.
