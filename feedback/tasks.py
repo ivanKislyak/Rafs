@@ -1,15 +1,18 @@
 from celery import shared_task
 from django.conf import settings
 from django.core.mail import EmailMessage
+from django.urls import reverse
 from django.utils import timezone
+from datetime import timedelta
 from django.utils.text import Truncator
+
+from core.seo import PUBLIC_ORIGIN
 
 from .models import Feedback
 
-PUBLIC_ORIGIN = "https://rafs.app"
-
 
 def feedback_email_body(feedback):
+    """The message itself, then a labelled block with full links, so the team sees where it came from."""
     if feedback.user:
         author = feedback.user.username + (f" <{feedback.email}>" if feedback.email else "")
     else:
@@ -18,9 +21,11 @@ def feedback_email_body(feedback):
         "Type": feedback.get_kind_display(),
         "From": author,
         "Page": PUBLIC_ORIGIN + feedback.page_url if feedback.page_url else "—",
+        "Sent": timezone.localtime(feedback.created_at).strftime("%d.%m.%Y %H:%M"),
+        "Admin": PUBLIC_ORIGIN + reverse("admin:feedback_feedback_change", args=[feedback.pk]),
     }
     width = max(map(len, details)) + 1
-    lines = [f"{(label + ":").ljust(width)}  {value}" for label, value in details.items()]
+    lines = [f"{(label + ':').ljust(width)}  {value}" for label, value in details.items()]
     return "\n".join([feedback.message.strip(), "", "—" * 32, *lines])
 
 @shared_task(ignore_result=True, autoretry_for=(OSError,), max_retries=5, retry_backoff=True)
@@ -43,7 +48,7 @@ def send_feedback_email(feedback_id):
 
 @shared_task(ignore_result=True)
 def resend_unsent_feedback():
-    cutoff = timezone.now() - timezone.timedelta(minutes=10)
+    cutoff = timezone.now() - timedelta(minutes=10)
     feedback_ids = list(
         Feedback.objects.filter(
             email_sent_at__isnull=True,
