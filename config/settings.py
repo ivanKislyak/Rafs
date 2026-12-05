@@ -1,5 +1,6 @@
 import os
 import sys
+from datetime import timedelta
 from pathlib import Path
 from dotenv import load_dotenv
 from django.core.exceptions import ImproperlyConfigured
@@ -109,6 +110,7 @@ INSTALLED_APPS = [
     'parler',
     'rest_framework',
     'taggit',
+    'axes',
 
     # Local / project apps
     'accounts',
@@ -128,7 +130,30 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # Last, as django-axes asks: it turns a locked-out login into the lockout page.
+    'axes.middleware.AxesMiddleware',
 ]
+
+AUTHENTICATION_BACKENDS = [
+    # First: refuses a login while the client is locked out, before the password is checked.
+    'axes.backends.AxesStandaloneBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+# django-axes: brute-force protection for the login form (site and admin).
+# 10 failed logins -> 15 minutes of lockout. Counted per IP and per "username + IP",
+# never per username alone: otherwise anyone could lock a contest leader out of their
+# account by typing a wrong password for them.
+AXES_FAILURE_LIMIT = 10
+AXES_COOLOFF_TIME = timedelta(minutes=15)
+AXES_LOCKOUT_PARAMETERS = ["ip_address", ["username", "ip_address"]]
+# A successful login does NOT clear the failures: axes would also clear the per-IP
+# counter, so an attacker could log into their own account every 9 guesses and go on.
+AXES_RESET_ON_SUCCESS = False
+AXES_CLIENT_IP_CALLABLE = "core.client_ip.client_ip"
+AXES_LOCKOUT_CALLABLE = "accounts.lockout.lockout_response"
+# Failed attempts are kept (and expire after the cool-off); successful logins are not logged.
+AXES_DISABLE_ACCESS_LOG = True
 
 ROOT_URLCONF = 'config.urls'
 

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+{% block title %}
+    {% translate "Sign-in is paused" %}
+{% endblock %}
+{% block robots_meta %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'accounts/css/auth.css' %}">
+{% endblock %}
+{% block content %}
+    <section class="register-page login-page">
+        <div class="register-form login-form" role="alert">
+            <div class="register-form-header">
+                <h1>{% translate "Sign-in is paused" %}</h1>
+                <p>{% translate "There were too many failed attempts to log in from your connection." %}</p>
+            </div>
+            <div class="register-form-errors">{{ message }}</div>
+            <p class="register-form-login">
+                <a href="{% url 'core:home' %}">{% translate "Back to the home page" %}</a>
+            </p>
+        </div>
+    </section>
+{% endblock %}
