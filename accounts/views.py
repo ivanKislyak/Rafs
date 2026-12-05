@@ -114,7 +114,7 @@ def profile(request, username):
         for status_value, status_label in WatchStatus.StatusChoice.choices
     ]
     is_owner = request.user.is_authenticated and request.user.pk == profile_user.pk
-    playlists = profile_playlists(profile_user, request.user)
+    playlist_cards = profile_playlists(profile_user, request.user)
 
     return render(
         request,
@@ -128,7 +128,7 @@ def profile(request, username):
             "library_thousand_separator": get_format("THOUSAND_SEPARATOR"),
             "avatar_form": AvatarUpdateForm(instance=profile_user) if is_owner else None,
             "profile_sex_choices": User.SexChoice.choices if is_owner else (),
-            "playlists": playlists,
+            "playlist_cards": playlist_cards,
             "playlist_page_template": url_template("movies:playlist", pl_external_id="__ID__"),
             "playlist_name_max_length": PLAYLIST_NAME_MAX_LENGTH,
         },

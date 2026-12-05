@@ -5,6 +5,7 @@
 {% block title %}{{ profile_user.username }} · {% translate "Profile" %} · RAFS{% endblock %}
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'accounts/css/profile.css' %}">
+    <link rel="stylesheet" href="{% static 'accounts/css/profile-playlists.css' %}">
 {% endblock %}
 {% block content %}
     <main class="profile-page">
@@ -222,10 +223,12 @@
                 </div>
             </dialog>
         {% endif %}
-        {% if is_owner or playlists %}
+        {% if is_owner or playlist_cards %}
+            {# One list as in Spotify: own playlists and, on the own profile, the saved ones of other people. #}
             <section class="profile-section profile-playlists"
                      aria-labelledby="profile-playlists-title"
                      data-playlists
+                     data-is-owner="{{ is_owner|yesno:'true,false' }}"
                      data-api-url="{% url 'movies:playlist_create_api' %}"
                      data-playlist-page-template="{{ playlist_page_template }}"
                      data-msg-create-error="{% translate 'Could not create the playlist' %}"
@@ -233,28 +236,24 @@
                      data-msg-save-error="{% translate 'Could not save the playlist' %}"
                      data-msg-unsave-error="{% translate 'Could not remove the playlist from the library' %}"
                      data-label-save="{% translate 'Save' %}"
-                     data-label-saved="{% translate 'Saved' %}">
+                     data-label-unsave="{% translate 'Remove from saved' %}">
                 <div class="profile-section-heading">
                     <div>
                         <p class="profile-eyebrow">{% translate "Collections" %}</p>
                         <h2 id="profile-playlists-title">{% translate "Playlists" %}</h2>
                     </div>
-                    {% if is_owner %}
-                        {# Owner only: the playlists other people made and this user saved. #}
-                        <div class="profile-playlists-aside">
-                            <span class="profile-section-count">{{ playlists|length }}</span>
-                            <a class="profile-button profile-library-link" href="{% url 'movies:library' %}">
-                                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
-                                    <path d="M6 4h12v17l-6-4-6 4Z"></path>
-                                </svg>
-                                <span>{% translate "Library" %}</span>
-                            </a>
-                        </div>
-                    {% else %}
-                        <span class="profile-section-count">{{ playlists|length }}</span>
-                    {% endif %}
+                    <span class="profile-section-count" data-playlists-count>{{ playlist_cards|length }}</span>
                 </div>
-                {% if user.is_authenticated and not is_owner %}
+                {% if is_owner %}
+                    <div class="profile-playlist-filters"
+                         role="group"
+                         aria-label="{% translate 'Show playlists' %}">
+                        <button class="profile-playlist-filter" type="button" data-filter="all" aria-pressed="true">{% translate "All" %}</button>
+                        <button class="profile-playlist-filter" type="button" data-filter="own" aria-pressed="false">{% translate "Mine" context "playlists" %}</button>
+                        <button class="profile-playlist-filter" type="button" data-filter="saved" aria-pressed="false">{% translate "Saved" context "playlists" %}</button>
+                    </div>
+                {% endif %}
+                {% if user.is_authenticated %}
                     <p class="profile-playlists-error" data-bookmark-error role="alert" hidden></p>
                 {% endif %}
                 <div class="profile-playlist-grid" data-playlists-list>
@@ -271,37 +270,19 @@
                             </svg>
                         </button>
                     {% endif %}
-                    {% for playlist in playlists %}
-                        {% with first_movie=playlist.cover_items.0.movie %}
-                            {# Someone else's profile: the bookmark is a sibling of the card link, like the movie heart. #}
-                            {% if user.is_authenticated and not is_owner %}<div class="profile-playlist-item">{% endif %}
+                    {% for card in playlist_cards %}
+                        {# The bookmark and the author link are siblings of the card link, like the movie heart: no links inside links. #}
+                        <div class="profile-playlist-item"
+                             data-playlist-item
+                             data-source="{% if card.owner_username == profile_user.username %}own{% else %}saved{% endif %}">
                             <a class="profile-playlist-card"
-                               href="{% url 'movies:playlist' playlist.external_id %}"
-                               data-playlist-id="{{ playlist.external_id }}">
+                               href="{% url 'movies:playlist' card.external_id %}"
+                               data-playlist-id="{{ card.external_id }}">
                                 <span class="profile-playlist-cover-wrap">
-                                    {% if playlist.cover %}
+                                    {% if card.cover_image_url %}
+                                        {# A missing file removes itself and the icon below shows through. #}
                                         <img class="profile-playlist-cover"
-                                             src="{{ playlist.cover.url }}"
-                                             onerror="this.remove()"
-                                             loading="lazy"
-                                             decoding="async"
-                                             alt="">
-                                    {% elif playlist.kind == "FAVOURITE" %}
-                                        <img class="profile-playlist-cover"
-                                             src="{% static 'images/favPl.png' %}"
-                                             loading="lazy"
-                                             decoding="async"
-                                             alt="">
-                                    {% elif first_movie.cover and first_movie.image_exists %}
-                                        <img class="profile-playlist-cover"
-                                             src="{{ first_movie.cover.url }}"
-                                             onerror="this.remove()"
-                                             loading="lazy"
-                                             decoding="async"
-                                             alt="">
-                                    {% elif first_movie.cover_url %}
-                                        <img class="profile-playlist-cover"
-                                             src="{{ first_movie.cover_url|poster_size:'w342' }}"
+                                             src="{{ card.cover_image_url }}"
                                              onerror="this.remove()"
                                              loading="lazy"
                                              decoding="async"
@@ -314,7 +295,7 @@
                                 </span>
                                 <span class="profile-playlist-copy">
                                     <span class="profile-playlist-name">
-                                        {% if not playlist.is_public %}
+                                        {% if card.is_private %}
                                             <svg class="profile-playlist-lock"
                                                  viewBox="0 0 24 24"
                                                  width="14"
@@ -326,33 +307,59 @@
                                                 <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
                                             </svg>
                                         {% endif %}
-                                        <span>{{ playlist.display_name }}</span>
+                                        <span>{{ card.name }}</span>
                                     </span>
                                     <span class="profile-playlist-count">
-                                        {% blocktranslate count counter=playlist.movies_count %}{{ counter }} title{% plural %}{{ counter }} titles{% endblocktranslate %}
+                                        {% blocktranslate count counter=card.movies_count %}{{ counter }} title{% plural %}{{ counter }} titles{% endblocktranslate %}
                                     </span>
                                 </span>
                             </a>
-                            {% if user.is_authenticated and not is_owner %}
-                                <button class="like-heart like-heart--bookmark"
-                                        type="button"
-                                        data-playlist-bookmark
-                                        data-save-url="{% url 'movies:playlist_save_api' pl_external_id=playlist.external_id %}"
-                                        aria-pressed="{{ playlist.is_saved|yesno:'true,false' }}"
-                                        aria-label="{% blocktranslate with name=playlist.display_name %}Save {{ name }} to the library{% endblocktranslate %}"
-                                        title="{% if playlist.is_saved %}{% translate 'Saved' %}{% else %}{% translate 'Save' %}{% endif %}">
-                                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                        <path d="M6 4h12v17l-6-4-6 4Z"></path>
-                                    </svg>
-                                </button>
-                                </div>
+                            {% if card.owner_username != profile_user.username %}
+                                <a class="profile-playlist-author" href="{% url 'profile' card.owner_username %}">
+                                    <img class="profile-playlist-author-avatar"
+                                         src="{% if card.owner_avatar_url %}{{ card.owner_avatar_url }}{% else %}{% static 'images/default_profile_img.png' %}{% endif %}"
+                                         data-fallback-src="{% static 'images/default_profile_img.png' %}"
+                                         onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
+                                         width="18"
+                                         height="18"
+                                         alt="">
+                                    <span>{{ card.owner_username }}</span>
+                                </a>
                             {% endif %}
-                        {% endwith %}
+                            {% if card.owner_username != user.username %}
+                                {% if user.is_authenticated %}
+                                    <button class="like-heart like-heart--bookmark"
+                                            type="button"
+                                            data-playlist-bookmark
+                                            data-save-url="{% url 'movies:playlist_save_api' pl_external_id=card.external_id %}"
+                                            aria-pressed="{{ card.is_saved|yesno:'true,false' }}"
+                                            aria-label="{% if card.is_saved %}{% translate 'Remove from saved' %}{% else %}{% translate 'Save' %}{% endif %}"
+                                            title="{% if card.is_saved %}{% translate 'Remove from saved' %}{% else %}{% translate 'Save' %}{% endif %}">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                            <path d="M6 4h12v17l-6-4-6 4Z"></path>
+                                        </svg>
+                                    </button>
+                                {% else %}
+                                    {# Guests sign in first and come back to this profile. #}
+                                    <a class="like-heart like-heart--bookmark"
+                                       href="{% url 'login' %}?next={{ request.path|urlencode }}"
+                                       aria-label="{% translate 'Save' %}"
+                                       title="{% translate 'Save' %}">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                            <path d="M6 4h12v17l-6-4-6 4Z"></path>
+                                        </svg>
+                                    </a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
                     {% endfor %}
                 </div>
                 {% if is_owner %}
-                    <div class="profile-playlists-empty" data-playlists-empty{% if playlists %} hidden{% endif %}>
+                    <div class="profile-playlists-empty" data-playlists-empty{% if playlist_cards %} hidden{% endif %}>
                         <p>{% translate "You have no playlists yet. Collect titles into themed lists and share them." %}</p>
+                    </div>
+                    <div class="profile-playlists-empty" data-saved-empty hidden>
+                        <p>{% translate "Playlists you save will appear here" %}</p>
                     </div>
                     <dialog class="profile-watch-dialog profile-playlist-dialog"
                             data-create-dialog
@@ -467,8 +474,8 @@
 {% endblock %}
 {% block extra_js %}
     <script src="{% static 'accounts/js/profile-library.js' %}" defer></script>
-    {% if user.is_authenticated and not is_owner %}
-        <script src="{% static 'movies/js/playlist-bookmarks.js' %}" defer></script>
+    {% if user.is_authenticated %}
+        <script src="{% static 'accounts/js/profile-playlist-list.js' %}" defer></script>
     {% endif %}
     {% if is_owner %}
         <script src="{% static 'movies/js/profile-playlists.js' %}" defer></script>

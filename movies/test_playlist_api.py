@@ -347,7 +347,7 @@ class ProfilePlaylistsTests(PlaylistTestMixin, TestCase):
         self.client.force_login(self.visitor)
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual([p.pk for p in response.context["playlists"]], [self.public.pk])
+        self.assertEqual([card.external_id for card in response.context["playlist_cards"]], [self.public.external_id])
         self.assertContains(response, "Shown to all")
         self.assertNotContains(response, "Secret stash")
         self.assertNotContains(response, "data-create-dialog")
@@ -361,8 +361,8 @@ class ProfilePlaylistsTests(PlaylistTestMixin, TestCase):
         self.client.force_login(self.owner)
         response = self.client.get(self.url)
         self.assertEqual(
-            {p.pk for p in response.context["playlists"]},
-            {self.public.pk, self.private.pk, self.owner.playlists.get(kind=KindChoice.FAVOURITE).pk},
+            {card.external_id for card in response.context["playlist_cards"]},
+            {self.public.external_id, self.private.external_id, self.owner.playlists.get(kind=KindChoice.FAVOURITE).external_id},
         )
         self.assertContains(response, "Secret stash")
         self.assertContains(response, "data-create-dialog")
