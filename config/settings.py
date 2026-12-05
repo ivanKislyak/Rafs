@@ -266,7 +266,18 @@ REST_FRAMEWORK = {
         'rest_framework.renderers.JSONRenderer',
         *(['rest_framework.renderers.BrowsableAPIRenderer'] if DEBUG else []),
     ],
-    'DEFAULT_THROTTLE_RATES': {"feedback": "5/hour"},
+    # Scopes used by core.throttling: per user when signed in, per real IP for guests.
+    'DEFAULT_THROTTLE_RATES': {
+        "feedback": "5/hour",
+        "register": "30/hour",  # per IP: a whole university behind one Wi-Fi still fits
+        "review": "20/hour",
+        "vote_burst": "30/min",
+        "vote_day": "300/day",
+        "reply": "30/hour",  # new replies and edits together
+        "playlist_save": "60/hour",  # save and unsave together
+        "search": "60/min",  # one request per page of results while scrolling
+    },
+    'EXCEPTION_HANDLER': 'core.api.exception_handler',
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 25
 }
