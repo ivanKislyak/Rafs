@@ -22,6 +22,7 @@ from movies.models import (
     PLAYLIST_NAME_MAX_LENGTH,
 )
 from movies.utils import url_template
+from movies.services.profile_playlists import profile_playlists
 
 from .forms import AvatarUpdateForm, RegisterUserForm
 from .models import Achievement, User, SearchHistory
@@ -113,35 +114,7 @@ def profile(request, username):
         for status_value, status_label in WatchStatus.StatusChoice.choices
     ]
     is_owner = request.user.is_authenticated and request.user.pk == profile_user.pk
-
-    playlists = Playlist.objects.filter(owner=profile_user)
-    if not is_owner:
-        playlists = playlists.filter(is_public=True)
-    if request.user.is_authenticated and not is_owner:
-        # Bookmark state on someone else's profile: one EXISTS per row, in the same query.
-        is_saved = Exists(SavedPlaylist.objects.filter(user=request.user, playlist=OuterRef("pk")))
-    else:
-        is_saved = Value(False, output_field=BooleanField())
-    playlists = list(
-        playlists.annotate(
-            is_saved=is_saved,
-            movies_count=Count("items"),
-            favourite_first=Case(
-                When(kind=KindChoice.FAVOURITE, then=Value(0)),
-                default=Value(1),
-                output_field=IntegerField(),
-            ),
-        )
-        .prefetch_related(
-            # Only the first movie is needed as a fallback cover: one extra query in total.
-            Prefetch(
-                "items",
-                queryset=PlaylistItem.objects.select_related("movie").order_by("position", "pk")[:1],
-                to_attr="cover_items",
-            )
-        )
-        .order_by("favourite_first", "-created_at", "pk")
-    )
+    playlists = profile_playlists(profile_user, request.user)
 
     return render(
         request,
