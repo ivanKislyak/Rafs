@@ -53,7 +53,22 @@ SESSION_SAVE_EVERY_REQUEST = True
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
-SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https") 
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Security headers, set by SecurityMiddleware and XFrameOptionsMiddleware.
+# Off in DEBUG so a local http://127.0.0.1 is never pinned to HTTPS by the browser.
+if not DEBUG:
+    # HSTS: "only ever open rafs.app over HTTPS" for this many seconds. Start at one hour
+    # and raise it from .env step by step (86400 -> 604800 -> 31536000) once the site
+    # works without problems. No includeSubDomains/preload until every subdomain is
+    # HTTPS: browsers remember both for the whole max-age, so they are hard to undo.
+    SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "3600"))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+    SECURE_HSTS_PRELOAD = False
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    # Other sites see only "https://rafs.app", never the full path (private playlist links).
+    SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+    X_FRAME_OPTIONS = "DENY"
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / "media"
