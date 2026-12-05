@@ -2,7 +2,9 @@ import logging
 
 from django.db import transaction
 from django.shortcuts import render
-from rest_framework import generics, permissions, throttling
+from rest_framework import generics, permissions
+
+from core.throttling import ScopedRateThrottle
 
 from .serializers import FeedbackSerializer
 from .tasks import send_feedback_email
@@ -28,7 +30,7 @@ def feedback_page(request):
 class FeedbackCreateAPIView(generics.CreateAPIView):
     serializer_class = FeedbackSerializer
     permission_classes = [permissions.AllowAny]
-    throttle_classes = [throttling.ScopedRateThrottle]
+    throttle_classes = [ScopedRateThrottle]
     throttle_scope = "feedback"
 
     def perform_create(self, serializer):

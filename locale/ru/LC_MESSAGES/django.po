@@ -2376,3 +2376,37 @@ msgstr "Показать плейлисты"
 #: accounts/templates/accounts/profile.html
 msgid "Remove from saved"
 msgstr "Убрать из сохранённых"
+
+#: core/throttling.py
+msgid "Too many requests. Please try again later."
+msgstr "Слишком много запросов. Попробуйте позже."
+
+#: core/throttling.py
+#, python-format
+msgid "Too many requests. Please try again in %(count)d minute."
+msgid_plural "Too many requests. Please try again in %(count)d minutes."
+msgstr[0] "Слишком много запросов. Попробуйте через %(count)d минуту."
+msgstr[1] "Слишком много запросов. Попробуйте через %(count)d минуты."
+msgstr[2] "Слишком много запросов. Попробуйте через %(count)d минут."
+msgstr[3] "Слишком много запросов. Попробуйте через %(count)d минуты."
+
+#: core/throttling.py
+#, python-format
+msgid "Too many requests. Please try again in %(count)d hour."
+msgid_plural "Too many requests. Please try again in %(count)d hours."
+msgstr[0] "Слишком много запросов. Попробуйте через %(count)d час."
+msgstr[1] "Слишком много запросов. Попробуйте через %(count)d часа."
+msgstr[2] "Слишком много запросов. Попробуйте через %(count)d часов."
+msgstr[3] "Слишком много запросов. Попробуйте через %(count)d часа."
+
+#: accounts/templates/accounts/lockout.html
+msgid "Sign-in is paused"
+msgstr "Вход временно приостановлен"
+
+#: accounts/templates/accounts/lockout.html
+msgid "There were too many failed attempts to log in from your connection."
+msgstr "С вашего подключения было слишком много неудачных попыток входа."
+
+#: accounts/templates/accounts/lockout.html
+msgid "Back to the home page"
+msgstr "На главную"

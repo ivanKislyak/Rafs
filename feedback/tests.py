@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.cache import cache
@@ -85,7 +86,8 @@ class FeedbackEmailTaskTests(TestCase):
         self.assertTrue(message.body.startswith(MESSAGE + "\n"))
         self.assertIn("From:   guest@example.com (guest)", message.body)
         self.assertIn("Page:   https://rafs.app/movies/1/", message.body)
-        self.assertIn(f"Admin:  https://rafs.app/admin/feedback/feedback/{feedback.pk}/change/", message.body)
+        admin_link = f"https://rafs.app/{settings.ADMIN_URL_PATH}feedback/feedback/{feedback.pk}/change/"
+        self.assertIn(f"Admin:  {admin_link}", message.body)
 
     def test_multiline_message_gives_a_one_line_subject_and_names_the_user(self):
         user = get_user_model().objects.create_user(username="reader", email="reader@example.com")

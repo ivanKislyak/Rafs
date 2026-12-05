@@ -1,7 +1,10 @@
 import os
 import sys
+from datetime import timedelta
 from pathlib import Path
 from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 from django.utils.translation import gettext_lazy as _
 from celery.schedules import crontab
 
@@ -13,14 +16,26 @@ load_dotenv(BASE_DIR / '.env')
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-fallback-key-for-dev-only')
 DEBUG = os.getenv("DJANGO_DEBUG", "False").strip().lower() in {
     "1",
     "true",
     "yes",
     "on",
 }
+TESTING = "test" in sys.argv
+
+# SECURITY WARNING: keep the secret key used in production secret!
+# Production must set it in .env. Only a dev server (DEBUG) or the test runner may
+# start without one: they get a random key, so sessions do not survive a restart.
+SECRET_KEY = os.getenv("SECRET_KEY", "").strip()
+if not SECRET_KEY:
+    if not (DEBUG or TESTING):
+        raise ImproperlyConfigured(
+            "SECRET_KEY is not set. Add SECRET_KEY=... to .env (generate one with: "
+            "python -c \"from django.core.management.utils import get_random_secret_key; "
+            "print(get_random_secret_key())\"), or set DJANGO_DEBUG=True for local development."
+        )
+    SECRET_KEY = get_random_secret_key()
 
 ALLOWED_HOSTS = [
     "rafs.app",
@@ -39,7 +54,22 @@ SESSION_SAVE_EVERY_REQUEST = True
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
-SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https") 
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Security headers, set by SecurityMiddleware and XFrameOptionsMiddleware.
+# Off in DEBUG so a local http://127.0.0.1 is never pinned to HTTPS by the browser.
+if not DEBUG:
+    # HSTS: "only ever open rafs.app over HTTPS" for this many seconds. Start at one hour
+    # and raise it from .env step by step (86400 -> 604800 -> 31536000) once the site
+    # works without problems. No includeSubDomains/preload until every subdomain is
+    # HTTPS: browsers remember both for the whole max-age, so they are hard to undo.
+    SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "3600"))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+    SECURE_HSTS_PRELOAD = False
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    # Other sites see only "https://rafs.app", never the full path (private playlist links).
+    SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+    X_FRAME_OPTIONS = "DENY"
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / "media"
@@ -53,7 +83,7 @@ STORAGES = {
     },
 }
 
-if DEBUG or "test" in sys.argv:
+if DEBUG or TESTING:
     STORAGES["staticfiles"]["BACKEND"] = (
         "django.contrib.staticfiles.storage.StaticFilesStorage"
     )
@@ -80,6 +110,7 @@ INSTALLED_APPS = [
     'parler',
     'rest_framework',
     'taggit',
+    'axes',
 
     # Local / project apps
     'accounts',
@@ -99,9 +130,40 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # Last, as django-axes asks: it turns a locked-out login into the lockout page.
+    'axes.middleware.AxesMiddleware',
 ]
 
+AUTHENTICATION_BACKENDS = [
+    # First: refuses a login while the client is locked out, before the password is checked.
+    'axes.backends.AxesStandaloneBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+# django-axes: brute-force protection for the login form (site and admin).
+# 10 failed logins -> 15 minutes of lockout. Counted per IP and per "username + IP",
+# never per username alone: otherwise anyone could lock a contest leader out of their
+# account by typing a wrong password for them.
+AXES_FAILURE_LIMIT = 10
+AXES_COOLOFF_TIME = timedelta(minutes=15)
+AXES_LOCKOUT_PARAMETERS = ["ip_address", ["username", "ip_address"]]
+# A successful login does NOT clear the failures: axes would also clear the per-IP
+# counter, so an attacker could log into their own account every 9 guesses and go on.
+AXES_RESET_ON_SUCCESS = False
+AXES_CLIENT_IP_CALLABLE = "core.client_ip.client_ip"
+AXES_LOCKOUT_CALLABLE = "accounts.lockout.lockout_response"
+# Failed attempts are kept (and expire after the cool-off); successful logins are not logged.
+AXES_DISABLE_ACCESS_LOG = True
+
 ROOT_URLCONF = 'config.urls'
+
+# Where the Django admin lives. Not "admin/": bots knock on /admin/ of every site.
+# Production sets its own value in .env; the default is public in this repository.
+# Always "some/path/" (no leading slash, one trailing slash); links use reverse("admin:...").
+ADMIN_URL_PATH = os.getenv("ADMIN_URL_PATH", "rafs-staff/").strip().strip("/")
+if not ADMIN_URL_PATH:
+    raise ImproperlyConfigured("ADMIN_URL_PATH must not be empty: the admin would take over the home page.")
+ADMIN_URL_PATH += "/"
 LOGIN_URL = 'login'
 
 LOGIN_REDIRECT_URL = '/'
@@ -223,11 +285,24 @@ STATICFILES_DIRS = [
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 REST_FRAMEWORK = {
+    # The HTML "browsable API" is a developer tool: in production it would show every
+    # endpoint, its fields and forms to anyone, so there the API answers only JSON.
     'DEFAULT_RENDERER_CLASSES': [
         'rest_framework.renderers.JSONRenderer',
-        'rest_framework.renderers.BrowsableAPIRenderer',
+        *(['rest_framework.renderers.BrowsableAPIRenderer'] if DEBUG else []),
     ],
-    'DEFAULT_THROTTLE_RATES': {"feedback": "5/hour"},
+    # Scopes used by core.throttling: per user when signed in, per real IP for guests.
+    'DEFAULT_THROTTLE_RATES': {
+        "feedback": "5/hour",
+        "register": "30/hour",  # per IP: a whole university behind one Wi-Fi still fits
+        "review": "20/hour",
+        "vote_burst": "30/min",
+        "vote_day": "300/day",
+        "reply": "30/hour",  # new replies and edits together
+        "playlist_save": "60/hour",  # save and unsave together
+        "search": "60/min",  # one request per page of results while scrolling
+    },
+    'EXCEPTION_HANDLER': 'core.api.exception_handler',
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 25
 }
@@ -254,7 +329,7 @@ CELERY_BEAT_SCHEDULE = {
 # Empty CACHE_URL -> LocMemCache. Tests (manage.py test) always use LocMemCache,
 # so they never read or clear the cache of the live site.
 CACHE_URL = os.getenv("CACHE_URL", "").strip()
-if CACHE_URL and "test" not in sys.argv:
+if CACHE_URL and not TESTING:
     CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.redis.RedisCache",

@@ -2388,3 +2388,37 @@ msgstr "Показати плейлісти"
 #: accounts/templates/accounts/profile.html
 msgid "Remove from saved"
 msgstr "Прибрати зі збережених"
+
+#: core/throttling.py
+msgid "Too many requests. Please try again later."
+msgstr "Забагато запитів. Спробуйте пізніше."
+
+#: core/throttling.py
+#, python-format
+msgid "Too many requests. Please try again in %(count)d minute."
+msgid_plural "Too many requests. Please try again in %(count)d minutes."
+msgstr[0] "Забагато запитів. Спробуйте через %(count)d хвилину."
+msgstr[1] "Забагато запитів. Спробуйте через %(count)d хвилини."
+msgstr[2] "Забагато запитів. Спробуйте через %(count)d хвилин."
+msgstr[3] "Забагато запитів. Спробуйте через %(count)d хвилини."
+
+#: core/throttling.py
+#, python-format
+msgid "Too many requests. Please try again in %(count)d hour."
+msgid_plural "Too many requests. Please try again in %(count)d hours."
+msgstr[0] "Забагато запитів. Спробуйте через %(count)d годину."
+msgstr[1] "Забагато запитів. Спробуйте через %(count)d години."
+msgstr[2] "Забагато запитів. Спробуйте через %(count)d годин."
+msgstr[3] "Забагато запитів. Спробуйте через %(count)d години."
+
+#: accounts/templates/accounts/lockout.html
+msgid "Sign-in is paused"
+msgstr "Вхід тимчасово призупинено"
+
+#: accounts/templates/accounts/lockout.html
+msgid "There were too many failed attempts to log in from your connection."
+msgstr "З вашого підключення було забагато невдалих спроб входу."
+
+#: accounts/templates/accounts/lockout.html
+msgid "Back to the home page"
+msgstr "На головну"

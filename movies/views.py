@@ -51,6 +51,9 @@ from .services.wikidata import search_wikidata_media
 from .services.title_import import StaffImportError, import_qid, import_tmdb, search_tmdb
 from .services.search_index import searchable_playlists
 from .utils import url_template
+from core.throttling import (
+    ScopedRateThrottle, WriteScopedRateThrottle, retry_after, retry_message, throttle_wait, throttled_json,
+)
 from core.utils import get_country_code
 from accounts.models import User
 from accounts.services.achievements import award_review_or_treat
@@ -181,6 +184,15 @@ def make_review_form(request, movie_id):
         previous_text = existing_review.text if existing_review else ""
         review_form = ReviewForm(request.POST, instance=existing_review)
 
+        wait = throttle_wait(request, "review")
+        if wait is not None:
+            review_form.add_error(None, retry_message(wait))
+            response = render(
+                request, "movies/review_form.html", {"movie": movie, "review_form": review_form}, status=429,
+            )
+            response["Retry-After"] = retry_after(wait)
+            return response
+
         if review_form.is_valid():
             is_new_review = existing_review is None
             review = review_form.save(commit=False)
@@ -212,6 +224,9 @@ def make_review_form(request, movie_id):
 @login_required
 @require_POST
 def vote_review(request):
+    wait = throttle_wait(request, "vote_burst", "vote_day")
+    if wait is not None:
+        return throttled_json(wait)
     try:
         data = json.loads(request.body)
         if not isinstance(data, dict):
@@ -255,6 +270,8 @@ def vote_review(request):
 
 class SearchResultsListAPIView(generics.ListAPIView):
     serializer_class = SearchResultSerializer
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "search"
 
     def get_queryset(self):
         raw_query = self.request.query_params.get('query', '').strip()
@@ -544,6 +561,8 @@ def library_queryset(user):
 class PlaylistSaveAPIView(APIView):
     serializer_class = LibraryPlaylistSerializer
     permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [WriteScopedRateThrottle]
+    throttle_scope = "playlist_save"
 
     def put(self, request, pl_external_id):
         playlist = get_object_or_404(
@@ -608,6 +627,8 @@ class EditReplyAPIView(generics.RetrieveUpdateAPIView):
     queryset = ReviewReply.objects.all()
     lookup_url_kwarg = 'reply_id'
     http_method_names = ["get", "patch", "head", "options"]
+    throttle_classes = [WriteScopedRateThrottle]
+    throttle_scope = "reply"
 
 def show_popular_results(request):
     country_code = get_country_code(request)
@@ -694,6 +715,8 @@ def delete_reply(request, reply_id):
 class ReviewReplyListCreateAPIView(generics.ListCreateAPIView):
     serializer_class = ReviewReplySerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+    throttle_classes = [WriteScopedRateThrottle]
+    throttle_scope = "reply"
 
     def get_queryset(self):
         review = get_object_or_404(Review, id=self.kwargs['review_id'])

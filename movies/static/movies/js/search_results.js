@@ -235,12 +235,18 @@
     retry.disabled = true;
     status.textContent = status.dataset.loading;
     const requestedURL = nextURL;
+    let throttled = null;
     try {
       const response = await fetch(requestedURL, {
         credentials: "same-origin",
         headers: { Accept: "application/json" },
       });
       if (!response.ok) {
+        if (response.status === 429) {
+          // Too many pages too fast: show the server's "try again in N minutes" text.
+          const detail = (await response.json().catch(() => null))?.detail;
+          throttled = typeof detail === "string" ? detail : null;
+        }
         throw new Error(`HTTP ${response.status}`);
       }
       const data = await response.json();
@@ -276,7 +282,7 @@
       }
     } catch (error) {
       failed = true;
-      status.textContent = status.dataset.error;
+      status.textContent = throttled ?? status.dataset.error;
       retry.hidden = false;
       console.error("Search loading failed:", error);
     } finally {

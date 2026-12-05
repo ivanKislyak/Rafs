@@ -48,7 +48,7 @@
     } catch (error) {
       card.hidden = false;
       updateCount();
-      showError(root.dataset.msgRemoveError);
+      showError(throttledMessage(error) ?? root.dataset.msgRemoveError);
       if (hadFocus && document.activeElement === focusTarget) {
         button.disabled = false;
         button.focus();

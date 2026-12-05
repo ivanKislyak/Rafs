@@ -14,6 +14,12 @@ function getCookie(field) {
     ?.split("=")[1];
 }
 
+// Text of a 429 answer ("Too many requests. Please try again in 3 minutes."), or null for other errors.
+function throttledMessage(error) {
+  const detail = error instanceof APIError && error.status === 429 ? error.data?.detail : null;
+  return typeof detail === "string" ? detail : null;
+}
+
 async function apiRequest(url, { method = "GET", body = null } = {}) {
   // FormData (file upload) goes as is: the browser sets Content-Type with the boundary itself.
   const isFormData = body instanceof FormData;

@@ -69,6 +69,12 @@
           if (Array.isArray(messages) && messages.every((value) => typeof value === "string")) {
             message = messages.join(" ") || message;
           }
+        } else if (response.status === 429) {
+          // Too many replies: the server says when to try again, in the page language.
+          const data = await response.json().catch(() => null);
+          if (typeof data?.detail === "string") {
+            message = data.detail;
+          }
         }
         showError(message);
         return;

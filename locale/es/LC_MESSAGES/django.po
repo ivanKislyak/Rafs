@@ -2387,3 +2387,35 @@ msgstr "Mostrar listas de reproducción"
 #: accounts/templates/accounts/profile.html
 msgid "Remove from saved"
 msgstr "Quitar de guardadas"
+
+#: core/throttling.py
+msgid "Too many requests. Please try again later."
+msgstr "Demasiadas solicitudes. Inténtalo de nuevo más tarde."
+
+#: core/throttling.py
+#, python-format
+msgid "Too many requests. Please try again in %(count)d minute."
+msgid_plural "Too many requests. Please try again in %(count)d minutes."
+msgstr[0] "Demasiadas solicitudes. Inténtalo de nuevo en %(count)d minuto."
+msgstr[1] "Demasiadas solicitudes. Inténtalo de nuevo en %(count)d minutos."
+msgstr[2] "Demasiadas solicitudes. Inténtalo de nuevo en %(count)d minutos."
+
+#: core/throttling.py
+#, python-format
+msgid "Too many requests. Please try again in %(count)d hour."
+msgid_plural "Too many requests. Please try again in %(count)d hours."
+msgstr[0] "Demasiadas solicitudes. Inténtalo de nuevo en %(count)d hora."
+msgstr[1] "Demasiadas solicitudes. Inténtalo de nuevo en %(count)d horas."
+msgstr[2] "Demasiadas solicitudes. Inténtalo de nuevo en %(count)d horas."
+
+#: accounts/templates/accounts/lockout.html
+msgid "Sign-in is paused"
+msgstr "El inicio de sesión está en pausa"
+
+#: accounts/templates/accounts/lockout.html
+msgid "There were too many failed attempts to log in from your connection."
+msgstr "Hubo demasiados intentos fallidos de iniciar sesión desde tu conexión."
+
+#: accounts/templates/accounts/lockout.html
+msgid "Back to the home page"
+msgstr "Volver a la página de inicio"

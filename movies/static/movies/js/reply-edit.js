@@ -135,6 +135,11 @@
               message = errors.text.join(" ") || message;
               text.setAttribute("aria-invalid", "true");
             }
+          } else if (response.status === 429) {
+            const data = await response.json().catch(() => null);
+            if (typeof data?.detail === "string") {
+              message = data.detail;
+            }
           }
           feedback.textContent = message;
           feedback.hidden = false;
