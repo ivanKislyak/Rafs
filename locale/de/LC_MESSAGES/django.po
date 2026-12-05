@@ -2386,3 +2386,33 @@ msgstr "Wiedergabelisten anzeigen"
 #: accounts/templates/accounts/profile.html
 msgid "Remove from saved"
 msgstr "Aus Gespeicherten entfernen"
+
+#: core/throttling.py
+msgid "Too many requests. Please try again later."
+msgstr "Zu viele Anfragen. Versuche es später erneut."
+
+#: core/throttling.py
+#, python-format
+msgid "Too many requests. Please try again in %(count)d minute."
+msgid_plural "Too many requests. Please try again in %(count)d minutes."
+msgstr[0] "Zu viele Anfragen. Versuche es in %(count)d Minute erneut."
+msgstr[1] "Zu viele Anfragen. Versuche es in %(count)d Minuten erneut."
+
+#: core/throttling.py
+#, python-format
+msgid "Too many requests. Please try again in %(count)d hour."
+msgid_plural "Too many requests. Please try again in %(count)d hours."
+msgstr[0] "Zu viele Anfragen. Versuche es in %(count)d Stunde erneut."
+msgstr[1] "Zu viele Anfragen. Versuche es in %(count)d Stunden erneut."
+
+#: accounts/templates/accounts/lockout.html
+msgid "Sign-in is paused"
+msgstr "Anmeldung vorübergehend pausiert"
+
+#: accounts/templates/accounts/lockout.html
+msgid "There were too many failed attempts to log in from your connection."
+msgstr "Von deiner Verbindung gab es zu viele fehlgeschlagene Anmeldeversuche."
+
+#: accounts/templates/accounts/lockout.html
+msgid "Back to the home page"
+msgstr "Zurück zur Startseite"

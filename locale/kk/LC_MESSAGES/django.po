@@ -2386,3 +2386,33 @@ msgstr "Плейлисттерді көрсету"
 #: accounts/templates/accounts/profile.html
 msgid "Remove from saved"
 msgstr "Сақталғандардан алып тастау"
+
+#: core/throttling.py
+msgid "Too many requests. Please try again later."
+msgstr "Сұраулар тым көп. Кейінірек қайталап көріңіз."
+
+#: core/throttling.py
+#, python-format
+msgid "Too many requests. Please try again in %(count)d minute."
+msgid_plural "Too many requests. Please try again in %(count)d minutes."
+msgstr[0] "Сұраулар тым көп. %(count)d минуттан кейін қайталап көріңіз."
+msgstr[1] "Сұраулар тым көп. %(count)d минуттан кейін қайталап көріңіз."
+
+#: core/throttling.py
+#, python-format
+msgid "Too many requests. Please try again in %(count)d hour."
+msgid_plural "Too many requests. Please try again in %(count)d hours."
+msgstr[0] "Сұраулар тым көп. %(count)d сағаттан кейін қайталап көріңіз."
+msgstr[1] "Сұраулар тым көп. %(count)d сағаттан кейін қайталап көріңіз."
+
+#: accounts/templates/accounts/lockout.html
+msgid "Sign-in is paused"
+msgstr "Кіру уақытша тоқтатылды"
+
+#: accounts/templates/accounts/lockout.html
+msgid "There were too many failed attempts to log in from your connection."
+msgstr "Сіздің қосылымыңыздан жүйеге кіруге тым көп сәтсіз әрекет жасалды."
+
+#: accounts/templates/accounts/lockout.html
+msgid "Back to the home page"
+msgstr "Басты бетке"
