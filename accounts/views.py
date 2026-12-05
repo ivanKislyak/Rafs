@@ -22,6 +22,7 @@ from movies.models import (
     PLAYLIST_NAME_MAX_LENGTH,
 )
 from movies.utils import url_template
+from core.throttling import retry_after, retry_message, throttle_wait
 from movies.services.profile_playlists import profile_playlists
 
 from .forms import AvatarUpdateForm, RegisterUserForm
@@ -33,11 +34,19 @@ from .serializers import (
 
 def register(request):
     if request.method == "POST":
-            register_form = RegisterUserForm(request.POST)
-            if register_form.is_valid():
-                user = register_form.save()
-                login(request, user)
-                return redirect("movies:catalog")
+        register_form = RegisterUserForm(request.POST)
+        # Every sign-up attempt from one IP counts, successful or not.
+        wait = throttle_wait(request, "register")
+        if wait is not None:
+            register_form.add_error(None, retry_message(wait))
+            response = render(request, "accounts/register.html", {"register_form": register_form}, status=429)
+            response["Retry-After"] = retry_after(wait)
+            return response
+        if register_form.is_valid():
+            user = register_form.save()
+            # Several AUTHENTICATION_BACKENDS (django-axes first): login() must be told which one.
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+            return redirect("movies:catalog")
     else:
         register_form = RegisterUserForm()
 

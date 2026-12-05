@@ -104,7 +104,7 @@
       paint(button, wasSaved);
       item.classList.remove("is-removing");
       replay(button, "is-failed");
-      showError(wasSaved ? msgUnsaveError : msgSaveError);
+      showError(throttledMessage(error) ?? (wasSaved ? msgUnsaveError : msgSaveError));
     } finally {
       if (button.isConnected) {
         button.disabled = false;

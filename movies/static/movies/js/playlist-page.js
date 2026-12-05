@@ -218,7 +218,7 @@
       await apiRequest(saveButton.dataset.saveUrl, { method: wasSaved ? "DELETE" : "PUT" });
     } catch (error) {
       saveButton.setAttribute("aria-pressed", String(wasSaved));
-      showError(wasSaved ? root.dataset.msgUnsaveError : root.dataset.msgSaveError);
+      showError(throttledMessage(error) ?? (wasSaved ? root.dataset.msgUnsaveError : root.dataset.msgSaveError));
     } finally {
       saveButton.disabled = false;
       // A disabled button drops the focus; give it back so Enter/Space can toggle again.
