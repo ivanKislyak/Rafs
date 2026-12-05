@@ -20,7 +20,7 @@ urlpatterns = [
     path("movies/", include("movies.urls")),
     path("", include("feedback.urls")),
     path("", include("notifications.urls")),
-    path("admin/", admin.site.urls),
+    path(settings.ADMIN_URL_PATH, admin.site.urls),
     path('accounts/', include('django.contrib.auth.urls')),
     path('accounts/', include('accounts.urls')),
     path("@<str:username>/", accounts_views.profile, name="profile"),

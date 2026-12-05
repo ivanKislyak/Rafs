@@ -131,6 +131,14 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'config.urls'
+
+# Where the Django admin lives. Not "admin/": bots knock on /admin/ of every site.
+# Production sets its own value in .env; the default is public in this repository.
+# Always "some/path/" (no leading slash, one trailing slash); links use reverse("admin:...").
+ADMIN_URL_PATH = os.getenv("ADMIN_URL_PATH", "rafs-staff/").strip().strip("/")
+if not ADMIN_URL_PATH:
+    raise ImproperlyConfigured("ADMIN_URL_PATH must not be empty: the admin would take over the home page.")
+ADMIN_URL_PATH += "/"
 LOGIN_URL = 'login'
 
 LOGIN_REDIRECT_URL = '/'
