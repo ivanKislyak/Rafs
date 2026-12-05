@@ -147,3 +147,17 @@ class ProfilePlaylistsTests(TestCase):
             self.playlist(self.ivan, f"Public {i}", True, [self.m[i]], 100 + i)
         big = self.count_queries(self.ivan, self.erkhan)
         self.assertEqual(big, small, f"1 playlist – {small} queries, 6 – {big}.")
+    def test_12_cover_image_url(self):
+        """Cover: own cover, Liked Titles picture, first movie's file, its TMDB poster (w342), else empty"""
+        Movie.objects.filter(pk=self.m[2].pk).update(cover="movie_covers/carrey.jpg", cover_url="https://image.tmdb.org/t/p/w500/carrey.jpg")
+        Movie.objects.filter(pk=self.m[3].pk).update(cover_url="https://image.tmdb.org/t/p/w500/horror.jpg")
+        Playlist.objects.filter(pk=self.secret.pk).update(cover="playlists/covers/secret.png")
+        empty = self.playlist(self.ivan, "Empty", True, [], 5)
+        cards = {c.name: c for c in profile_playlists(self.ivan, self.ivan)}
+        self.assertTrue(cards["Secret list"].cover_image_url.endswith("/playlists/covers/secret.png"), "Own cover wins.")
+        self.assertTrue(cards["Liked Titles"].cover_image_url.endswith("/images/favPl.png"), "Liked Titles has its own picture.")
+        self.assertTrue(cards["Carrey marathon"].cover_image_url.endswith("/movie_covers/carrey.jpg"), "A stored poster file wins over the TMDB URL.")
+        self.assertEqual(cards["Horror for the night"].cover_image_url, "https://image.tmdb.org/t/p/w342/horror.jpg",
+                         "Saved playlists get covers too; TMDB posters in the card size.")
+        self.assertEqual(cards["Empty"].cover_image_url, "")
+        self.assertEqual(empty.items.count(), 0)
