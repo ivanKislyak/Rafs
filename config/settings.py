@@ -2,6 +2,8 @@ import os
 import sys
 from pathlib import Path
 from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 from django.utils.translation import gettext_lazy as _
 from celery.schedules import crontab
 
@@ -13,14 +15,26 @@ load_dotenv(BASE_DIR / '.env')
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-fallback-key-for-dev-only')
 DEBUG = os.getenv("DJANGO_DEBUG", "False").strip().lower() in {
     "1",
     "true",
     "yes",
     "on",
 }
+TESTING = "test" in sys.argv
+
+# SECURITY WARNING: keep the secret key used in production secret!
+# Production must set it in .env. Only a dev server (DEBUG) or the test runner may
+# start without one: they get a random key, so sessions do not survive a restart.
+SECRET_KEY = os.getenv("SECRET_KEY", "").strip()
+if not SECRET_KEY:
+    if not (DEBUG or TESTING):
+        raise ImproperlyConfigured(
+            "SECRET_KEY is not set. Add SECRET_KEY=... to .env (generate one with: "
+            "python -c \"from django.core.management.utils import get_random_secret_key; "
+            "print(get_random_secret_key())\"), or set DJANGO_DEBUG=True for local development."
+        )
+    SECRET_KEY = get_random_secret_key()
 
 ALLOWED_HOSTS = [
     "rafs.app",
@@ -53,7 +67,7 @@ STORAGES = {
     },
 }
 
-if DEBUG or "test" in sys.argv:
+if DEBUG or TESTING:
     STORAGES["staticfiles"]["BACKEND"] = (
         "django.contrib.staticfiles.storage.StaticFilesStorage"
     )
@@ -254,7 +268,7 @@ CELERY_BEAT_SCHEDULE = {
 # Empty CACHE_URL -> LocMemCache. Tests (manage.py test) always use LocMemCache,
 # so they never read or clear the cache of the live site.
 CACHE_URL = os.getenv("CACHE_URL", "").strip()
-if CACHE_URL and "test" not in sys.argv:
+if CACHE_URL and not TESTING:
     CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.redis.RedisCache",
