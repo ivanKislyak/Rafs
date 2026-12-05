@@ -17,6 +17,12 @@
   display: none;
 }
 
+/* The placeholder icon is for a missing cover only. While a cover image is still loading, the tile stays
+ * plain instead of flashing the icon; if the file fails, onerror removes the <img> and the icon shows. */
+.profile-playlist-cover-wrap:has(> .profile-playlist-cover) .profile-playlist-cover-icon {
+  visibility: hidden;
+}
+
 /* Own profile: an unsaved playlist fades out before it leaves the list (and comes back on an error). */
 .profile-playlist-item.is-removing {
   opacity: 0;

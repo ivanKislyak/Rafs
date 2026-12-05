@@ -142,12 +142,14 @@
                                             {% if watch_entry.movie.cover and watch_entry.movie.image_exists %}
                                                 <img class="profile-watch-movie-cover"
                                                      src="{{ watch_entry.movie.cover.url }}"
+                                                     loading="lazy"
                                                      data-fallback-src="{% static 'movies/images/nocover.png' %}"
                                                      onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
                                                      alt="{{ watch_entry.movie_title }}">
                                             {% elif watch_entry.movie.cover_url %}
                                                 <img class="profile-watch-movie-cover"
                                                      src="{{ watch_entry.movie.cover_url|poster_size:'w154' }}"
+                                                     loading="lazy"
                                                      data-fallback-src="{% static 'movies/images/nocover.png' %}"
                                                      onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
                                                      alt="{{ watch_entry.movie_title }}">
@@ -284,8 +286,7 @@
                                         <img class="profile-playlist-cover"
                                              src="{{ card.cover_image_url }}"
                                              onerror="this.remove()"
-                                             loading="lazy"
-                                             decoding="async"
+                                             fetchpriority="high"
                                              alt="">
                                     {% endif %}
                                     <svg class="profile-playlist-cover-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
