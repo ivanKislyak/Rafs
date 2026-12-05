@@ -1,6 +1,6 @@
-Django==5.2.16
+Django==5.2.20
 python-dotenv==1.2.2
-pillow==12.3.0
+pillow==13.0.0
 whitenoise==6.12.0
 django-taggit==6.1.0
 psycopg[binary]==3.3.6
