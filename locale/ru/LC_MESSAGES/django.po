@@ -2354,7 +2354,25 @@ msgstr "Уведомления"
 msgid "Show more"
 msgstr "Показать ещё"
 
+
 #: accounts/templates/accounts/profile.html
-#, python-format
-msgid "Save %(name)s to the library"
-msgstr "Сохранить «%(name)s» в библиотеку"
+msgid "All"
+msgstr "Все"
+
+#: accounts/templates/accounts/profile.html
+msgctxt "playlists"
+msgid "Mine"
+msgstr "Мои"
+
+#: accounts/templates/accounts/profile.html
+msgctxt "playlists"
+msgid "Saved"
+msgstr "Сохранённые"
+
+#: accounts/templates/accounts/profile.html
+msgid "Show playlists"
+msgstr "Показать плейлисты"
+
+#: accounts/templates/accounts/profile.html
+msgid "Remove from saved"
+msgstr "Убрать из сохранённых"

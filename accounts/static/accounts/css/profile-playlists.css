@@ -1,0 +1,128 @@
+/* Profile playlists as one list (accounts/profile.html + accounts/js/profile-playlist-list.js).
+ * The card itself keeps its profile.css styles; this file adds the wrapper with the author line and the
+ * bookmark (.like-heart--bookmark from like-heart.css), the owner's filters and the leave animation. */
+
+.profile-playlist-item {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.profile-playlist-item[hidden] {
+  display: none;
+}
+
+/* The placeholder icon is for a missing cover only. While a cover image is still loading, the tile stays
+ * plain instead of flashing the icon; if the file fails, onerror removes the <img> and the icon shows. */
+.profile-playlist-cover-wrap:has(> .profile-playlist-cover) .profile-playlist-cover-icon {
+  visibility: hidden;
+}
+
+/* Own profile: an unsaved playlist fades out before it leaves the list (and comes back on an error). */
+.profile-playlist-item.is-removing {
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+}
+
+.profile-playlist-author {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 24px;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.profile-playlist-author span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-playlist-author:hover {
+  color: var(--color-text);
+}
+
+.profile-playlist-author:focus-visible {
+  outline: 2px solid var(--color-focus-visible-outline);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.profile-playlist-author-avatar {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--color-surface-raised);
+}
+
+/* Owner's filters: All / Mine / Saved, client-side only. */
+.profile-playlist-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+
+.profile-playlist-filter {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.profile-playlist-filter:hover:not([aria-pressed="true"]) {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.profile-playlist-filter[aria-pressed="true"] {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  color: var(--color-accent);
+}
+
+.profile-playlist-filter:focus-visible {
+  outline: 2px solid var(--color-focus-visible-outline);
+  outline-offset: 2px;
+}
+
+.profile-playlists-error {
+  margin: 0 0 12px;
+  color: var(--color-accent);
+  font-size: 0.9rem;
+}
+
+.profile-playlists-error[hidden],
+.profile-playlist-new[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-playlist-item,
+  .profile-playlist-filter {
+    transition: none;
+  }
+}

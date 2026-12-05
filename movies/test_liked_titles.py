@@ -136,16 +136,18 @@ class LikedTitlesPagesTests(TestCase):
         self.liked = liked_titles(self.user)
         self.movie = Movie.objects.create(name="Poster movie", year=2020, cover_url="/poster.jpg")
 
-    def test_profile_shows_liked_titles_right_after_the_create_tile(self):
-        Playlist.objects.create(owner=self.user, name="Newer custom")
+    def test_profile_shows_liked_titles_in_the_list_after_the_create_tile(self):
+        newer = Playlist.objects.create(owner=self.user, name="Newer custom")
         self.client.force_login(self.user)
         response = self.client.get(reverse("profile", args=[self.user.username]))
         html = response.content.decode()
-        self.assertEqual(response.context["playlists"][0].pk, self.liked.pk)
+        # One list sorted by activity, as in Spotify: Liked Titles is no longer pinned first.
+        ids = [card.external_id for card in response.context["playlist_cards"]]
+        self.assertEqual(ids, [newer.external_id, self.liked.external_id])
         grid = html[html.index("data-playlists-list"):html.index("data-playlists-empty")]
         tile, first_card = grid.index("profile-playlist-new"), grid.index("profile-playlist-card")
         self.assertLess(tile, first_card)
-        self.assertIn(f'data-playlist-id="{self.liked.external_id}"', grid[first_card:first_card + 300])
+        self.assertIn(f'data-playlist-id="{self.liked.external_id}"', grid)
         self.assertIn("images/favPl.png", grid)
         self.assertIn("<span>Liked Titles</span>", grid)
 
@@ -165,7 +167,7 @@ class LikedTitlesPagesTests(TestCase):
     def test_visitors_do_not_see_liked_titles(self):
         self.client.force_login(make_user("visitor"))
         response = self.client.get(reverse("profile", args=[self.user.username]))
-        self.assertNotIn(self.liked.pk, [p.pk for p in response.context["playlists"]])
+        self.assertNotIn(self.liked.external_id, [card.external_id for card in response.context["playlist_cards"]])
 
     def test_playlist_page_allows_cover_but_not_rename_delete_or_privacy(self):
         PlaylistItem.objects.create(playlist=self.liked, movie=self.movie)

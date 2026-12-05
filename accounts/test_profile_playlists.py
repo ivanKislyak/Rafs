@@ -21,13 +21,13 @@ class ProfilePlaylistSavedStateTests(TestCase):
         self.url = reverse("profile", args=[self.owner.username])
 
     def playlists(self):
-        return {playlist.pk: playlist for playlist in self.client.get(self.url).context["playlists"]}
+        return {card.external_id: card for card in self.client.get(self.url).context["playlist_cards"]}
 
     def test_someone_elses_profile_marks_saved_and_unsaved_playlists(self):
         self.client.force_login(self.viewer)
         playlists = self.playlists()
-        self.assertIs(playlists[self.saved.pk].is_saved, True)
-        self.assertIs(playlists[self.unsaved.pk].is_saved, False)
+        self.assertIs(playlists[self.saved.external_id].is_saved, True)
+        self.assertIs(playlists[self.unsaved.external_id].is_saved, False)
 
     def test_another_viewers_saves_do_not_count(self):
         stranger = User.objects.create_user(username="stranger", email="stranger@example.com")
@@ -72,27 +72,39 @@ class ProfilePlaylistBookmarkMarkupTests(TestCase):
         SavedPlaylist.objects.create(user=self.viewer, playlist=self.saved)
         self.url = reverse("profile", args=[self.owner.username])
 
-    def bookmarks(self):
-        html = self.client.get(self.url).content.decode()
-        return html.count("data-playlist-bookmark"), html
+    def page(self):
+        return self.client.get(self.url).content.decode()
+
+    def button_for(self, html, playlist):
+        url = reverse("movies:playlist_save_api", kwargs={"pl_external_id": playlist.external_id})
+        return html[html.index(f'data-save-url="{url}"'):][:400]
 
     def test_someone_elses_profile_has_a_bookmark_per_playlist_with_its_state(self):
         self.client.force_login(self.viewer)
-        count, html = self.bookmarks()
-        self.assertEqual(count, 2)
-        save_url = reverse("movies:playlist_save_api", kwargs={"pl_external_id": self.saved.external_id})
-        saved_button = html[html.index(f'data-save-url="{save_url}"'):]
-        self.assertIn('aria-pressed="true"', saved_button[:300])
-        unsave_url = reverse("movies:playlist_save_api", kwargs={"pl_external_id": self.unsaved.external_id})
-        unsaved_button = html[html.index(f'data-save-url="{unsave_url}"'):]
-        self.assertIn('aria-pressed="false"', unsaved_button[:300])
-        self.assertIn("movies/js/playlist-bookmarks.js", html)
+        html = self.page()
+        self.assertEqual(html.count("data-playlist-bookmark"), 2)
+        self.assertIn('aria-pressed="true"', self.button_for(html, self.saved))
+        self.assertIn('aria-pressed="false"', self.button_for(html, self.unsaved))
+        self.assertIn("accounts/js/profile-playlist-list.js", html)
+        self.assertNotIn("data-filter=", html, "Filters are for the own profile only.")
+        self.assertNotIn("profile-playlist-author", html, "Every card here is the profile owner's own.")
 
-    def test_own_profile_and_guests_have_no_bookmarks(self):
-        count, html = self.bookmarks()
-        self.assertEqual(count, 0)
-        self.assertNotIn("playlist-bookmarks.js", html)
+    def test_own_profile_lists_saved_playlists_with_author_and_bookmark(self):
+        other = User.objects.create_user(username="kinofan", email="kinofan@example.com")
+        theirs = Playlist.objects.create(owner=other, name="Their horror", is_public=True)
+        SavedPlaylist.objects.create(user=self.owner, playlist=theirs)
         self.client.force_login(self.owner)
-        count, html = self.bookmarks()
-        self.assertEqual(count, 0)
-        self.assertNotIn("playlist-bookmarks.js", html)
+        html = self.page()
+        self.assertEqual(html.count("data-playlist-bookmark"), 1, "Own playlists have no bookmark, the saved one has.")
+        self.assertIn('aria-pressed="true"', self.button_for(html, theirs))
+        self.assertIn(f'href="{reverse("profile", args=["kinofan"])}"', html)
+        self.assertEqual(html.count('data-source="saved"'), 1)
+        self.assertIn('data-filter="saved"', html)
+        self.assertNotIn(reverse("movies:library"), html, "The Library page is no longer linked.")
+
+    def test_guest_bookmark_goes_to_login_and_back(self):
+        html = self.page()
+        self.assertEqual(html.count("data-playlist-bookmark"), 0)
+        login = f'{reverse("login")}?next=/%40curator/'
+        self.assertEqual(html.count(f'href="{login}"'), 2, "Each card has a bookmark link to sign in and come back.")
+        self.assertNotIn("profile-playlist-list.js", html)
