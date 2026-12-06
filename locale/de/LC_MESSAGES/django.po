@@ -2416,3 +2416,115 @@ msgstr "Von deiner Verbindung gab es zu viele fehlgeschlagene Anmeldeversuche."
 #: accounts/templates/accounts/lockout.html
 msgid "Back to the home page"
 msgstr "Zurück zur Startseite"
+
+#: .\movies\templates\movies\_title_collection.html:13
+msgid "Other parts"
+msgstr "Weitere Teile"
+
+#: .\movies\templates\movies\_title_collection_part_body.html:43
+msgid "You are here"
+msgstr "Du bist hier"
+
+#: .\movies\templates\movies\_title_collection_part_body.html:45
+msgid "Not on RAFS yet"
+msgstr "Noch nicht auf RAFS"
+
+#: .\movies\models.py:26
+msgid "TMDB film"
+msgstr "TMDB-Film"
+
+#: .\movies\models.py:27
+msgid "TMDB TV series"
+msgstr "TMDB-Serie"
+
+#: .\movies\models.py:36
+msgid "ID on themoviedb.org"
+msgstr "ID auf themoviedb.org"
+
+#: .\movies\models.py:37
+msgid "TMDB record type"
+msgstr "TMDB-Eintragstyp"
+
+#: .\movies\models.py
+msgid "Manual"
+msgstr "Manuell"
+
+#: .\movies\models.py
+msgid "TMDB collection ID"
+msgstr "TMDB-Sammlungs-ID"
+
+#: .\movies\models.py
+msgid "Shown on title pages"
+msgstr "Auf Titelseiten anzeigen"
+
+#: .\movies\models.py
+msgid "Wikidata lists with more than 25 of our titles start hidden: they are usually catalogues, not series."
+msgstr "Wikidata-Listen mit mehr als 25 unserer Titel werden ausgeblendet angelegt: Meist sind es Kataloge, keine Reihen."
+
+#: .\movies\models.py
+msgid "Manual order"
+msgstr "Manuelle Reihenfolge"
+
+#: .\movies\models.py
+msgid "Updates keep the positions set here and add new parts at the end."
+msgstr "Aktualisierungen behalten die hier gesetzten Positionen und hängen neue Teile am Ende an."
+
+#: .\movies\models.py
+msgid "Loaded from the source at"
+msgstr "Aus der Quelle geladen am"
+
+#: .\movies\models.py
+msgid "Title series"
+msgstr "Titelreihen"
+
+#: .\movies\models.py
+msgid "Position"
+msgstr "Position"
+
+#: .\movies\models.py
+msgid "Release date"
+msgstr "Erscheinungsdatum"
+
+#: .\movies\models.py
+msgid "Number in the series (Wikidata)"
+msgstr "Nummer in der Reihe (Wikidata)"
+
+#: .\movies\models.py
+msgid "TMDB film ID"
+msgstr "TMDB-Film-ID"
+
+#: .\movies\models.py
+msgid "Titles of a missing part"
+msgstr "Titel eines fehlenden Teils"
+
+#: .\movies\models.py
+msgid "TMDB poster path"
+msgstr "TMDB-Posterpfad"
+
+#: .\movies\models.py
+msgid "Series part"
+msgstr "Teil der Reihe"
+
+#: .\movies\models.py
+msgid "Series parts"
+msgstr "Teile der Reihe"
+
+#: .\movies\admin.py
+msgid "missing parts"
+msgstr "fehlende Teile"
+
+#: .\movies\admin.py
+msgid "Has missing parts"
+msgstr "Hat fehlende Teile"
+
+#: .\movies\admin.py
+msgid "All parts on RAFS"
+msgstr "Alle Teile auf RAFS"
+
+#: .\movies\admin.py
+msgid "Parts"
+msgstr "Teile"
+
+#: .\movies\admin.py
+msgid "Missing parts"
+msgstr "Fehlende Teile"

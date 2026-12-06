@@ -2,7 +2,7 @@ import json
 import logging
 from contextlib import nullcontext
 from django.shortcuts import render, get_object_or_404, redirect
-from django.utils.translation import gettext as _
+from django.utils.translation import get_language, gettext as _
 
 from django.contrib import messages
 from django.contrib.contenttypes.models import ContentType
@@ -50,6 +50,7 @@ from .services.wikidata import search_wikidata_media
 from .services.title_import import StaffImportError, import_qid, import_tmdb, search_tmdb
 from .services.search import search_documents, trigram_threshold, uses_trigrams
 from .services.search_index import searchable_playlists
+from .services.title_collections import collection_block
 from .utils import url_template
 from core.throttling import (
     ScopedRateThrottle, WriteScopedRateThrottle, retry_after, retry_message, throttle_wait, throttled_json,
@@ -166,6 +167,7 @@ def movie_detail(request, movie_id):
                    "watch_status_model": WatchStatus,
                    "watch_status": watch_status,
                    "open_replies_id": open_replies_id,
+                   "collection_block": collection_block(movie, (get_language() or "en").split("-")[0]),
                    "playlist_item_url_template": url_template(
                        "movies:playlist_item_api", pl_external_id="__PL__", movie_id="__MOVIE__",
                    ),

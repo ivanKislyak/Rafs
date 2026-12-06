@@ -11,6 +11,12 @@
     <link rel="stylesheet"
           href="{% static 'movies/css/components/buttons.css' %}">
     <link rel="stylesheet" href="{% static 'movies/css/movie-detail.css' %}">
+    {% if collection_block %}
+        <link rel="stylesheet"
+              href="{% static 'movies/css/components/movie-card.css' %}">
+        <link rel="stylesheet"
+              href="{% static 'movies/css/components/title-collection.css' %}">
+    {% endif %}
 {% endblock %}
 {% block title %}{% firstof movie.wikidata_name movie.name %}{% if movie.year %} ({{ movie.year }}){% endif %} – {% translate "Ratings and reviews" %} · RAFS{% endblock %}
 {% block meta_description %}{% with movie_title=movie.wikidata_name|default:movie.name movie_description=movie.wikidata_description|default:movie.description %}{{ movie_title }}{% if movie.year %} ({{ movie.year }}){% endif %} – {% if movie_description %}{{ movie_description|striptags|truncatechars:155 }}{% else %}{% translate "Viewer ratings and reviews on RAFS. Share your opinion" %}{% endif %}{% endwith %}{% endblock %}
@@ -140,6 +146,9 @@
                     data-value="{{ choice.0 }}">{{ choice.1 }}</button>
         {% endfor %}
     </div>
+    {% if collection_block %}
+        {% include "movies/_title_collection.html" %}
+    {% endif %}
     <section class="review-comments">
         <h2 class="review-comments-title">{% translate "Reviews" %}</h2>
         <form id="review-vote-csrf" hidden>
@@ -279,5 +288,9 @@
     <script src="{% static 'movies/js/movie_watch_status.js' %}" defer></script>
     {% if user.is_authenticated %}
         <script src="{% static 'movies/js/movie-add-to-playlist.js' %}" defer></script>
+    {% endif %}
+    {% if collection_block %}
+        <script src="{% static 'js/home-collections.js' %}" defer></script>
+        <script src="{% static 'movies/js/title-collection.js' %}" defer></script>
     {% endif %}
 {% endblock %}

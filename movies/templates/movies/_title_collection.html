@@ -1,0 +1,67 @@
+{% load i18n %}
+{% comment %}
+"Other parts": one series of the title (movies.services.title_collections.collection_block).
+The strip reuses js/home-collections.js (data-collection*); movies/js/title-collection.js opens it at the current part.
+Not formatted with prettier: it splits template tags across lines, and Django does not parse a split tag.
+{% endcomment %}
+<section class="title-collection"
+         aria-labelledby="title-collection-heading"
+         data-collection
+         data-title-collection>
+    <div class="title-collection-heading">
+        <div class="title-collection-titles">
+            <h2 id="title-collection-heading">{% translate "Other parts" %}</h2>
+            {% if collection_block.name %}<p class="title-collection-name">{{ collection_block.name }}</p>{% endif %}
+        </div>
+        <div class="title-collection-controls" data-collection-controls hidden>
+            <button type="button"
+                    data-collection-prev
+                    aria-label="{% translate 'Previous movies' %}"
+                    aria-controls="title-collection-track"
+                    disabled>
+                <span aria-hidden="true">←</span>
+            </button>
+            <button type="button"
+                    data-collection-next
+                    aria-label="{% translate 'Next movies' %}"
+                    aria-controls="title-collection-track"
+                    disabled>
+                <span aria-hidden="true">→</span>
+            </button>
+        </div>
+    </div>
+    <ol class="title-collection-track"
+        id="title-collection-track"
+        tabindex="0"
+        aria-labelledby="title-collection-heading"
+        data-collection-track>
+        {% for part in collection_block.parts %}
+            {% if part.is_current %}
+                <li class="title-collection-part is-current" data-collection-current>
+                    <article class="movie-card">
+                        <div class="a-block" aria-current="page">
+                            {% include "movies/_title_collection_part_body.html" %}
+                        </div>
+                    </article>
+                </li>
+            {% elif part.movie_id %}
+                <li class="title-collection-part">
+                    <article class="movie-card">
+                        <a class="a-block" href="{% url 'movies:detail' part.movie_id %}">
+                            {% include "movies/_title_collection_part_body.html" %}
+                        </a>
+                        {% include "movies/_like_button.html" with movie_id=part.movie_id %}
+                    </article>
+                </li>
+            {% else %}
+                <li class="title-collection-part is-missing">
+                    <article class="movie-card">
+                        <div class="a-block">
+                            {% include "movies/_title_collection_part_body.html" %}
+                        </div>
+                    </article>
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ol>
+</section>
