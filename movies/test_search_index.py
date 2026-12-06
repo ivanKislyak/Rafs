@@ -186,3 +186,172 @@ class RebuildSearchIndexTests(TestCase):
             search_vector=SearchQuery("rebuildpublic", config="english"),
         ).exists())
         self.assertFalse(self.document(private).exists())
+
+
+def _translate(instance, field_name, names):
+    for language, value in names.items():
+        instance.set_current_language(language)
+        setattr(instance, field_name, value)
+        instance.save()
+
+
+@skipUnless(connection.vendor == "postgresql", "Full-text documents require PostgreSQL")
+class SearchTitleTests(TestCase):
+    """Every indexing path fills search_title; people and studios get popularity from their titles."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user(username="Кислый_Ёж", email="title@example.com")
+        cls.movie = Movie.objects.create(name="Leon plain", year=1994, tmdb_popularity=21.0)
+        _translate(cls.movie, "wikidata_name", {
+            "en": "Léon: The Professional", "ru": "Леон", "uk": "Леон-кілер", "kk": "Леон (фильм)",
+        })
+        cls.other = Movie.objects.create(name="Other", tmdb_popularity=4.0)
+        cls.person = Person.objects.create(wikidata_id="TITLE_PERSON", _current_language="en", name="Jean Reno")
+        _translate(cls.person, "name", {"ru": "Жан Рено", "uk": "Жан Рено"})
+        cls.studio = Studio.objects.create(wikidata_id="TITLE_STUDIO", _current_language="en", name="Gaumont")
+        _translate(cls.studio, "name", {"ru": "Гомон"})
+        cls.movie.actors.add(cls.person)
+        cls.other.actors.add(cls.person)
+        cls.other.director.add(cls.person)
+        cls.movie.studio.add(cls.studio)
+        cls.review = Review.objects.create(user=cls.user, movie=cls.movie, rating=9, text="Отличный фильм")
+        cls.playlist = Playlist.objects.create(owner=cls.user, name="Лучшее  за 90-е!", is_public=True)
+
+    def setUp(self):
+        call_command("rebuild_search_index", stdout=StringIO())
+
+    @staticmethod
+    def document(instance):
+        return GlobalSearchIndex.objects.get(
+            content_type=ContentType.objects.get_for_model(instance), object_id=instance.pk,
+        )
+
+    def test_every_document_type_gets_a_normalized_search_title(self):
+        self.assertEqual(
+            self.document(self.movie).search_title.split("\n"),
+            ["leon plain", "leon the professional", "леон", "леон кілер", "леон фильм"],
+        )
+        self.assertEqual(self.document(self.person).search_title.split("\n"), ["jean reno", "жан рено"])
+        self.assertEqual(self.document(self.studio).search_title.split("\n"), ["gaumont", "гомон"])
+        self.assertEqual(self.document(self.user).search_title, "кислый еж")
+        self.assertEqual(self.document(self.playlist).search_title, "лучшее за 90 е")
+        # Reviews are found by full text only.
+        self.assertEqual(self.document(self.review).search_title, "")
+        self.assertFalse(GlobalSearchIndex.objects.filter(search_title__isnull=True).exists())
+
+    def test_ukrainian_and_kazakh_titles_and_russian_names_are_in_the_vector(self):
+        for instance, word in [(self.movie, "кілер"), (self.person, "рено"), (self.studio, "гомон")]:
+            with self.subTest(word=word):
+                document = GlobalSearchIndex.objects.filter(pk=self.document(instance).pk)
+                self.assertTrue(document.filter(search_vector=SearchQuery(word, config="simple")).exists())
+
+    def test_people_and_studios_sum_the_popularity_of_their_titles(self):
+        # Actor in both titles and director of "Other", which counts once per role.
+        self.assertEqual(self.document(self.person).tmdb_popularity, 21.0 + 4.0 + 4.0)
+        self.assertEqual(self.document(self.studio).tmdb_popularity, 21.0)
+        self.assertEqual(self.document(self.movie).tmdb_popularity, 21.0)
+
+    def test_playlist_signal_keeps_the_title_in_step(self):
+        self.playlist.name = "Новое имя"
+        self.playlist.save()
+        self.assertEqual(self.document(self.playlist).search_title, "новое имя")
+
+
+@skipUnless(connection.vendor == "postgresql", "Full-text documents require PostgreSQL")
+class ReindexSearchCommandTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user(username="reindexuser", email="reindex@example.com")
+        cls.movies = [Movie.objects.create(name=f"Reindex movie {index}") for index in range(5)]
+        cls.person = Person.objects.create(wikidata_id="REINDEX_PERSON", _current_language="en", name="Reindex person")
+
+    def setUp(self):
+        call_command("rebuild_search_index", stdout=StringIO())
+        # The state right after migration 0061: documents exist, search_title is NULL.
+        GlobalSearchIndex.objects.update(search_title=None)
+
+    @staticmethod
+    def run_command(*args):
+        output = StringIO()
+        call_command("reindex_search", *args, stdout=output)
+        return output.getvalue()
+
+    def pending(self):
+        return GlobalSearchIndex.objects.filter(search_title__isnull=True)
+
+    def test_dry_run_only_counts(self):
+        before = list(GlobalSearchIndex.objects.order_by("pk").values())
+        output = self.run_command("--dry-run", "--batch-size=2")
+        self.assertIn("movie: 5 documents to rebuild in 3 batches of 2.", output)
+        self.assertIn("person: 1 documents to rebuild in 1 batches of 2.", output)
+        self.assertIn("Dry run: nothing written.", output)
+        self.assertEqual(list(GlobalSearchIndex.objects.order_by("pk").values()), before)
+
+    def test_rebuilds_every_document_in_batches_with_progress(self):
+        total = GlobalSearchIndex.objects.count()
+        output = self.run_command("--batch-size=2")
+        self.assertFalse(self.pending().exists())
+        self.assertEqual(GlobalSearchIndex.objects.count(), total)
+        self.assertIn("movie: 2/5 (40%)", output)
+        self.assertIn("movie: 5/5 (100%)", output)
+        self.assertIn("Search documents rebuilt.", output)
+        self.assertEqual(
+            GlobalSearchIndex.objects.get(
+                content_type=ContentType.objects.get_for_model(Movie), object_id=self.movies[0].pk,
+            ).search_title,
+            "reindex movie 0",
+        )
+
+    def test_interrupted_run_continues_where_it_stopped(self):
+        from movies.management.commands import reindex_search
+
+        real_refresh = reindex_search.refresh_documents
+        calls = []
+
+        def refresh_then_stop(model, object_ids):
+            calls.append(list(object_ids))
+            if len(calls) == 2:
+                raise KeyboardInterrupt
+            real_refresh(model, object_ids)
+
+        with patch.object(reindex_search, "refresh_documents", side_effect=refresh_then_stop):
+            with self.assertRaisesMessage(CommandError, "run the command again to continue"):
+                self.run_command("--batch-size=2", "--types=movie")
+        movie_type = ContentType.objects.get_for_model(Movie)
+        self.assertEqual(self.pending().filter(content_type=movie_type).count(), 3)
+
+        output = self.run_command("--batch-size=2", "--types=movie")
+        self.assertIn("movie: 3 documents to rebuild in 2 batches of 2.", output)
+        self.assertFalse(self.pending().filter(content_type=movie_type).exists())
+        self.assertTrue(self.pending().exists(), "Types outside --types stay untouched")
+
+    def test_stale_documents_go_and_missing_ones_are_added(self):
+        movie_type = ContentType.objects.get_for_model(Movie)
+        stale = self.movies[0]
+        stale_pk = stale.pk
+        stale.delete()
+        missing = self.movies[1]
+        GlobalSearchIndex.objects.filter(content_type=movie_type, object_id=missing.pk).delete()
+
+        output = self.run_command("--types=movie")
+
+        self.assertIn("movie: done, 4 rebuilt, 1 removed as no longer searchable, 1 added", output)
+        self.assertFalse(GlobalSearchIndex.objects.filter(content_type=movie_type, object_id=stale_pk).exists())
+        self.assertTrue(GlobalSearchIndex.objects.filter(
+            content_type=movie_type, object_id=missing.pk, search_title__isnull=False,
+        ).exists())
+
+    def test_rejects_unknown_types_and_bad_batch_size(self):
+        with self.assertRaisesMessage(CommandError, "Unknown types: country"):
+            self.run_command("--types=movie,country")
+        with self.assertRaisesMessage(CommandError, "--batch-size must be positive"):
+            self.run_command("--batch-size=0")
+
+
+class ReindexDatabaseSupportTests(SimpleTestCase):
+    def test_unsupported_database_fails_before_reading(self):
+        with patch("movies.management.commands.reindex_search.connection") as database:
+            database.vendor = "sqlite"
+            with self.assertRaisesMessage(CommandError, "requires PostgreSQL"):
+                call_command("reindex_search", stdout=StringIO())
