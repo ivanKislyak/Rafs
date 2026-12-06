@@ -51,6 +51,7 @@ from .services.title_import import StaffImportError, import_qid, import_tmdb, se
 from .services.search import search_documents, trigram_threshold, uses_trigrams
 from .services.search_index import searchable_playlists
 from .services.title_collections import collection_block
+from .services.title_universes import universe_block
 from .utils import url_template
 from core.throttling import (
     ScopedRateThrottle, WriteScopedRateThrottle, retry_after, retry_message, throttle_wait, throttled_json,
@@ -160,6 +161,11 @@ def movie_detail(request, movie_id):
     except (TypeError, ValueError):
         open_replies_id = None
 
+    language = (get_language() or "en").split("-")[0]
+    series_block = collection_block(movie, language)
+    # Titles already in "Other parts" are not repeated in "From the same universe".
+    in_series = [part.movie_id for part in series_block.parts if part.movie_id] if series_block else []
+
     return render(request, "movies/movie_detail.html",
                   {"movie": movie, 
                    "reviews": reviews,
@@ -167,7 +173,8 @@ def movie_detail(request, movie_id):
                    "watch_status_model": WatchStatus,
                    "watch_status": watch_status,
                    "open_replies_id": open_replies_id,
-                   "collection_block": collection_block(movie, (get_language() or "en").split("-")[0]),
+                   "collection_block": series_block,
+                   "universe_block": universe_block(movie, language, exclude=in_series),
                    "playlist_item_url_template": url_template(
                        "movies:playlist_item_api", pl_external_id="__PL__", movie_id="__MOVIE__",
                    ),

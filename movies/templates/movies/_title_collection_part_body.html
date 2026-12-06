@@ -1,6 +1,7 @@
 {% load static images i18n %}
 {% comment %}
 Cover and caption of one "Other parts" card: a RAFS title (part.movie) or a part we do not have.
+Also a "From the same universe" card (title_universes.UniverseCard: always our title, may be a TV series).
 {% endcomment %}
 {% if part.movie_id %}
     {% with movie=part.movie %}
@@ -42,6 +43,7 @@ Cover and caption of one "Other parts" card: a RAFS title (part.movie) or a part
     <h3 title="{{ part.display_title }}">{{ part.display_title }}</h3>
     <div class="movie-card-meta">
         {% if part.display_year %}<span>{{ part.display_year }}</span>{% endif %}
+        {% if part.is_series %}<span>{% translate "Series" %}</span>{% endif %}
         {% if part.is_current %}
             <span class="title-collection-badge">{% translate "You are here" %}</span>
         {% elif not part.movie_id %}

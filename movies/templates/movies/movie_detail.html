@@ -11,7 +11,7 @@
     <link rel="stylesheet"
           href="{% static 'movies/css/components/buttons.css' %}">
     <link rel="stylesheet" href="{% static 'movies/css/movie-detail.css' %}">
-    {% if collection_block %}
+    {% if collection_block or universe_block %}
         <link rel="stylesheet"
               href="{% static 'movies/css/components/movie-card.css' %}">
         <link rel="stylesheet"
@@ -148,6 +148,9 @@
     </div>
     {% if collection_block %}
         {% include "movies/_title_collection.html" %}
+    {% endif %}
+    {% if universe_block %}
+        {% include "movies/_title_universe.html" %}
     {% endif %}
     <section class="review-comments">
         <h2 class="review-comments-title">{% translate "Reviews" %}</h2>
@@ -292,5 +295,8 @@
     {% if collection_block %}
         <script src="{% static 'js/home-collections.js' %}" defer></script>
         <script src="{% static 'movies/js/title-collection.js' %}" defer></script>
+    {% endif %}
+    {% if universe_block.has_extra %}
+        <script src="{% static 'movies/js/title-universe.js' %}" defer></script>
     {% endif %}
 {% endblock %}

@@ -1,0 +1,38 @@
+{% load i18n %}
+{% comment %}
+"From the same universe": our titles from every universe of the title, by year
+(movies.services.title_universes.universe_block). The first cards are shown, the rest wait
+behind "Show all" (movies/js/title-universe.js); their posters are lazy, so they load only then.
+Not formatted with prettier: it splits template tags across lines, and Django does not parse a split tag.
+{% endcomment %}
+<section class="title-collection title-universe"
+         aria-labelledby="title-universe-heading"
+         data-title-universe>
+    <div class="title-collection-heading">
+        <div class="title-collection-titles">
+            <h2 id="title-universe-heading">{% translate "From the same universe" %}</h2>
+        </div>
+    </div>
+    <ol class="title-universe-grid" id="title-universe-list" aria-labelledby="title-universe-heading">
+        {% for part in universe_block.cards %}
+            <li class="title-collection-part"{% if part.is_extra %} data-universe-extra hidden{% endif %}>
+                <article class="movie-card">
+                    <a class="a-block" href="{% url 'movies:detail' part.movie_id %}">
+                        {% include "movies/_title_collection_part_body.html" %}
+                    </a>
+                    {% include "movies/_like_button.html" with movie_id=part.movie_id %}
+                </article>
+            </li>
+        {% endfor %}
+    </ol>
+    {% if universe_block.has_extra %}
+        <button class="title-universe-more"
+                type="button"
+                aria-controls="title-universe-list"
+                aria-expanded="false"
+                data-universe-more
+                hidden>
+            {% blocktranslate with total=universe_block.total %}Show all ({{ total }}){% endblocktranslate %}
+        </button>
+    {% endif %}
+</section>

@@ -2522,3 +2522,16 @@ msgstr "Части"
 #: .\movies\admin.py
 msgid "Missing parts"
 msgstr "Отсутствующие части"
+
+#: .\movies\models.py .\movies\templates\movies\_title_universe.html
+msgid "From the same universe"
+msgstr "Из той же вселенной"
+
+#: .\movies\templates\movies\_title_universe.html
+#, python-format
+msgid "Show all (%(total)s)"
+msgstr "Показать все (%(total)s)"
+
+#: .\movies\models.py
+msgid "fill_universes does not change a universe whose source is Manual or that is hidden."
+msgstr "fill_universes не меняет вселенную с источником «Вручную» или скрытую."
