@@ -5,7 +5,8 @@ Decisions of feat/title-collections:
 - A Wikidata series (P179) adds what TMDB lacks: shorts, TV films, series. When most of its titles
   already form a TMDB collection, it is merged into that collection: only its QID and the numbers
   (P1545) are kept, the TMDB list of parts wins.
-- Media franchises (P8345) are never used: they mix books, games and characters.
+- Media franchises (P8345) are never used for series: they mix books, games and characters.
+  Our titles of one franchise form a universe instead (title_universes, kind=universe).
 - Order: release date, then P1545 for parts released on the same date, unless staff locked the order.
 - Parts we do not have are stored with titles in all site languages and shown inactive;
   undated ones and film projects are dropped.
@@ -27,7 +28,7 @@ from django.db.models import Case, Count, IntegerField, OuterRef, Q, Subquery, V
 from django.utils import timezone
 
 from movies.management.commands.import_popular_movies import REGIONS, TMDB, fill_translations
-from movies.models import Collection, CollectionPart, CollectionSource, Movie, TmdbType
+from movies.models import Collection, CollectionKind, CollectionPart, CollectionSource, Movie, TmdbType
 
 logger = logging.getLogger(__name__)
 
@@ -272,11 +273,12 @@ def save_collection(data: CollectionData) -> str:
     """
     with transaction.atomic():
         lookup = {"tmdb_collection_id": data.tmdb_collection_id} if data.tmdb_collection_id else {"wikidata_id": data.wikidata_id}
-        collection = Collection.objects.select_for_update().filter(**lookup).first()
+        series = Collection.objects.filter(kind=CollectionKind.SERIES)  # Universes belong to fill_universes.
+        collection = series.select_for_update().filter(**lookup).first()
         created = collection is None
         changed = created
         # A merged QID may already belong to a separate Wikidata series from an earlier run: keep that one.
-        free_qid = data.wikidata_id if data.wikidata_id and not Collection.objects.filter(wikidata_id=data.wikidata_id).exists() else None
+        free_qid = data.wikidata_id if data.wikidata_id and not series.filter(wikidata_id=data.wikidata_id).exists() else None
         if created:
             collection = Collection.objects.create(
                 source=data.source, tmdb_collection_id=data.tmdb_collection_id,
@@ -446,6 +448,7 @@ def visible_parts() -> Q:
 def collection_block(movie: Movie, language: str) -> CollectionBlock | None:
     """The one series shown on the title page: a TMDB collection first, else the smallest visible
     Wikidata series (the Avengers, not the whole MCU). None unless another part exists.
+    Universes (kind=universe) never compete here: they have their own block (title_universes).
 
     Four queries whatever the size: the choice, the parts, their translations, the series name.
     """
@@ -454,7 +457,7 @@ def collection_block(movie: Movie, language: str) -> CollectionBlock | None:
         .order_by().values("collection_id").annotate(total=Count("pk")).values("total")
     )
     membership = (
-        CollectionPart.objects.filter(movie=movie, collection__is_visible=True)
+        CollectionPart.objects.filter(movie=movie, collection__is_visible=True, collection__kind=CollectionKind.SERIES)
         .annotate(
             size=Subquery(size, output_field=IntegerField()),
             from_tmdb=Case(When(collection__tmdb_collection_id__isnull=False, then=Value(0)), default=Value(1)),

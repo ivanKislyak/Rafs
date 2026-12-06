@@ -43,7 +43,7 @@ from movies.management.commands.backfill_tmdb_popularity import Snapshot, Source
 from movies.management.commands.import_popular_movies import (
     API, IMDB, QID, SPARQL, TMDB, clean, database_lock, run_lock,
 )
-from movies.models import Collection, CollectionSource, Movie, TmdbType
+from movies.models import Collection, CollectionKind, CollectionSource, Movie, TmdbType
 from movies.services.title_collections import (
     CATALOGUE_THRESHOLD, LIST_TYPES, MERGE_SHARE, PART_TYPES, PROJECT_TYPES, SERIES_TYPES, SITE_LANGUAGES,
     CollectionData, PartData, fetch_tmdb_collection, parse_date, save_collection, valid_id,
@@ -256,7 +256,7 @@ class Command(BaseCommand):
         if self.dry_run:
             existing = set(Collection.objects.filter(tmdb_collection_id__in=[d.tmdb_collection_id for d in tmdb_collections])
                            .values_list("tmdb_collection_id", flat=True))
-            existing |= set(Collection.objects.filter(wikidata_id__in=[d.wikidata_id for d in wikidata_collections])
+            existing |= set(Collection.objects.filter(kind=CollectionKind.SERIES, wikidata_id__in=[d.wikidata_id for d in wikidata_collections])
                             .values_list("wikidata_id", flat=True))
             for data in collections:
                 self.stats["would_create" if (data.tmdb_collection_id or data.wikidata_id) not in existing else "would_update"] += 1

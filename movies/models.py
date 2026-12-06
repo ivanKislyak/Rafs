@@ -408,19 +408,33 @@ class CollectionSource(models.TextChoices):
     MANUAL = "manual", _("Manual")
 
 
-class Collection(TranslatableModel):
-    """A line of works watched one after another: a TMDB collection or a Wikidata film series (P179).
+class CollectionKind(models.TextChoices):
+    SERIES = "series", _("Other parts")
+    UNIVERSE = "universe", _("From the same universe")
 
-    Not a media franchise (P8345): those mix books, games and characters. Filled by
-    fill_collections and by title imports; the title page shows one of them as "Other parts".
+
+class Collection(TranslatableModel):
+    """Titles shown together on the title page; kind says which block.
+
+    series: a line of works watched one after another, a TMDB collection or a Wikidata film
+    series (P179). Filled by fill_collections and by title imports; shown as "Other parts".
+    universe: our titles linked by Wikidata (sequels and spin-offs P155/P156, adaptations
+    P144/P4969, a media franchise P8345), only RAFS titles, no missing parts. Filled by
+    fill_universes; the title page joins every universe of the title into "From the same universe".
+    Each command touches only its own kind.
     """
 
     translations = TranslatedFields(
         name=models.CharField(verbose_name=_("Name"), max_length=255),
     )
+    kind = models.CharField(
+        verbose_name=_("Kind"), max_length=10, choices=CollectionKind.choices, default=CollectionKind.SERIES,
+        help_text=_("fill_universes does not change a universe whose source is Manual or that is hidden."),
+    )
     tmdb_collection_id = models.PositiveIntegerField(verbose_name=_("TMDB collection ID"), unique=True, null=True, blank=True)
     # A Wikidata series that mostly repeats a TMDB collection is stored on that collection.
-    wikidata_id = models.CharField(verbose_name=_("ID on wikidata.org"), max_length=20, unique=True, null=True, blank=True)
+    # Unique per kind: one item can be a film series (P179) and a media franchise (P8345).
+    wikidata_id = models.CharField(verbose_name=_("ID on wikidata.org"), max_length=20, null=True, blank=True)
     source = models.CharField(verbose_name=_("Source"), max_length=10, choices=CollectionSource.choices, default=CollectionSource.MANUAL)
     is_visible = models.BooleanField(
         verbose_name=_("Shown on title pages"), default=True,
@@ -439,6 +453,11 @@ class Collection(TranslatableModel):
         verbose_name = _("Title series")
         verbose_name_plural = _("Title series")
         ordering = ["pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["kind", "wikidata_id"], condition=Q(wikidata_id__isnull=False), name="unique_collection_kind_wikidata",
+            ),
+        ]
 
     def __str__(self) -> str:
         return self.safe_translation_getter("name", any_language=True) or self.wikidata_id or str(self.tmdb_collection_id or self.pk)

@@ -148,9 +148,9 @@ class MissingPartsFilter(admin.SimpleListFilter):
 
 @admin.register(Collection)
 class CollectionAdmin(TranslatableAdmin):
-    list_display = ["__str__", "source", "parts_count", "missing_count", "is_visible", "order_locked", "fetched_at"]
+    list_display = ["__str__", "kind", "source", "parts_count", "missing_count", "is_visible", "order_locked", "fetched_at"]
     list_editable = ["is_visible", "order_locked"]
-    list_filter = [MissingPartsFilter, "source", "is_visible", "order_locked"]
+    list_filter = ["kind", MissingPartsFilter, "source", "is_visible", "order_locked"]
     search_fields = ["translations__name", "wikidata_id", "=tmdb_collection_id"]
     readonly_fields = ["fetched_at", "created_at", "updated_at"]
     inlines = [CollectionPartInline]
