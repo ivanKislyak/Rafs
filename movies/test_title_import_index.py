@@ -112,10 +112,14 @@ class PostgresIndexTests(FreshCacheTestCase):
         self.assertEqual(movie_doc.get().tmdb_popularity, 88.5)
         for text, config in (("Matrix", "english"), ("Матрица", "russian"), ("Keanu", "english")):
             self.assertTrue(movie_doc.filter(search_vector=SearchQuery(text, config=config)).exists(), text)
+        self.assertIn("матрица", movie_doc.get().search_title.split("\n"))
         actor = Person.objects.get(wikidata_id="Q500")
         self.assertTrue(document(Person, actor.pk).filter(search_vector=SearchQuery("Reeves", config="english")).exists())
+        self.assertIn("keanu reeves", document(Person, actor.pk).get().search_title)
+        # People get the popularity of their titles, so they can outrank namesakes.
+        self.assertEqual(document(Person, actor.pk).get().tmdb_popularity, 88.5)
         studio = Studio.objects.get(wikidata_id="Q400")
-        self.assertTrue(document(Studio, studio.pk).exists())
+        self.assertTrue(document(Studio, studio.pk).get().search_title)
 
     def test_repeated_import_replaces_the_document_instead_of_adding_one(self):
         for _ in range(2):

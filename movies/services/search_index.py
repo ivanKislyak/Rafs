@@ -3,11 +3,13 @@ import logging
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.postgres.search import SearchVector
 from django.db import transaction
-from django.db.models import Prefetch, Value
+from django.db.models import FloatField, Model, OuterRef, Prefetch, Subquery, Sum, Value
+from django.db.models.functions import Coalesce
 
 from accounts.models import User
 from movies.models import GlobalSearchIndex, Movie, Playlist, Review
 from movies.movie_models import Country, Genre, Person, Studio, TypeOfWork
+from movies.services.search_text import build_search_title
 
 
 BATCH_SIZE = 1000
@@ -21,6 +23,17 @@ prefetch_trans_attr = [
     SPANISH_TRANSLATION_ATTR, GERMAN_TRANSLATION_ATTR]
 prefetch_lang_code = ["en", "ru", "es", "de"]
 prefetch_languages = ["english", "russian", "spanish", "german"]
+
+# Languages PostgreSQL has no text search config for: their titles go into the
+# vector with the "simple" config (no stemming) and into search_title.
+UKRAINIAN_TRANSLATION_ATTR = "_search_ukrainian_translations"
+KAZAKH_TRANSLATION_ATTR = "_search_kazakh_translations"
+simple_trans_attr = [UKRAINIAN_TRANSLATION_ATTR, KAZAKH_TRANSLATION_ATTR]
+simple_lang_code = ["uk", "kk"]
+# People and studios: every translation at once, for names in all languages.
+ALL_TRANSLATIONS_ATTR = "_search_all_translations"
+# Roles through which a person's popularity is summed over their titles.
+PERSON_ROLE_FIELDS = ("actors", "director", "screenwriter", "producer", "composer")
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +81,43 @@ def _lang_named_queryset(model, trans_attr: str, lang_code: str):
     return model.objects.only("pk", "wikidata_id").prefetch_related(
         _translation_prefetch("translations", model, trans_attr, lang_code=lang_code)
     )
+
+
+def _all_translations_prefetch(model: type[Model]) -> Prefetch:
+    return Prefetch(
+        "translations",
+        queryset=model._parler_meta.root_model.objects.order_by("pk"),
+        to_attr=ALL_TRANSLATIONS_ATTR,
+    )
+
+
+def _all_names(instance: Model, field_name: str) -> list[str]:
+    return [_clean_text(getattr(item, field_name, "")) for item in getattr(instance, ALL_TRANSLATIONS_ATTR, ())]
+
+
+def _titles_popularity(movie_field: str, target: str) -> Coalesce:
+    """Sum of tmdb_popularity of the titles linked to the outer row through one M2M field."""
+    through = Movie._meta.get_field(movie_field).remote_field.through
+    totals = (
+        through.objects.filter(**{f"{target}_id": OuterRef("pk")})
+        .values(f"{target}_id")
+        .annotate(total=Sum("movie__tmdb_popularity"))
+        .values("total")
+    )
+    return Coalesce(Subquery(totals, output_field=FloatField()), Value(0.0))
+
+
+def _person_popularity() -> Coalesce:
+    # A person in two roles of one title counts it twice: cheap, and only a ranking hint.
+    total = None
+    for field_name in PERSON_ROLE_FIELDS:
+        part = _titles_popularity(field_name, "person")
+        total = part if total is None else total + part
+    return total
+
+
+def _simple_vector(text: str, weight: str = "A") -> SearchVector:
+    return SearchVector(Value(text), weight=weight, config="simple")
 
 
 def _build_search_vector(text_a="", text_b="", text_c="", text_d="", config_lang="english"):
@@ -130,6 +180,9 @@ for attr, lang_code in zip(prefetch_trans_attr, prefetch_lang_code):
                 to_attr=f"_search_composers{sfx}")
         ]
     )
+
+for attr, lang_code in zip(simple_trans_attr, simple_lang_code):
+    global_prefetch.append(_translation_prefetch("translations", Movie, attr, lang_code=lang_code))
 
 # Main Functions
 def index_new_movies(movie_ids=None):
@@ -208,12 +261,21 @@ def index_new_movies(movie_ids=None):
             else:
                 combined_vector += language_vector
 
+        simple_names = [_lang_value(movie, "wikidata_name", trans_attr=attr) for attr in simple_trans_attr]
+        combined_vector += _simple_vector(_join_unique(simple_names))
+        all_names = [
+            movie.name,
+            *(_lang_value(movie, "wikidata_name", trans_attr=attr) for attr in prefetch_trans_attr),
+            *simple_names,
+        ]
+
         documents.append(
             GlobalSearchIndex(
                 content_type=content_type,
                 object_id=movie.pk,
                 tmdb_popularity=movie.tmdb_popularity,
                 search_vector=combined_vector,
+                search_title=build_search_title(all_names),
             )
         )
         prepared_count += 1
@@ -250,7 +312,7 @@ def refresh_movie_documents(movie_ids):
         index_new_movies(movie_ids=movie_ids)
 
 
-def index_new_reviews():
+def index_new_reviews(review_ids=None):
     content_type = ContentType.objects.get_for_model(Review)
     indexed_object_ids = GlobalSearchIndex.objects.filter(
         content_type=content_type
@@ -283,6 +345,9 @@ def index_new_reviews():
             ),
         )
     )
+
+    if review_ids is not None:
+        reviews = reviews.filter(pk__in=review_ids)
 
     documents = []
     prepared_count = 0
@@ -318,6 +383,9 @@ def index_new_reviews():
                     text_b=movie_names,
                     text_c=review_context,
                 ),
+                # Reviews have no title of their own: typo search would only repeat
+                # the movie's card. They are found by full text only.
+                search_title="",
             )
         )
         prepared_count += 1
@@ -343,7 +411,7 @@ def index_new_reviews():
     )
 
 
-def index_new_users():
+def index_new_users(user_ids=None):
     content_type = ContentType.objects.get_for_model(User)
     indexed_object_ids = GlobalSearchIndex.objects.filter(
         content_type=content_type
@@ -354,6 +422,8 @@ def index_new_users():
         .exclude(pk__in=indexed_object_ids)
         .only("pk", "username")
     )
+    if user_ids is not None:
+        users = users.filter(pk__in=user_ids)
 
     documents = []
     prepared_count = 0
@@ -366,6 +436,7 @@ def index_new_users():
                 search_vector=_build_search_vector(
                     text_a=_clean_text(user.username)
                 ),
+                search_title=build_search_title([user.username]),
             )
         )
         prepared_count += 1
@@ -391,7 +462,7 @@ def index_new_users():
     )
 
 
-def index_new_persons():
+def index_new_persons(person_ids=None):
     content_type = ContentType.objects.get_for_model(Person)
     indexed_object_ids = GlobalSearchIndex.objects.filter(
         content_type=content_type
@@ -400,23 +471,30 @@ def index_new_persons():
     persons = (
         Person.objects.exclude(pk__in=indexed_object_ids)
         .only("pk", "wikidata_id")
+        .annotate(search_popularity=_person_popularity())
         .prefetch_related(
-            _translation_prefetch("translations", Person, ENGLISH_TRANSLATIONS_ATTR, lang_code="en")
+            _translation_prefetch("translations", Person, ENGLISH_TRANSLATIONS_ATTR, lang_code="en"),
+            _all_translations_prefetch(Person),
         )
     )
+    if person_ids is not None:
+        persons = persons.filter(pk__in=person_ids)
 
     documents = []
     prepared_count = 0
 
     for person in persons.iterator(chunk_size=BATCH_SIZE):
+        names = _all_names(person, "name")
         documents.append(
             GlobalSearchIndex(
                 content_type=content_type,
                 object_id=person.pk,
+                tmdb_popularity=person.search_popularity,
                 search_vector=_build_search_vector(
                     text_a=_lang_value(person, "name", trans_attr=ENGLISH_TRANSLATIONS_ATTR),
                     text_d=_clean_text(person.wikidata_id),
-                ),
+                ) + _simple_vector(_join_unique(names)),
+                search_title=build_search_title(names),
             )
         )
         prepared_count += 1
@@ -442,7 +520,7 @@ def index_new_persons():
     )
 
 
-def index_new_studios():
+def index_new_studios(studio_ids=None):
     content_type = ContentType.objects.get_for_model(Studio)
     indexed_object_ids = GlobalSearchIndex.objects.filter(
         content_type=content_type
@@ -451,23 +529,30 @@ def index_new_studios():
     studios = (
         Studio.objects.exclude(pk__in=indexed_object_ids)
         .only("pk", "wikidata_id")
+        .annotate(search_popularity=_titles_popularity("studio", "studio"))
         .prefetch_related(
-            _translation_prefetch("translations", Studio, ENGLISH_TRANSLATIONS_ATTR, lang_code="en")
+            _translation_prefetch("translations", Studio, ENGLISH_TRANSLATIONS_ATTR, lang_code="en"),
+            _all_translations_prefetch(Studio),
         )
     )
+    if studio_ids is not None:
+        studios = studios.filter(pk__in=studio_ids)
 
     documents = []
     prepared_count = 0
 
     for studio in studios.iterator(chunk_size=BATCH_SIZE):
+        names = _all_names(studio, "name")
         documents.append(
             GlobalSearchIndex(
                 content_type=content_type,
                 object_id=studio.pk,
+                tmdb_popularity=studio.search_popularity,
                 search_vector=_build_search_vector(
                     text_a=_lang_value(studio, "name", trans_attr=ENGLISH_TRANSLATIONS_ATTR),
                     text_d=_clean_text(studio.wikidata_id),
-                ),
+                ) + _simple_vector(_join_unique(names)),
+                search_title=build_search_title(names),
             )
         )
         prepared_count += 1
@@ -542,6 +627,7 @@ def index_new_playlists(playlist_ids=None):
                 content_type=content_type,
                 object_id=playlist.pk,
                 search_vector=_playlist_search_vector(playlist),
+                search_title=build_search_title([playlist.name]),
             )
         )
         prepared_count += 1
@@ -573,6 +659,33 @@ def refresh_playlist_document(playlist_id):
         content_type = ContentType.objects.get_for_model(Playlist)
         GlobalSearchIndex.objects.filter(content_type=content_type, object_id=playlist_id).delete()
         index_new_playlists(playlist_ids=[playlist_id])
+
+
+REFRESHABLE_MODELS = {
+    Movie: index_new_movies,
+    Review: index_new_reviews,
+    User: index_new_users,
+    Person: index_new_persons,
+    Studio: index_new_studios,
+    Playlist: index_new_playlists,
+}
+
+
+def refresh_documents(model: type[Model], object_ids) -> None:
+    """Atomically rebuild the documents of a bounded batch of one model's objects.
+
+    Readers see either the old or the new documents of the batch, never a gap.
+    An object that is no longer searchable (deleted, private, inactive) loses its
+    document. Used by the reindex_search command.
+    """
+    object_ids = list(object_ids)
+    if not object_ids:
+        return
+    index_function = REFRESHABLE_MODELS[model]
+    with transaction.atomic():
+        content_type = ContentType.objects.get_for_model(model)
+        GlobalSearchIndex.objects.filter(content_type=content_type, object_id__in=object_ids).delete()
+        index_function(object_ids)
 
 
 def remove_playlist_document(playlist_id):
