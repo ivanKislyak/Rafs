@@ -116,6 +116,23 @@ def _person_popularity() -> Coalesce:
     return total
 
 
+def _lock_sources(model: type[Model], object_ids: list) -> None:
+    """Row-lock the source objects of a refresh until its transaction ends.
+
+    Two refreshes of one object (reindex_search and the playlist signal, or a staff
+    import) then run one after the other, and the second reads the newest data and
+    replaces the first one's document. Without it the second saw the first one's
+    fresh row, skipped the object, and a stale document stayed.
+    NO KEY: inserting a review or a playlist item that points to the object only
+    needs a key-share lock, so it does not wait for the refresh.
+    Locks in pk order, so two batches cannot deadlock.
+    """
+    list(
+        model.objects.filter(pk__in=object_ids).order_by("pk")
+        .select_for_update(no_key=True).values_list("pk", flat=True)
+    )
+
+
 def _simple_vector(text: str, weight: str = "A") -> SearchVector:
     return SearchVector(Value(text), weight=weight, config="simple")
 
@@ -307,6 +324,7 @@ def refresh_movie_documents(movie_ids):
     if not movie_ids:
         return
     with transaction.atomic():
+        _lock_sources(Movie, movie_ids)
         content_type = ContentType.objects.get_for_model(Movie)
         GlobalSearchIndex.objects.filter(content_type=content_type, object_id__in=movie_ids).delete()
         index_new_movies(movie_ids=movie_ids)
@@ -656,6 +674,7 @@ def index_new_playlists(playlist_ids=None):
 def refresh_playlist_document(playlist_id):
     """Drop the playlist's document and re-add it only if it is still searchable."""
     with transaction.atomic():
+        _lock_sources(Playlist, [playlist_id])
         content_type = ContentType.objects.get_for_model(Playlist)
         GlobalSearchIndex.objects.filter(content_type=content_type, object_id=playlist_id).delete()
         index_new_playlists(playlist_ids=[playlist_id])
@@ -683,6 +702,7 @@ def refresh_documents(model: type[Model], object_ids) -> None:
         return
     index_function = REFRESHABLE_MODELS[model]
     with transaction.atomic():
+        _lock_sources(model, object_ids)
         content_type = ContentType.objects.get_for_model(model)
         GlobalSearchIndex.objects.filter(content_type=content_type, object_id__in=object_ids).delete()
         index_function(object_ids)

@@ -1,5 +1,6 @@
 """Rebuild checks use the isolated Django test database and no external APIs."""
 
+import threading
 from io import StringIO
 from unittest import skipUnless
 from unittest.mock import patch
@@ -9,11 +10,12 @@ from django.contrib.postgres.search import SearchQuery
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import DatabaseError, connection
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, TransactionTestCase
 
 from accounts.models import User
 from movies.models import GlobalSearchIndex, Movie, Playlist, Review
 from movies.movie_models import Person, Studio
+from movies.services import search_index
 
 
 class RebuildDatabaseSupportTests(SimpleTestCase):
@@ -355,3 +357,91 @@ class ReindexDatabaseSupportTests(SimpleTestCase):
             database.vendor = "sqlite"
             with self.assertRaisesMessage(CommandError, "requires PostgreSQL"):
                 call_command("reindex_search", stdout=StringIO())
+
+
+@skipUnless(connection.vendor == "postgresql", "Row locks and concurrent transactions need PostgreSQL")
+class ConcurrentRefreshTests(TransactionTestCase):
+    """reindex_search and the playlist signal rebuild the same document at the same time."""
+
+    def test_signal_refresh_during_a_reindex_batch_keeps_the_newest_name(self):
+        owner = User.objects.create_user(username="raceowner", email="race@example.com")
+        playlist = Playlist.objects.create(owner=owner, name="Old name", is_public=True)
+        GlobalSearchIndex.objects.update(search_title=None)
+        document = GlobalSearchIndex.objects.filter(
+            content_type=ContentType.objects.get_for_model(Playlist), object_id=playlist.pk,
+        )
+
+        batch_has_read_the_playlist = threading.Event()
+        let_batch_finish = threading.Event()
+        real_build = search_index.build_search_title
+
+        def build_then_wait(names):
+            title = real_build(names)
+            if threading.current_thread().name == "reindex-batch":
+                batch_has_read_the_playlist.set()
+                let_batch_finish.wait(10)
+            return title
+
+        def reindex_batch():
+            try:
+                search_index.refresh_documents(Playlist, [playlist.pk])
+            finally:
+                connection.close()
+
+        def rename():
+            try:
+                renamed = Playlist.objects.get(pk=playlist.pk)
+                renamed.name = "New name"
+                renamed.save()  # post_save -> refresh_playlist_document
+            finally:
+                connection.close()
+
+        with patch.object(search_index, "build_search_title", side_effect=build_then_wait):
+            batch = threading.Thread(target=reindex_batch, name="reindex-batch")
+            batch.start()
+            self.assertTrue(batch_has_read_the_playlist.wait(10))
+            renamer = threading.Thread(target=rename, name="signal")
+            renamer.start()
+            renamer.join(1)  # gives the rename time to reach its lock
+            let_batch_finish.set()
+            batch.join(10)
+            renamer.join(10)
+
+        self.assertFalse(batch.is_alive() or renamer.is_alive())
+        self.assertEqual(document.count(), 1)
+        self.assertEqual(document.get().search_title, "new name")
+
+    def test_a_review_on_a_title_being_reindexed_does_not_wait(self):
+        author = User.objects.create_user(username="raceauthor", email="race-author@example.com")
+        movie = Movie.objects.create(name="Locked title")
+        batch_has_locked = threading.Event()
+        let_batch_finish = threading.Event()
+        real_build = search_index.build_search_title
+
+        def build_then_wait(names):
+            if threading.current_thread().name == "reindex-batch":
+                batch_has_locked.set()
+                let_batch_finish.wait(10)
+            return real_build(names)
+
+        def reindex_batch():
+            try:
+                search_index.refresh_documents(Movie, [movie.pk])
+            finally:
+                connection.close()
+
+        with patch.object(search_index, "build_search_title", side_effect=build_then_wait):
+            batch = threading.Thread(target=reindex_batch, name="reindex-batch")
+            batch.start()
+            try:
+                self.assertTrue(batch_has_locked.wait(10))
+                with connection.cursor() as cursor:
+                    # Fail fast instead of hanging if the insert had to wait for the batch.
+                    cursor.execute("SET lock_timeout = '2s'")
+                Review.objects.create(user=author, movie=movie, rating=8, text="Written during a reindex")
+            finally:
+                with connection.cursor() as cursor:
+                    cursor.execute("RESET lock_timeout")
+                let_batch_finish.set()
+                batch.join(10)
+        self.assertFalse(batch.is_alive())
