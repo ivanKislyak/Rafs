@@ -19,6 +19,7 @@ from pathlib import Path
 from unittest import expectedFailure, skipUnless
 
 from django.contrib.contenttypes.models import ContentType
+from django.core.cache import cache
 from django.db import connection
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
@@ -204,6 +205,13 @@ class SearchQualityTests(TestCase):
     def setUpTestData(cls):
         cls.keys = load_catalogue()
         cls.url = reverse("movies:search_results_api")
+
+    def setUp(self):
+        # The search API is throttled (60/min) through the default cache: start every
+        # test with a fresh budget and leave none of it to the next test class.
+        super().setUp()
+        cache.clear()
+        self.addCleanup(cache.clear)
 
     def api_id(self, kind: str, key: str) -> object:
         pk = self.keys[(kind, key)]
