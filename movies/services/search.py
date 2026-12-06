@@ -82,6 +82,10 @@ TRIGRAM_THRESHOLD = 0.5
 # Queries with fewer letters and digits than this are matched by prefix only:
 # trigrams of one or two characters match almost every title.
 TRIGRAM_MIN_QUERY_LENGTH = 3
+# The unfinished last word of a multi-word query is a prefix only from this many
+# characters: "spider m" -> "m:*" matched every word starting with m (slow and
+# noisy). A one-word query keeps its prefix at any length ("b", "ма").
+LAST_WORD_PREFIX_MIN_LENGTH = 2
 
 # Full-text configurations the index is built with; "simple" holds the Ukrainian
 # and Kazakh titles and every name of people and studios, without stemming.
@@ -140,14 +144,18 @@ def build_text_query(words: tuple[str, ...]) -> SearchQuery:
     Full words are stemmed by each language config ("мстителей" -> "мстител").
     The last word also matches as a raw prefix in "simple" ("ходяч" -> "ходячие"),
     so it is not stemmed first: a stemmed prefix ("пилы" -> "пил:*") would match
-    "Пилигрим". Words hold only letters and digits (normalize_search_text), so they
-    are safe inside a raw tsquery.
+    "Пилигрим". A one-letter last word after other words gets no prefix at all
+    (LAST_WORD_PREFIX_MIN_LENGTH). Words hold only letters and digits
+    (normalize_search_text), so they are safe inside a raw tsquery.
     """
     *head, last = words
+    use_prefix = not head or len(last) >= LAST_WORD_PREFIX_MIN_LENGTH
     last_prefix = SearchQuery(f"{last}:*", config="simple", search_type="raw")
     combined = None
     for config in TEXT_SEARCH_CONFIGS:
-        last_term = SearchQuery(last, config=config, search_type="raw") | last_prefix
+        last_term = SearchQuery(last, config=config, search_type="raw")
+        if use_prefix:
+            last_term |= last_prefix
         if head:
             per_config = SearchQuery(" & ".join(head), config=config, search_type="raw") & last_term
         else:

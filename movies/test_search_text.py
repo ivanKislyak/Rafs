@@ -1,7 +1,7 @@
 from django.test import SimpleTestCase
 
 from movies.services.search import (
-    TRIGRAM_MIN_QUERY_LENGTH, LAYOUT_WEIGHT, parse_query, parse_query_variant, uses_trigrams,
+    TRIGRAM_MIN_QUERY_LENGTH, LAYOUT_WEIGHT, build_text_query, parse_query, parse_query_variant, uses_trigrams,
 )
 from movies.services.search_text import build_search_title, convert_keyboard_layout, normalize_search_text
 
@@ -72,3 +72,16 @@ class QueryParsingTests(SimpleTestCase):
 
     def test_empty_query_has_no_variants(self):
         self.assertEqual(parse_query(" ,.! "), [])
+
+
+class LastWordPrefixTests(SimpleTestCase):
+    def tsquery(self, query: str) -> str:
+        # repr of a combined SearchQuery lists every raw term, e.g. "SearchQuery(m:*)".
+        return repr(build_text_query(parse_query_variant(query).words))
+
+    def test_one_letter_last_word_after_other_words_has_no_prefix(self):
+        self.assertNotIn("m:*", self.tsquery("spider m"))
+        self.assertIn("ma:*", self.tsquery("spider ma"))
+
+    def test_one_word_query_keeps_its_prefix(self):
+        self.assertIn("b:*", self.tsquery("b"))
