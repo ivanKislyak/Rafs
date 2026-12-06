@@ -20,10 +20,19 @@ def generate_external_id(length: int = 22) -> str:
     return "".join(secrets.choice(ALPHABET) for _ in range(length))
 
 
+class TmdbType(models.TextChoices):
+    # TMDB numbers films and TV series separately: movie 603 and tv 603 are different works.
+    MOVIE = "movie", _("TMDB film")
+    TV = "tv", _("TMDB TV series")
+
+
 class Movie(TranslatableModel):
     # Main data
     wikidata_id = models.CharField(verbose_name=_("ID on wikidata.org"), max_length=20, unique=True, null=True, blank=True)
     imdb_id = models.CharField(verbose_name=_("ID on imdb.com"), max_length=20, null=True, blank=True, db_index=True)
+    # Empty for titles that were never matched to TMDB or whose sources disagree (see fill_collections).
+    tmdb_id = models.PositiveIntegerField(verbose_name=_("ID on themoviedb.org"), null=True, blank=True)
+    tmdb_type = models.CharField(verbose_name=_("TMDB record type"), max_length=5, choices=TmdbType.choices, blank=True)
     tmdb_popularity = models.FloatField(default=0.0)
 
     translations = TranslatedFields(
@@ -95,6 +104,17 @@ class Movie(TranslatableModel):
         ordering = ['-rate', 'name']
         verbose_name = _("Movie")
         verbose_name_plural = _("Movies")
+        constraints = [
+            # One RAFS title per TMDB record; the partial index ignores the many empty rows.
+            models.UniqueConstraint(
+                fields=["tmdb_type", "tmdb_id"], condition=Q(tmdb_id__isnull=False), name="unique_movie_tmdb_record",
+            ),
+            # Both or neither: an ID without its type would be ambiguous.
+            models.CheckConstraint(
+                condition=Q(tmdb_id__isnull=True, tmdb_type="") | Q(tmdb_id__isnull=False, tmdb_type__in=TmdbType.values),
+                name="movie_tmdb_id_has_type",
+            ),
+        ]
 
     def __str__(self):
         if self.year:
@@ -381,3 +401,89 @@ class SavedPlaylist(models.Model):
                 fields=['user', 'playlist'], 
                 name='unique_saved_playlist_for_user')
         ]
+
+class CollectionSource(models.TextChoices):
+    TMDB = "tmdb", "TMDB"
+    WIKIDATA = "wikidata", "Wikidata"
+    MANUAL = "manual", _("Manual")
+
+
+class Collection(TranslatableModel):
+    """A line of works watched one after another: a TMDB collection or a Wikidata film series (P179).
+
+    Not a media franchise (P8345): those mix books, games and characters. Filled by
+    fill_collections and by title imports; the title page shows one of them as "Other parts".
+    """
+
+    translations = TranslatedFields(
+        name=models.CharField(verbose_name=_("Name"), max_length=255),
+    )
+    tmdb_collection_id = models.PositiveIntegerField(verbose_name=_("TMDB collection ID"), unique=True, null=True, blank=True)
+    # A Wikidata series that mostly repeats a TMDB collection is stored on that collection.
+    wikidata_id = models.CharField(verbose_name=_("ID on wikidata.org"), max_length=20, unique=True, null=True, blank=True)
+    source = models.CharField(verbose_name=_("Source"), max_length=10, choices=CollectionSource.choices, default=CollectionSource.MANUAL)
+    is_visible = models.BooleanField(
+        verbose_name=_("Shown on title pages"), default=True,
+        help_text=_("Wikidata lists with more than 25 of our titles start hidden: they are usually catalogues, not series."),
+    )
+    order_locked = models.BooleanField(
+        verbose_name=_("Manual order"), default=False,
+        help_text=_("Updates keep the positions set here and add new parts at the end."),
+    )
+    # NULL: created by an import from belongs_to_collection only, the full list is not loaded yet.
+    fetched_at = models.DateTimeField(verbose_name=_("Loaded from the source at"), null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created at"))
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated at"))
+
+    class Meta:
+        verbose_name = _("Title series")
+        verbose_name_plural = _("Title series")
+        ordering = ["pk"]
+
+    def __str__(self) -> str:
+        return self.safe_translation_getter("name", any_language=True) or self.wikidata_id or str(self.tmdb_collection_id or self.pk)
+
+
+class CollectionPart(models.Model):
+    """One part of a series: a RAFS title (movie) or a work we do not have yet (movie is NULL)."""
+
+    collection = models.ForeignKey(Collection, on_delete=models.CASCADE, related_name="parts", verbose_name=_("Title series"))
+    movie = models.ForeignKey(
+        Movie, on_delete=models.CASCADE, null=True, blank=True, related_name="collection_parts", verbose_name=_("Movie"),
+    )
+    position = models.PositiveIntegerField(verbose_name=_("Position"), default=0)
+    release_date = models.DateField(verbose_name=_("Release date"), null=True, blank=True)
+    # Raw P1545 ("2", "3a"): only breaks ties between parts released on the same date.
+    ordinal = models.CharField(verbose_name=_("Number in the series (Wikidata)"), max_length=20, blank=True)
+    # Kept for missing parts so that a later import links the part to the new title by itself.
+    tmdb_id = models.PositiveIntegerField(verbose_name=_("TMDB film ID"), null=True, blank=True)
+    wikidata_id = models.CharField(verbose_name=_("ID on wikidata.org"), max_length=20, blank=True)
+    # Missing parts only: {"en": "Saw", "ru": "Пила", ...}; the page falls back to "en".
+    titles = models.JSONField(verbose_name=_("Titles of a missing part"), default=dict, blank=True)
+    poster_path = models.CharField(verbose_name=_("TMDB poster path"), max_length=100, blank=True)
+
+    class Meta:
+        verbose_name = _("Series part")
+        verbose_name_plural = _("Series parts")
+        ordering = ["position", "pk"]
+        indexes = [models.Index(fields=["collection", "position"], name="collection_part_order")]
+        constraints = [
+            models.UniqueConstraint(fields=["collection", "movie"], condition=Q(movie__isnull=False), name="unique_collection_movie"),
+            models.UniqueConstraint(fields=["collection", "tmdb_id"], condition=Q(tmdb_id__isnull=False), name="unique_collection_tmdb_part"),
+            models.UniqueConstraint(fields=["collection", "wikidata_id"], condition=~Q(wikidata_id=""), name="unique_collection_wikidata_part"),
+        ]
+
+    def __str__(self) -> str:
+        if self.movie_id:
+            return str(self.movie)
+        return self.titles.get("en") or next(iter(self.titles.values()), "") or self.wikidata_id or str(self.tmdb_id or "")
+
+    @property
+    def poster_url(self) -> str:
+        # Same w500 base as covers of imported titles. Imported here: title_import imports this module's models.
+        from movies.services.title_import import POSTER_BASE
+        return POSTER_BASE + self.poster_path if self.poster_path else ""
+
+    def title_in(self, language: str) -> str:
+        """Title of a missing part in the page language, else English, else any."""
+        return self.titles.get(language) or self.titles.get("en") or next((t for t in self.titles.values() if t), "")
