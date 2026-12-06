@@ -156,3 +156,65 @@
     --collection-columns: 5;
   }
 }
+
+/* "From the same universe": a wrapping grid (no sideways scroll), the same card sizes as the strip. */
+.title-universe-grid {
+  --collection-columns: 2;
+  --collection-gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(var(--collection-columns), minmax(0, 1fr));
+  gap: 24px var(--collection-gap);
+  align-items: start;
+  margin: 0;
+  padding: 6px 4px 0;
+  list-style: none;
+}
+
+.title-universe-grid > [hidden] {
+  display: none;
+}
+
+.title-universe-more {
+  display: block;
+  margin: 20px auto 0;
+  padding: 10px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.title-universe-more[hidden] {
+  display: none;
+}
+
+.title-universe-more:hover {
+  border-color: var(--color-accent);
+  background: var(--color-action);
+  color: var(--color-action-text);
+}
+
+.title-universe-more:active {
+  background: var(--color-action-active);
+}
+
+.title-universe-more:focus-visible {
+  outline: 2px solid var(--color-focus-visible-outline);
+  outline-offset: 3px;
+}
+
+@media (min-width: 600px) {
+  .title-universe-grid {
+    --collection-columns: 4;
+    --collection-gap: 22px;
+  }
+}
+
+@media (min-width: 900px) {
+  .title-universe-grid {
+    --collection-columns: 6;
+  }
+}

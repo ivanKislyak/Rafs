@@ -28,7 +28,9 @@ python manage.py fill_collections
   merged into it: only its QID and numbers (P1545) are kept. A Wikidata-only
   series with more than 25 of our titles starts hidden (`is_visible`), as a
   catalogue rather than a series.
-- Media franchises (P8345) are never used.
+- Media franchises (P8345) are never used for series; they feed the separate
+  "From the same universe" block (`fill_universes`, `README_fill_universes.md`).
+  This command reads and writes only `kind = series`.
 
 ## Writes
 
