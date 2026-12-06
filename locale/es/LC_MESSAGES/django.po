@@ -2419,3 +2419,115 @@ msgstr "Hubo demasiados intentos fallidos de iniciar sesión desde tu conexión.
 #: accounts/templates/accounts/lockout.html
 msgid "Back to the home page"
 msgstr "Volver a la página de inicio"
+
+#: .\movies\templates\movies\_title_collection.html:13
+msgid "Other parts"
+msgstr "Otras partes"
+
+#: .\movies\templates\movies\_title_collection_part_body.html:43
+msgid "You are here"
+msgstr "Estás aquí"
+
+#: .\movies\templates\movies\_title_collection_part_body.html:45
+msgid "Not on RAFS yet"
+msgstr "Aún no está en RAFS"
+
+#: .\movies\models.py:26
+msgid "TMDB film"
+msgstr "Película de TMDB"
+
+#: .\movies\models.py:27
+msgid "TMDB TV series"
+msgstr "Serie de TMDB"
+
+#: .\movies\models.py:36
+msgid "ID on themoviedb.org"
+msgstr "ID en themoviedb.org"
+
+#: .\movies\models.py:37
+msgid "TMDB record type"
+msgstr "Tipo de registro de TMDB"
+
+#: .\movies\models.py
+msgid "Manual"
+msgstr "Manual"
+
+#: .\movies\models.py
+msgid "TMDB collection ID"
+msgstr "ID de la colección de TMDB"
+
+#: .\movies\models.py
+msgid "Shown on title pages"
+msgstr "Mostrar en las páginas de títulos"
+
+#: .\movies\models.py
+msgid "Wikidata lists with more than 25 of our titles start hidden: they are usually catalogues, not series."
+msgstr "Las listas de Wikidata con más de 25 de nuestros títulos se crean ocultas: suelen ser catálogos, no series."
+
+#: .\movies\models.py
+msgid "Manual order"
+msgstr "Orden manual"
+
+#: .\movies\models.py
+msgid "Updates keep the positions set here and add new parts at the end."
+msgstr "Las actualizaciones conservan las posiciones fijadas aquí y añaden las partes nuevas al final."
+
+#: .\movies\models.py
+msgid "Loaded from the source at"
+msgstr "Cargado desde la fuente el"
+
+#: .\movies\models.py
+msgid "Title series"
+msgstr "Series de títulos"
+
+#: .\movies\models.py
+msgid "Position"
+msgstr "Posición"
+
+#: .\movies\models.py
+msgid "Release date"
+msgstr "Fecha de estreno"
+
+#: .\movies\models.py
+msgid "Number in the series (Wikidata)"
+msgstr "Número en la serie (Wikidata)"
+
+#: .\movies\models.py
+msgid "TMDB film ID"
+msgstr "ID de la película en TMDB"
+
+#: .\movies\models.py
+msgid "Titles of a missing part"
+msgstr "Títulos de una parte que falta"
+
+#: .\movies\models.py
+msgid "TMDB poster path"
+msgstr "Ruta del póster de TMDB"
+
+#: .\movies\models.py
+msgid "Series part"
+msgstr "Parte de la serie"
+
+#: .\movies\models.py
+msgid "Series parts"
+msgstr "Partes de la serie"
+
+#: .\movies\admin.py
+msgid "missing parts"
+msgstr "partes que faltan"
+
+#: .\movies\admin.py
+msgid "Has missing parts"
+msgstr "Tiene partes que faltan"
+
+#: .\movies\admin.py
+msgid "All parts on RAFS"
+msgstr "Todas las partes están en RAFS"
+
+#: .\movies\admin.py
+msgid "Parts"
+msgstr "Partes"
+
+#: .\movies\admin.py
+msgid "Missing parts"
+msgstr "Partes que faltan"

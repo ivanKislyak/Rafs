@@ -1,0 +1,51 @@
+{% load static images i18n %}
+{% comment %}
+Cover and caption of one "Other parts" card: a RAFS title (part.movie) or a part we do not have.
+{% endcomment %}
+{% if part.movie_id %}
+    {% with movie=part.movie %}
+        {% if movie.cover and movie.image_exists %}
+            <img class="movie-card-cover"
+                 src="{{ movie.cover.url }}"
+                 data-fallback-src="{% static 'movies/images/nocover.png' %}"
+                 onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
+                 alt=""
+                 loading="lazy" />
+        {% elif movie.cover_url %}
+            <img class="movie-card-cover"
+                 src="{{ movie.cover_url|poster_size:'w342' }}"
+                 data-fallback-src="{% static 'movies/images/nocover.png' %}"
+                 onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
+                 alt=""
+                 loading="lazy" />
+        {% else %}
+            <img class="movie-card-cover"
+                 src="{% static 'movies/images/nocover.png' %}"
+                 alt=""
+                 loading="lazy" />
+        {% endif %}
+    {% endwith %}
+{% elif part.poster_url %}
+    <img class="movie-card-cover"
+         src="{{ part.poster_url|poster_size:'w342' }}"
+         data-fallback-src="{% static 'movies/images/nocover.png' %}"
+         onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
+         alt=""
+         loading="lazy" />
+{% else %}
+    <img class="movie-card-cover"
+         src="{% static 'movies/images/nocover.png' %}"
+         alt=""
+         loading="lazy" />
+{% endif %}
+<div class="movie-info">
+    <h3 title="{{ part.display_title }}">{{ part.display_title }}</h3>
+    <div class="movie-card-meta">
+        {% if part.display_year %}<span>{{ part.display_year }}</span>{% endif %}
+        {% if part.is_current %}
+            <span class="title-collection-badge">{% translate "You are here" %}</span>
+        {% elif not part.movie_id %}
+            <span>{% translate "Not on RAFS yet" %}</span>
+        {% endif %}
+    </div>
+</div>

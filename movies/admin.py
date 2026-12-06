@@ -1,10 +1,10 @@
 from django.contrib import admin
-from django.db.models import Prefetch
+from django.db.models import Count, Prefetch, Q
 from django.utils.translation import gettext_lazy as _
 from .models import (
     Movie, Review, ReviewReply, 
     WatchStatus, PlaylistItem,
-    Playlist
+    Playlist, Collection, CollectionPart,
     )
 from .movie_models import Studio
 from parler.admin import TranslatableAdmin
@@ -21,7 +21,7 @@ class MovieAdmin(TranslatableAdmin):
         "name",
         "wikidata_id",
     ]
-    list_filter = ['year']
+    list_filter = ['year', 'tmdb_type']
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related(
@@ -116,6 +116,58 @@ class PlaylistAdmin(admin.ModelAdmin):
     search_fields = [
         "name",
     ]
+
+
+class CollectionPartInline(admin.TabularInline):
+    model = CollectionPart
+    extra = 0
+    raw_id_fields = ("movie",)
+    fields = ("position", "movie", "release_date", "ordinal", "tmdb_id", "wikidata_id", "titles", "poster_path")
+    ordering = ("position", "pk")
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("movie").prefetch_related("movie__translations")
+
+
+class MissingPartsFilter(admin.SimpleListFilter):
+    """Series with parts we do not have yet: the list of titles to import."""
+
+    title = _("missing parts")
+    parameter_name = "missing"
+
+    def lookups(self, request, model_admin):
+        return [("yes", _("Has missing parts")), ("no", _("All parts on RAFS"))]
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.filter(missing_count__gt=0)
+        if self.value() == "no":
+            return queryset.filter(missing_count=0)
+        return queryset
+
+
+@admin.register(Collection)
+class CollectionAdmin(TranslatableAdmin):
+    list_display = ["__str__", "source", "parts_count", "missing_count", "is_visible", "order_locked", "fetched_at"]
+    list_editable = ["is_visible", "order_locked"]
+    list_filter = [MissingPartsFilter, "source", "is_visible", "order_locked"]
+    search_fields = ["translations__name", "wikidata_id", "=tmdb_collection_id"]
+    readonly_fields = ["fetched_at", "created_at", "updated_at"]
+    inlines = [CollectionPartInline]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related("translations").annotate(
+            parts_count=Count("parts", distinct=True),
+            missing_count=Count("parts", filter=Q(parts__movie__isnull=True), distinct=True),
+        )
+
+    @admin.display(description=_("Parts"), ordering="parts_count")
+    def parts_count(self, obj):
+        return obj.parts_count
+
+    @admin.display(description=_("Missing parts"), ordering="missing_count")
+    def missing_count(self, obj):
+        return obj.missing_count
 
 
 # Site config

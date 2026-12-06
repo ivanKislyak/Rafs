@@ -1,0 +1,158 @@
+/* "Other parts" on the title page: the home collection strip (js/home-collections.js)
+   with the current part marked and the parts we do not have dimmed. Theme variables only. */
+.title-collection {
+  min-width: 0;
+  margin: 0 0 40px;
+}
+
+.title-collection-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.title-collection-titles {
+  min-width: 0;
+}
+
+.title-collection-heading h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 1.25rem;
+}
+
+.title-collection-name {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.title-collection-controls {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.title-collection-controls[hidden] {
+  display: none;
+}
+
+.title-collection-controls button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.title-collection-controls button:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  background: var(--color-action);
+  color: var(--color-action-text);
+}
+
+.title-collection-controls button:active:not(:disabled) {
+  background: var(--color-action-active);
+}
+
+.title-collection-controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Two cards on a 390 px phone, as on the home page; the rest scrolls sideways. */
+.title-collection-track {
+  --collection-columns: 2;
+  --collection-gap: 16px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--collection-columns) - 1) * var(--collection-gap)) / var(--collection-columns));
+  gap: var(--collection-gap);
+  align-items: start;
+  margin: 0;
+  padding: 6px 4px 16px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) var(--color-bg);
+}
+
+.title-collection-track:focus-visible {
+  outline: 2px solid var(--color-focus-visible-outline);
+  outline-offset: 5px;
+}
+
+.title-collection-part {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.title-collection-part .movie-info h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  margin: 0 0 7px;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.title-collection-part .a-block:hover h3 {
+  color: var(--color-accent);
+}
+
+.title-collection-part.is-current .movie-card-cover {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.title-collection-part.is-current .a-block:hover h3 {
+  color: inherit;
+}
+
+.title-collection-badge {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+/* Not on RAFS yet: no link, a faded poster and muted text. */
+.title-collection-part.is-missing .movie-card-cover {
+  opacity: 0.45;
+  filter: grayscale(0.7);
+}
+
+.title-collection-part.is-missing .movie-info {
+  color: var(--color-text-muted);
+}
+
+.title-collection-part.is-missing .a-block:hover h3 {
+  color: inherit;
+}
+
+@media (min-width: 600px) {
+  .title-collection-track {
+    --collection-columns: 4;
+    --collection-gap: 22px;
+  }
+}
+
+@media (min-width: 900px) {
+  .title-collection-track {
+    --collection-columns: 5;
+  }
+}

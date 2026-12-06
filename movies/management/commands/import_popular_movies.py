@@ -545,6 +545,12 @@ def import_one(item, original_qid, entity, related_entities, languages, poster_u
             obj.type_of_work = type_obj
             fields.append("type_of_work")
         changed = created or bool(fields)
+        # Fill-only like the fields above and not counted as a change: older titles get it from fill_collections.
+        tmdb_id = item.get("id")
+        if (obj.tmdb_id is None and isinstance(tmdb_id, int) and not isinstance(tmdb_id, bool) and 0 < tmdb_id < 2**31
+                and not Movie.objects.filter(tmdb_type=media_type, tmdb_id=tmdb_id).exclude(pk=obj.pk).exists()):
+            obj.tmdb_id, obj.tmdb_type = tmdb_id, media_type
+            fields += ["tmdb_id", "tmdb_type"]
         obj.last_synced_at = timezone.now()
         fields.append("last_synced_at")
         obj.save(update_fields=fields)
@@ -556,6 +562,9 @@ def import_one(item, original_qid, entity, related_entities, languages, poster_u
                     ids = {item.pk for item in objects}
                     changed = getattr(obj, field).filter(pk__in=ids).count() < len(ids) or changed
                 getattr(obj, field).add(*objects)
+        # Series membership; imported here because title_collections imports this module.
+        from movies.services.title_collections import record_import
+        obj._import_collection = record_import(obj, media_type, item)
         obj._import_changed = changed
         return obj, created
 

@@ -2416,3 +2416,115 @@ msgstr "Сіздің қосылымыңыздан жүйеге кіруге ты
 #: accounts/templates/accounts/lockout.html
 msgid "Back to the home page"
 msgstr "Басты бетке"
+
+#: .\movies\templates\movies\_title_collection.html:13
+msgid "Other parts"
+msgstr "Басқа бөлімдері"
+
+#: .\movies\templates\movies\_title_collection_part_body.html:43
+msgid "You are here"
+msgstr "Сіз осындасыз"
+
+#: .\movies\templates\movies\_title_collection_part_body.html:45
+msgid "Not on RAFS yet"
+msgstr "RAFS-та әлі жоқ"
+
+#: .\movies\models.py:26
+msgid "TMDB film"
+msgstr "TMDB фильмі"
+
+#: .\movies\models.py:27
+msgid "TMDB TV series"
+msgstr "TMDB телехикаясы"
+
+#: .\movies\models.py:36
+msgid "ID on themoviedb.org"
+msgstr "themoviedb.org сайтындағы ID"
+
+#: .\movies\models.py:37
+msgid "TMDB record type"
+msgstr "TMDB жазбасының түрі"
+
+#: .\movies\models.py
+msgid "Manual"
+msgstr "Қолмен"
+
+#: .\movies\models.py
+msgid "TMDB collection ID"
+msgstr "TMDB жинағының ID"
+
+#: .\movies\models.py
+msgid "Shown on title pages"
+msgstr "Тайтл беттерінде көрсету"
+
+#: .\movies\models.py
+msgid "Wikidata lists with more than 25 of our titles start hidden: they are usually catalogues, not series."
+msgstr ""
+
+#: .\movies\models.py
+msgid "Manual order"
+msgstr "Қолмен реттеу"
+
+#: .\movies\models.py
+msgid "Updates keep the positions set here and add new parts at the end."
+msgstr ""
+
+#: .\movies\models.py
+msgid "Loaded from the source at"
+msgstr "Дереккөзден жүктелген уақыты"
+
+#: .\movies\models.py
+msgid "Title series"
+msgstr "Тайтлдар сериялары"
+
+#: .\movies\models.py
+msgid "Position"
+msgstr "Орны"
+
+#: .\movies\models.py
+msgid "Release date"
+msgstr "Шыққан күні"
+
+#: .\movies\models.py
+msgid "Number in the series (Wikidata)"
+msgstr "Сериядағы нөмірі (Wikidata)"
+
+#: .\movies\models.py
+msgid "TMDB film ID"
+msgstr "TMDB-дегі фильм ID"
+
+#: .\movies\models.py
+msgid "Titles of a missing part"
+msgstr "Жоқ бөлімнің атаулары"
+
+#: .\movies\models.py
+msgid "TMDB poster path"
+msgstr "TMDB постерінің жолы"
+
+#: .\movies\models.py
+msgid "Series part"
+msgstr "Серия бөлімі"
+
+#: .\movies\models.py
+msgid "Series parts"
+msgstr "Серия бөлімдері"
+
+#: .\movies\admin.py
+msgid "missing parts"
+msgstr "жоқ бөлімдер"
+
+#: .\movies\admin.py
+msgid "Has missing parts"
+msgstr "Жоқ бөлімдері бар"
+
+#: .\movies\admin.py
+msgid "All parts on RAFS"
+msgstr "Барлық бөлімдері RAFS-та бар"
+
+#: .\movies\admin.py
+msgid "Parts"
+msgstr "Бөлімдер"
+
+#: .\movies\admin.py
+msgid "Missing parts"
+msgstr "Жоқ бөлімдер"

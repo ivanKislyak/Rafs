@@ -2410,3 +2410,115 @@ msgstr "С вашего подключения было слишком мног�
 #: accounts/templates/accounts/lockout.html
 msgid "Back to the home page"
 msgstr "На главную"
+
+#: .\movies\templates\movies\_title_collection.html:13
+msgid "Other parts"
+msgstr "Другие части"
+
+#: .\movies\templates\movies\_title_collection_part_body.html:43
+msgid "You are here"
+msgstr "Вы здесь"
+
+#: .\movies\templates\movies\_title_collection_part_body.html:45
+msgid "Not on RAFS yet"
+msgstr "Пока нет на RAFS"
+
+#: .\movies\models.py:26
+msgid "TMDB film"
+msgstr "Фильм TMDB"
+
+#: .\movies\models.py:27
+msgid "TMDB TV series"
+msgstr "Сериал TMDB"
+
+#: .\movies\models.py:36
+msgid "ID on themoviedb.org"
+msgstr "ID на themoviedb.org"
+
+#: .\movies\models.py:37
+msgid "TMDB record type"
+msgstr "Тип записи TMDB"
+
+#: .\movies\models.py
+msgid "Manual"
+msgstr "Вручную"
+
+#: .\movies\models.py
+msgid "TMDB collection ID"
+msgstr "ID коллекции TMDB"
+
+#: .\movies\models.py
+msgid "Shown on title pages"
+msgstr "Показывать на страницах тайтлов"
+
+#: .\movies\models.py
+msgid "Wikidata lists with more than 25 of our titles start hidden: they are usually catalogues, not series."
+msgstr "Списки Wikidata, где больше 25 наших тайтлов, создаются скрытыми: обычно это каталоги, а не серии."
+
+#: .\movies\models.py
+msgid "Manual order"
+msgstr "Ручной порядок"
+
+#: .\movies\models.py
+msgid "Updates keep the positions set here and add new parts at the end."
+msgstr "Обновления сохраняют заданные здесь позиции и добавляют новые части в конец."
+
+#: .\movies\models.py
+msgid "Loaded from the source at"
+msgstr "Загружено из источника"
+
+#: .\movies\models.py
+msgid "Title series"
+msgstr "Серии тайтлов"
+
+#: .\movies\models.py
+msgid "Position"
+msgstr "Позиция"
+
+#: .\movies\models.py
+msgid "Release date"
+msgstr "Дата выхода"
+
+#: .\movies\models.py
+msgid "Number in the series (Wikidata)"
+msgstr "Номер в серии (Wikidata)"
+
+#: .\movies\models.py
+msgid "TMDB film ID"
+msgstr "ID фильма в TMDB"
+
+#: .\movies\models.py
+msgid "Titles of a missing part"
+msgstr "Названия отсутствующей части"
+
+#: .\movies\models.py
+msgid "TMDB poster path"
+msgstr "Путь к постеру TMDB"
+
+#: .\movies\models.py
+msgid "Series part"
+msgstr "Часть серии"
+
+#: .\movies\models.py
+msgid "Series parts"
+msgstr "Части серии"
+
+#: .\movies\admin.py
+msgid "missing parts"
+msgstr "отсутствующие части"
+
+#: .\movies\admin.py
+msgid "Has missing parts"
+msgstr "Есть отсутствующие части"
+
+#: .\movies\admin.py
+msgid "All parts on RAFS"
+msgstr "Все части есть на RAFS"
+
+#: .\movies\admin.py
+msgid "Parts"
+msgstr "Части"
+
+#: .\movies\admin.py
+msgid "Missing parts"
+msgstr "Отсутствующие части"
