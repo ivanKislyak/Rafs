@@ -230,6 +230,24 @@ class TmdbIdentityTests(FillCollectionsTestCase):
         self.assertEqual(len(rows), 4)
         self.assertIn("movie:22137, tv:4267", rows[1])
 
+    def test_old_qid_in_tmdb_is_accepted_when_wikidata_names_the_same_record(self):
+        """TMDB still lists a merged QID (a redirect): manifest, IMDb and our P4947 agree, so it is no guess."""
+        movie = self.movie("Moana", "Q118996994", "tt27419466", 2026)
+        disputed = self.movie("Other", "Q50", "tt50", 2000)
+        state = self.importer_state(
+            [(1108427, movie.pk, "movie"), (300, disputed.pk, "movie")],
+            {("movie", 1108427): {"id": 1108427, "external_ids": {"wikidata_id": "Q124471147", "imdb_id": "tt27419466"}},
+             ("movie", 300): {"id": 300, "external_ids": {"wikidata_id": "Q51", "imdb_id": "tt50"}}},
+        )
+        self.world.titles = {"Q118996994": {"movie": 1108427}, "Q50": {"movie": 301}}
+        out = self.fill(import_states=[state])
+        movie.refresh_from_db()
+        disputed.refresh_from_db()
+        self.assertEqual((movie.tmdb_type, movie.tmdb_id), ("movie", 1108427))
+        self.assertIsNone(disputed.tmdb_id)  # Wikidata names another record: still a conflict.
+        self.assertIn("в TMDB старый QID (редирект): 1", out)
+        self.assertIn("конфликтов tmdb_id: 1", out)
+
     def test_existing_tmdb_id_is_kept_and_a_different_claim_is_reported(self):
         movie = self.movie("Saw II", "Q2", year=2005, tmdb_id=215, tmdb_type="movie")
         self.world.titles = {"Q2": {"movie": 999}}

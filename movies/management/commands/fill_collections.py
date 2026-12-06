@@ -324,7 +324,12 @@ SELECT ?item ?tmdbMovie ?tmdbTv ?series ?ordinal WHERE {{
                 try:
                     manifest, _reason = snapshot.local_pair(movie)
                 except SourceProblem:
-                    self.conflict(movie, "манифесты импортёров противоречат друг другу", wikidata)
+                    confirmed = self.redirect_confirmed(snapshot, movie, wikidata)
+                    if confirmed:
+                        decided[movie.pk] = confirmed
+                        self.stats["tmdb_by_redirect"] += 1
+                    else:
+                        self.conflict(movie, "манифесты импортёров противоречат друг другу", wikidata)
                     continue
                 if manifest and wikidata and manifest not in wikidata:
                     self.conflict(movie, "манифест и Wikidata указывают на разные записи TMDB", {manifest, *wikidata})
@@ -373,6 +378,24 @@ SELECT ?item ?tmdbMovie ?tmdbTv ?series ?ordinal WHERE {{
             self.stats["tmdb_new_links"] += 1
         self.stats["tmdb_unlinked"] = sum(1 for movie in movies if movie.pk not in links)
         return links
+
+    @staticmethod
+    def redirect_confirmed(snapshot: Snapshot, movie: Movie, wikidata: set[tuple[str, int]]) -> tuple[str, int] | None:
+        """The manifest check fails when TMDB still names an old, merged QID (a Wikidata redirect).
+
+        Not a guess when the manifests hold exactly one record for this title, nobody else claims
+        it, the IMDb ID agrees, and our own QID's P4947/P4983 names that same record.
+        """
+        rows = snapshot.db.execute("SELECT DISTINCT media, id, imdb FROM links WHERE movie_pk=?", (movie.pk,)).fetchall()
+        pairs = {(media, tmdb_id) for media, tmdb_id, _imdb in rows}
+        if len(pairs) != 1 or wikidata != pairs:
+            return None
+        pair = next(iter(pairs))
+        if any(movie.imdb_id and imdb and imdb != movie.imdb_id for _m, _i, imdb in rows):
+            return None
+        if snapshot.db.execute("SELECT 1 FROM links WHERE media=? AND id=? AND movie_pk!=? LIMIT 1", (*pair, movie.pk)).fetchone():
+            return None
+        return pair
 
     def find(self, movie: Movie) -> tuple[str, int] | None:
         candidates = set()
@@ -599,6 +622,7 @@ SELECT ?series ?item (SAMPLE(?ordinal) AS ?number) (GROUP_CONCAT(DISTINCT STR(?t
             ("tmdb_by_manifest", "  из них по манифестам"),
             ("tmdb_by_wikidata", "  только по Wikidata"),
             ("tmdb_by_find", "  через TMDB /find"),
+            ("tmdb_by_redirect", "  манифест + Wikidata, в TMDB старый QID (редирект)"),
             ("tmdb_conflicts", "конфликтов tmdb_id"),
             ("tmdb_unlinked", "без связи с TMDB"),
             ("collections", "серий найдено"),
