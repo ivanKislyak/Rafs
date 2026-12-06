@@ -1,10 +1,9 @@
 import json
 import logging
-import re
+from contextlib import nullcontext
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils.translation import gettext as _
 
-from django.contrib.postgres.search import SearchQuery, SearchRank
 from django.contrib import messages
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.prefetch import GenericPrefetch
@@ -49,6 +48,7 @@ from .serializers import (
     )
 from .services.wikidata import search_wikidata_media
 from .services.title_import import StaffImportError, import_qid, import_tmdb, search_tmdb
+from .services.search import search_documents, trigram_threshold, uses_trigrams
 from .services.search_index import searchable_playlists
 from .utils import url_template
 from core.throttling import (
@@ -56,6 +56,7 @@ from core.throttling import (
 )
 from core.utils import get_country_code
 from accounts.models import User
+from .movie_models import Person, Studio
 from accounts.services.achievements import award_review_or_treat
 from accounts.services.frames import award_frames
 
@@ -273,41 +274,32 @@ class SearchResultsListAPIView(generics.ListAPIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "search"
 
+    def list(self, request, *args, **kwargs):
+        # The count and the page query both need the trigram threshold of the search;
+        # empty and one- or two-character queries use no trigrams and skip it.
+        raw_query = request.query_params.get('query', '').strip()
+        with trigram_threshold() if uses_trigrams(raw_query) else nullcontext():
+            return super().list(request, *args, **kwargs)
+
     def get_queryset(self):
         raw_query = self.request.query_params.get('query', '').strip()
-        words = re.findall(r'[^\W_]+', raw_query)
-        query = None
-
-        if words:
-            tsquery = " & ".join(f"{word}:*" for word in words)
-            query = (
-                SearchQuery(tsquery, config="english", search_type="raw")
-                | SearchQuery(tsquery, config="russian", search_type="raw")
-                | SearchQuery(tsquery, config="spanish", search_type="raw")
-                | SearchQuery(tsquery, config="german", search_type="raw")
-            )
-
-        if not query:
-            return GlobalSearchIndex.objects.none()
-            
         playlist_type = ContentType.objects.get_for_model(Playlist)
-        search_results = (GlobalSearchIndex.objects
-                .filter(search_vector=query)
+        search_results = (search_documents(raw_query)
                 # Privacy guard independent of index freshness: a playlist row is
                 # returned only while the playlist itself is searchable.
                 .exclude(
                     Q(content_type=playlist_type)
                     & ~Q(object_id__in=searchable_playlists().values('pk'))
                 )
-                .annotate(rank=SearchRank(F("search_vector"), query))
                 .select_related('content_type')
                 .prefetch_related(GenericPrefetch('content_object', [
                     Movie.objects.select_related('type_of_work').prefetch_related(
-                        'type_of_work__translations',
+                        'translations', 'type_of_work__translations',
                     ),
+                    Person.objects.prefetch_related('translations'),
+                    Studio.objects.prefetch_related('translations'),
                     Playlist.objects.select_related('owner'),
                 ]))
-                .order_by('-rank', '-tmdb_popularity', 'pk')
                 )
 
         return search_results

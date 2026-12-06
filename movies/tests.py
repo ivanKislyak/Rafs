@@ -26,6 +26,7 @@ from .serializers import SearchResultSerializer
 from .views import search_page
 from .services.wikidata import search_wikidata_media
 from .services.title_import import ImportResult
+from .services.search import TYPE_WEIGHTS
 
 @skipUnless(connection.vendor == "postgresql", "Search API uses PostgreSQL full-text queries")
 class SearchResultsAPITests(TestCase):
@@ -82,6 +83,9 @@ class SearchResultsAPITests(TestCase):
         self.assertIsNone(last["next"])
         actual = [(r["type"], r["id"]) for r in first["results"] + last["results"]]
         expected = list(GlobalSearchIndex.objects.order_by("pk").values_list("content_type__model", "object_id"))
+        # Equal matches: higher type weight first (reviews last), then the index order.
+        type_weights = {model._meta.model_name: weight for model, weight in TYPE_WEIGHTS.items()}
+        expected.sort(key=lambda row: -type_weights.get(row[0], 0.0))
         self.assertEqual(actual, expected)
         self.assertEqual(len(set(actual)), 35)
 
@@ -135,7 +139,7 @@ class SearchResultsAPITests(TestCase):
         )
         results = self.all_results()
         self.assertEqual(len(results), 36)
-        self.assertIsNone(results[-1])
+        self.assertEqual(results.count(None), 1)
 
     def test_empty_search_does_not_query_search_index(self):
         with self.assertNumQueries(0):
