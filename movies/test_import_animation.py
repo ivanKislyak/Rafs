@@ -496,7 +496,7 @@ class ImportAnimationTests(ImportFixtures, TestCase):
         self.assertEqual(self.summary()["campaign_state"]["skips_by_reason"], {"no_wikidata_match": 1})
         self.assertEqual(Movie.objects.count(), 1)
 
-    def test_six_translations_are_imported_but_search_keeps_its_original_four_languages(self):
+    def test_six_translations_are_imported_and_all_six_are_searchable(self):
         other = Movie.objects.create(name="unrelated original")
         refresh_movie_documents([other.pk])
         old = GlobalSearchIndex.objects.get(object_id=other.pk)
@@ -510,11 +510,11 @@ class ImportAnimationTests(ImportFixtures, TestCase):
             with self.subTest(language=language):
                 self.assertEqual(movie.translations.get(language_code=language).wikidata_name, text)
                 if language in {"uk", "kk"}:
-                    self.assertFalse(GlobalSearchIndex.objects.filter(
+                    # No PostgreSQL config for these: they are indexed with "simple".
+                    self.assertTrue(GlobalSearchIndex.objects.filter(
                         content_type=ContentType.objects.get_for_model(Movie), object_id=movie.pk,
                         search_vector=SearchQuery(text, config="simple"),
                     ).exists())
-                    continue
                 response = self.client.get(reverse("movies:search_results_api"), {"query": text})
                 self.assertEqual(response.status_code, 200)
                 self.assertIn(movie.pk, [result["id"] for result in response.json()["results"] if result["type"] == "movie"])
