@@ -36,6 +36,7 @@ from movies.management.commands.import_popular_movies import (
 )
 from movies.models import Movie
 from movies.services.search_index import index_new_persons, index_new_studios, refresh_movie_documents
+from movies.services.title_collections import load_collection_after_import
 
 logger = logging.getLogger(__name__)
 
@@ -235,8 +236,11 @@ def related_entities(api, entity, extra=()):
     return api.entities(qids)
 
 
-def save_title(item, qid, entity, related, media_type, confirmed_type, popularity):
-    """import_one (fill-only, find_existing) plus popularity, in one transaction."""
+def save_title(item, qid, entity, related, media_type, confirmed_type, popularity, api=None):
+    """import_one (fill-only, find_existing) plus popularity, in one transaction.
+
+    With api, a TMDB collection that import_one has just created gets its full list after commit.
+    """
     try:
         with transaction.atomic():
             movie, created = import_one(
@@ -250,6 +254,9 @@ def save_title(item, qid, entity, related, media_type, confirmed_type, popularit
             if search_index_supported():
                 # Relation names are already written above; the index reads them after commit.
                 transaction.on_commit(lambda: index_title(result))
+            collection = getattr(movie, "_import_collection", None)
+            if api is not None and collection is not None and collection.fetched_at is None:
+                transaction.on_commit(lambda: load_collection_after_import(collection, api))
     except ImportIssue as issue:
         raise StaffImportError("rejected", str(issue)) from None
     except IntegrityError:
@@ -319,7 +326,7 @@ def import_tmdb(media_type, tmdb_id, *, api=None, expected_qid=None):
     except CommandError:
         # The inherited helpers stop with CommandError on an incomplete source response.
         raise StaffImportError("source_unavailable") from None
-    return save_title(item, qid, entity, related, media_type, confirmed_type, tmdb_popularity(item))
+    return save_title(item, qid, entity, related, media_type, confirmed_type, tmdb_popularity(item), api=api)
 
 
 def work_format(entity, api):
