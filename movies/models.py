@@ -226,13 +226,22 @@ class GlobalSearchIndex(models.Model):
     content_object = GenericForeignKey('content_type', 'object_id')
     
     search_vector = SearchVectorField(null=True)
+    # Every title or name of the object in every language, normalized by
+    # services/search_text.normalize_search_text, one per line. Trigram search
+    # (typos, Ukrainian, diacritics) and the exact-title bonus read it.
+    # NULL means "not rebuilt since this field appeared": reindex_search fills it,
+    # and such rows are still found by search_vector meanwhile.
+    search_title = models.TextField(null=True, blank=True)
+    # Movies: TMDB popularity. People and studios: the sum over their titles
+    # (services/search_index.py), so famous names outrank namesakes.
     tmdb_popularity = models.FloatField(default=0.0)
-   
+
     class Meta:
         verbose_name = _("Global Search Index")
         verbose_name_plural = _("Global Search Indexes")
         indexes = [
             GinIndex(fields=['search_vector']),
+            GinIndex(fields=['search_title'], opclasses=['gin_trgm_ops'], name='gsi_search_title_trgm'),
         ]
         constraints = [
             models.UniqueConstraint(fields=["content_type", "object_id"], name="unique_gsi_target"),
