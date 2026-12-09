@@ -86,6 +86,10 @@ def claim_qids(entity, properties):
     })
 
 
+# find_existing's refusal; link_legacy_tmdb finds the rows it skipped in the manifests by this text.
+DUPLICATE_GUARD = "Есть фильм с тем же названием и годом без совпадения ID; проверь вручную."
+
+
 class ImportIssue(Exception):
     """One ambiguous/unusable item; may be skipped without stopping the run."""
 
@@ -473,7 +477,7 @@ def find_existing(qid: str, original_qid: str, imdb: str, names: set[str], year:
             # like the film Primal (2019) and the animated series Primal (2019).
             same_title = same_title.filter(tmdb_id__isnull=True)
         if same_title.exists():
-            raise ImportIssue("Есть фильм с тем же названием и годом без совпадения ID; проверь вручную.")
+            raise ImportIssue(DUPLICATE_GUARD)
     return None
 
 

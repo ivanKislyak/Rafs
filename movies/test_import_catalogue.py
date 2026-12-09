@@ -104,6 +104,30 @@ class CatalogueStateTests(SimpleTestCase):
             finally:
                 state.db.close()
 
+    def test_retry_reason_returns_only_rows_skipped_for_that_reason(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = CatalogueState(directory, state_config())
+            try:
+                state.db.executemany(
+                    "INSERT INTO manifest(media_type,tmdb_id,status,reason_code) VALUES ('tv',?,?,?)",
+                    [(1, 'skipped', 'identity_conflict'), (2, 'skipped', 'no_wikidata_match'), (3, 'created', '')])
+                dry_ids = [row['tmdb_id'] for row in state.candidates(20, 'dry', True, 'identity_conflict')]
+                self.assertEqual(dry_ids, [1])
+                self.assertEqual(state.retry_skipped('identity_conflict'), 1)
+                statuses = dict(state.db.execute('SELECT tmdb_id,status FROM manifest'))
+                self.assertEqual(statuses, {1: 'pending', 2: 'skipped', 3: 'created'})
+                self.assertEqual(state.retry_skipped(), 1)
+            finally:
+                state.db.close()
+
+    def test_retry_reason_needs_retry_skipped_and_a_code(self):
+        command = SeriesCommand()
+        parser = command.create_parser('manage.py', 'import_series')
+        for arguments in (['--retry-reason', 'identity_conflict'], ['--retry-skipped', '--retry-reason', 'DROP TABLE']):
+            with self.subTest(arguments=arguments), self.assertRaises(CommandError):
+                command.configuration(vars(parser.parse_args(arguments)), None)
+        command.configuration(vars(parser.parse_args(['--retry-skipped', '--retry-reason', 'identity_conflict'])), None)
+
     def test_overflow_partitions_cover_boundaries_and_never_request_page_501(self):
         with tempfile.TemporaryDirectory() as directory:
             cfg = state_config()
@@ -321,6 +345,16 @@ class CatalogueImportTests(ImportFixtures, TestCase):
         self.assertEqual(self.report()['created_in_campaign'],1)
         self.run_import(retry_skipped=True)
         self.assertEqual(self.report()['run'].get('examined',0),0)
+
+    def test_retry_reason_leaves_other_skips_alone(self):
+        FixtureAPI.items[('tv',1)]['adult']=True
+        self.run_import()
+        FixtureAPI.items[('tv',1)]['adult']=False
+        self.run_import(retry_skipped=True,retry_reason='identity_conflict',refresh_cache=True)
+        self.assertFalse(Movie.objects.exists())
+        self.assertEqual(self.skip_reason(),{'adult_video':1})
+        self.run_import(retry_skipped=True,retry_reason='adult_video')
+        self.assertEqual(Movie.objects.count(),1)
 
     def test_incompatible_filters_fail_before_any_state_write(self):
         self.run_import('import_country_movies',countries='RU')

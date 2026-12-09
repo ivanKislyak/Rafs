@@ -8,6 +8,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import signal
 import sqlite3
 import time
@@ -31,6 +32,7 @@ from .import_popular_movies import (
 )
 
 BATCH_SIZE = 20
+RETRY_REASON_HELP = "With --retry-skipped: only rows skipped with this reason_code (e.g. identity_conflict)."
 # Verified Wikidata classes: film series, media franchise, fictional character.
 # Individual films/shorts and whole TV/web series still require a format root.
 COLLECTIVE_TYPES = {"Q24856", "Q196600", "Q95074"}
@@ -108,6 +110,7 @@ class Command(MovieCommand):
         parser.add_argument("--state-dir", default=str(Path(settings.BASE_DIR) / ".rafs_import" / "animation"))
         parser.add_argument("--dry-run", action="store_true", help="Only local discovery/cache/report writes; no Django writes or indexing.")
         parser.add_argument("--retry-skipped", action="store_true")
+        parser.add_argument("--retry-reason", help=RETRY_REASON_HELP)
         parser.add_argument("--refresh-cache", action="store_true", help="Refresh this campaign's API cache; preserve IDs, cursors and results.")
         parser.add_argument("--tmdb-delay", type=float, default=0.6)
         parser.add_argument("--wikidata-delay", type=float, default=1.0)
@@ -126,6 +129,9 @@ class Command(MovieCommand):
 
     def configuration(self, options, previous):
         self.validate_target(options["target_new"])
+        reason = options.get("retry_reason")
+        if reason is not None and (not options["retry_skipped"] or not re.fullmatch(r"[a-z_]+", reason)):
+            raise CommandError("--retry-reason needs --retry-skipped and a reason_code such as identity_conflict.")
         if any(options[key] < 0 for key in ("min_votes", "max_candidates", "maxlag_wait")):
             raise CommandError("Votes, candidate budget and maxlag wait cannot be negative.")
         if any(not math.isfinite(options[key]) or options[key] < minimum for key, minimum in
@@ -193,7 +199,8 @@ class Command(MovieCommand):
                     if options["refresh_cache"]:
                         state.db.execute("DELETE FROM cache")
                     if options["retry_skipped"] and not self.dry_id and not self.target_reached():
-                        state.db.execute("UPDATE manifest SET status='pending' WHERE status='skipped'")
+                        retried = state.retry_skipped(options.get("retry_reason"))
+                        self.output(f"Skipped rows returned to the queue: {retried}.")
                 if not self.target_reached():
                     if options["exclude_anime"]:
                         keyword = api.get(f"{TMDB}/keyword/{ANIME_KEYWORD}")
@@ -260,7 +267,8 @@ class Command(MovieCommand):
             remaining = budget - self.run_counts["examined"] if budget else BATCH_SIZE
             if remaining <= 0:
                 return "candidate_budget_reached"
-            rows = self.state.candidates(min(BATCH_SIZE, remaining), self.dry_id, self.options["retry_skipped"])
+            rows = self.state.candidates(min(BATCH_SIZE, remaining), self.dry_id, self.options["retry_skipped"],
+                                         self.options.get("retry_reason"))
             if not rows:
                 if not self.discover_round():
                     return "source_exhausted"
