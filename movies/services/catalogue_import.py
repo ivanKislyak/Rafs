@@ -8,7 +8,7 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import CommandError
 
-from movies.management.commands.import_animation import CandidateIssue, Command as AnimationCommand
+from movies.management.commands.import_animation import RETRY_REASON_HELP, CandidateIssue, Command as AnimationCommand
 from movies.management.commands.import_popular_movies import IMDB, claim_qids, claim_values, clean, find_existing
 from movies.services.animation_state import AnimationState, SCHEMA_VERSION, saved_config
 
@@ -61,6 +61,7 @@ class CatalogueCommand(AnimationCommand):
         parser.add_argument("--state-dir", help="Separate state/cache/reports; selection-specific default under .rafs_import.")
         parser.add_argument("--dry-run", action="store_true", help="No Django writes or indexing. Local discovery/cache/report only.")
         parser.add_argument("--retry-skipped", action="store_true")
+        parser.add_argument("--retry-reason", help=RETRY_REASON_HELP)
         parser.add_argument("--refresh-cache", action="store_true")
         parser.add_argument("--tmdb-delay", type=float, default=0.6)
         parser.add_argument("--wikidata-delay", type=float, default=1.0)

@@ -151,14 +151,26 @@ class AnimationState(State):
                                 (page, pages_count, "done" if done else "pending",
                                  int(overflow or part["limited"]), part["id"]))
 
-    def candidates(self, limit, dry_run_id=None, retry_skipped=False):
-        statuses = "'pending','error','skipped'" if dry_run_id and retry_skipped else "'pending','error'"
-        query = f"SELECT * FROM manifest WHERE status IN ({statuses})"
+    def candidates(self, limit, dry_run_id=None, retry_skipped=False, retry_reason=None):
+        query = "SELECT * FROM manifest WHERE (status IN ('pending','error')"
         parameters = []
+        if dry_run_id and retry_skipped:
+            # A dry run leaves the real statuses alone, so it reads the skipped rows directly.
+            query += " OR (status='skipped' AND reason_code=?)" if retry_reason else " OR status='skipped'"
+            parameters += [retry_reason] if retry_reason else []
+        query += ")"
         if dry_run_id:
             query += " AND dry_run_id!=?"
             parameters.append(dry_run_id)
         return self.db.execute(query + " ORDER BY position LIMIT ?", [*parameters, limit]).fetchall()
+
+    def retry_skipped(self, retry_reason: str | None = None) -> int:
+        """Skipped rows go back to pending; with retry_reason only those skipped for that reason_code."""
+        query, parameters = "UPDATE manifest SET status='pending' WHERE status='skipped'", []
+        if retry_reason:
+            query += " AND reason_code=?"
+            parameters.append(retry_reason)
+        return self.db.execute(query, parameters).rowcount
 
     def attempt(self, row):
         with self.db:
