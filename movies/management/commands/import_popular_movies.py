@@ -432,19 +432,34 @@ def localized_movie(item, entity, languages, title_field="title"):
     return result
 
 
-def find_existing(qid, original_qid, imdb, names, year):
+def tmdb_record(item: dict, media_type: str) -> tuple[str, int] | None:
+    """(tmdb_type, tmdb_id) of a TMDB details payload; None if the ID cannot be stored in Movie.tmdb_id."""
+    tmdb_id = item.get("id")
+    if isinstance(tmdb_id, int) and not isinstance(tmdb_id, bool) and 0 < tmdb_id < 2**31:
+        return media_type, tmdb_id
+    return None
+
+
+def find_existing(qid: str, original_qid: str, imdb: str, names: set[str], year: int | None,
+                  tmdb: tuple[str, int] | None = None) -> Movie | None:
     identities = Q(wikidata_id__in={qid, original_qid})
     if imdb:
         identities |= Q(imdb_id=imdb)
+    if tmdb:
+        identities |= Q(tmdb_type=tmdb[0], tmdb_id=tmdb[1])
     matches = list(Movie.objects.filter(identities).order_by("pk")[:3])
     if len(matches) > 1:
-        raise ImportIssue("Несколько существующих записей совпали по QID/IMDb; нужен ручной разбор.")
+        raise ImportIssue("Несколько существующих записей совпали по QID/IMDb/TMDB; нужен ручной разбор.")
     if matches:
         obj = matches[0]
-        if obj.wikidata_id and obj.wikidata_id not in {qid, original_qid}:
-            raise ImportIssue("IMDb совпал, но Wikidata ID отличается.")
-        if obj.imdb_id and imdb and obj.imdb_id != imdb:
-            raise ImportIssue("Wikidata совпал, но IMDb ID отличается.")
+        by_wikidata = obj.wikidata_id in {qid, original_qid}
+        by_imdb = bool(imdb) and obj.imdb_id == imdb
+        if obj.wikidata_id and not by_wikidata:
+            raise ImportIssue("IMDb совпал, но Wikidata ID отличается." if by_imdb
+                              else "TMDB ID совпал, но Wikidata ID отличается.")
+        if obj.imdb_id and imdb and not by_imdb:
+            raise ImportIssue("Wikidata совпал, но IMDb ID отличается." if by_wikidata
+                              else "TMDB ID совпал, но IMDb ID отличается.")
         return obj
     # A legacy title match is not strong enough to merge, but is strong enough
     # to stop automatic insertion and prevent a likely duplicate.
@@ -452,7 +467,12 @@ def find_existing(qid, original_qid, imdb, names, year):
         title_query = Q(pk__in=[])
         for name in names:
             title_query |= Q(name__iexact=name) | Q(translations__wikidata_name__iexact=name)
-        if Movie.objects.filter(title_query).filter(Q(year=year) | Q(year__isnull=True)).exists():
+        same_title = Movie.objects.filter(title_query).filter(Q(year=year) | Q(year__isnull=True))
+        if tmdb:
+            # The same TMDB record was matched above, so a title with any tmdb_id here is another work,
+            # like the film Primal (2019) and the animated series Primal (2019).
+            same_title = same_title.filter(tmdb_id__isnull=True)
+        if same_title.exists():
             raise ImportIssue("Есть фильм с тем же названием и годом без совпадения ID; проверь вручную.")
     return None
 
@@ -510,13 +530,14 @@ def import_one(item, original_qid, entity, related_entities, languages, poster_u
     names = {v["wikidata_name"] for v in texts.values() if v["wikidata_name"]}
     names.update(clean(value.get("value")) for value in entity.get("labels", {}).values())
     names.add(clean(item.get(title_field)))
-    obj = find_existing(qid, original_qid, imdb, {x for x in names if x}, year)
+    tmdb = tmdb_record(item, media_type)
+    obj = find_existing(qid, original_qid, imdb, {x for x in names if x}, year, tmdb)
     created = obj is None
     if dry_run:
         return obj, created
     with transaction.atomic():
         # Repeat under transaction after fetching remote data outside the lock.
-        obj = find_existing(qid, original_qid, imdb, {x for x in names if x}, year)
+        obj = find_existing(qid, original_qid, imdb, {x for x in names if x}, year, tmdb)
         created = obj is None
         if obj is None:
             obj = Movie.objects.create(
@@ -546,10 +567,9 @@ def import_one(item, original_qid, entity, related_entities, languages, poster_u
             fields.append("type_of_work")
         changed = created or bool(fields)
         # Fill-only like the fields above and not counted as a change: older titles get it from fill_collections.
-        tmdb_id = item.get("id")
-        if (obj.tmdb_id is None and isinstance(tmdb_id, int) and not isinstance(tmdb_id, bool) and 0 < tmdb_id < 2**31
-                and not Movie.objects.filter(tmdb_type=media_type, tmdb_id=tmdb_id).exclude(pk=obj.pk).exists()):
-            obj.tmdb_id, obj.tmdb_type = tmdb_id, media_type
+        if (obj.tmdb_id is None and tmdb
+                and not Movie.objects.filter(tmdb_type=tmdb[0], tmdb_id=tmdb[1]).exclude(pk=obj.pk).exists()):
+            obj.tmdb_type, obj.tmdb_id = tmdb
             fields += ["tmdb_id", "tmdb_type"]
         obj.last_synced_at = timezone.now()
         fields.append("last_synced_at")

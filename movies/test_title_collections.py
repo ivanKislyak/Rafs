@@ -14,7 +14,7 @@ from movies.services import title_collections
 from movies.services.title_collections import (
     CollectionData, PartData, collection_block, save_collection, tmdb_collection_data,
 )
-from movies.services.title_import import POSTER_BASE, import_tmdb
+from movies.services.title_import import POSTER_BASE, StaffImportError, import_tmdb
 from movies.test_title_import import FixtureWebAPI, matrix_details, matrix_entity
 
 MODULE = "movies.services.title_collections"
@@ -190,11 +190,13 @@ class ImportHookTests(CleanCacheTestCase):
         self.assertTrue(Movie.objects.filter(pk=result.movie.pk, tmdb_id=603).exists())
         self.assertFalse(Collection.objects.exists())
 
-    def test_tmdb_id_taken_by_another_title_is_not_copied(self):
+    def test_tmdb_id_taken_by_another_title_is_a_conflict(self):
+        matrix = Movie.objects.create(name="The Matrix", wikidata_id="Q83495")
         Movie.objects.create(name="Earlier record", tmdb_id=603, tmdb_type="movie")
-        with self.captureOnCommitCallbacks(execute=True):
-            result = import_tmdb("movie", 603, api=collection_api(belongs=False))
-        self.assertIsNone(Movie.objects.get(pk=result.movie.pk).tmdb_id)
+        with self.assertRaises(StaffImportError) as raised:
+            import_tmdb("movie", 603, api=collection_api(belongs=False))
+        self.assertEqual(raised.exception.code, "rejected")
+        self.assertIsNone(Movie.objects.get(pk=matrix.pk).tmdb_id)
 
 
 class BlockTests(CleanCacheTestCase):

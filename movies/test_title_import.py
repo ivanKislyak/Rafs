@@ -221,6 +221,68 @@ class TvImportTests(FreshCacheTestCase):
         self.assertFalse(Movie.objects.exists())
 
 
+class SameTitleAndYearTests(FreshCacheTestCase):
+    """The title + year guard stops likely duplicates, but a different TMDB record is a different work."""
+
+    def primal_series_api(self) -> FixtureWebAPI:
+        details = {
+            "id": 89456, "name": "Primal", "first_air_date": "2019-10-08", "overview": "A caveman and a dinosaur.",
+            "poster_path": "/primal.jpg", "popularity": 30.0,
+            "external_ids": {"imdb_id": "tt10332508", "wikidata_id": "Q70106936"}, "translations": {"translations": []},
+        }
+        entity = labelled("Q70106936", en="Primal")
+        entity["claims"] = item_claims(P31=["Q5398426"], P345=["tt10332508"], P4983=["89456"])
+        return FixtureWebAPI(tmdb={("tv", 89456): details}, documents={"Q70106936": entity})
+
+    def primal_film(self, **fields) -> Movie:
+        return Movie.objects.create(**{"name": "Primal", "year": 2019, **fields})
+
+    def assertRejected(self, text: str) -> None:
+        with self.assertRaises(StaffImportError) as raised:
+            import_tmdb("tv", 89456, api=self.primal_series_api())
+        self.assertEqual(raised.exception.code, "rejected")
+        self.assertIn(text, raised.exception.detail)
+
+    def test_series_with_the_title_and_year_of_a_film_is_imported(self):
+        film = self.primal_film(wikidata_id="Q59177262", imdb_id="tt7394816", tmdb_type="movie", tmdb_id=500916)
+        result = import_tmdb("tv", 89456, api=self.primal_series_api())
+        self.assertTrue(result.created)
+        self.assertNotEqual(result.movie.pk, film.pk)
+        self.assertEqual((result.movie.tmdb_type, result.movie.tmdb_id), ("tv", 89456))
+        self.assertEqual(Movie.objects.count(), 2)
+
+    def test_other_tmdb_id_of_the_same_type_is_another_work(self):
+        self.primal_film(tmdb_type="tv", tmdb_id=12345)
+        result = import_tmdb("tv", 89456, api=self.primal_series_api())
+        self.assertTrue(result.created)
+        self.assertEqual(Movie.objects.count(), 2)
+
+    def test_legacy_title_without_tmdb_id_still_blocks(self):
+        self.primal_film()
+        self.assertRejected("названием и годом")
+        self.assertEqual(Movie.objects.count(), 1)
+
+    def test_legacy_title_blocks_even_next_to_another_work(self):
+        self.primal_film(tmdb_type="movie", tmdb_id=500916)
+        self.primal_film()
+        self.assertRejected("названием и годом")
+        self.assertEqual(Movie.objects.count(), 2)
+
+    def test_same_tmdb_record_is_found_as_existing(self):
+        local = self.primal_film(name="Primal (local)", tmdb_type="tv", tmdb_id=89456)
+        result = import_tmdb("tv", 89456, api=self.primal_series_api())
+        self.assertFalse(result.created)
+        self.assertEqual(result.movie.pk, local.pk)
+        local.refresh_from_db()
+        self.assertEqual((local.name, local.wikidata_id, local.imdb_id), ("Primal (local)", "Q70106936", "tt10332508"))
+        self.assertEqual(Movie.objects.count(), 1)
+
+    def test_same_tmdb_record_with_other_wikidata_is_a_conflict(self):
+        self.primal_film(wikidata_id="Q1", tmdb_type="tv", tmdb_id=89456)
+        self.assertRejected("TMDB ID совпал, но Wikidata ID отличается")
+        self.assertEqual(Movie.objects.count(), 1)
+
+
 class QidImportTests(FreshCacheTestCase):
     def test_qid_with_tmdb_id_takes_the_full_tmdb_path(self):
         api = matrix_api()
