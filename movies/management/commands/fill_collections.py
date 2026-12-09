@@ -74,10 +74,10 @@ def chunks(values: list, size: int) -> Iterator[list]:
 class CollectionState:
     """This command's cache (the API client's state): one table, answers expire after max_age days."""
 
-    def __init__(self, directory: Path, max_age_days: float) -> None:
+    def __init__(self, directory: Path, max_age_days: float, filename: str = "state.sqlite3") -> None:
         directory.mkdir(parents=True, exist_ok=True)
         self.directory = directory
-        self.db = sqlite3.connect(directory / "state.sqlite3")
+        self.db = sqlite3.connect(directory / filename)
         self.db.execute("CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, value TEXT NOT NULL, fetched REAL NOT NULL)")
         self.db.commit()
         self.cutoff = time.time() - max_age_days * 86400
