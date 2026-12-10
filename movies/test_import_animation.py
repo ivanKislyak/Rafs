@@ -389,7 +389,48 @@ class ImportAnimationTests(ImportFixtures, TestCase):
         self.run_import(target_new=1, retry_skipped=True)
         self.assertEqual(self.summary()["status"], "target_reached")
         self.assertEqual(self.summary()["campaign_state"]["skips_by_reason"], {"non_animation": 1})
+        self.assertEqual(self.summary()["run"]["processed"], 1)  # Checked again, still not animation.
+
+    def reached_target_with_identity_conflict(self):
+        """movie 1 skipped (identity_conflict), tv 1 created = target 1, movie 2 left pending."""
+        self.add_movie(2)
+        FixtureAPI.documents["Q1001"]["claims"]["P4947"] = [statement("9")]
+        self.run_import(target_new=1)
+        self.assertEqual(self.summary()["status"], "target_reached")
+        self.assertEqual([(row["media_type"], row["tmdb_id"], row["status"], row["reason_code"]) for row in self.rows()],
+                         [("movie", 1, "skipped", "identity_conflict"), ("tv", 1, "created", ""), ("movie", 2, "pending", "")])
+        FixtureAPI.documents["Q1001"]["claims"]["P4947"] = [statement("1")]  # Wikidata fixed meanwhile.
+        FixtureAPI.requests = []
+
+    def discovery_requests(self):
+        return [url for url, _ in FixtureAPI.requests if "/discover/" in url]
+
+    def test_retry_after_reached_target_checks_the_chosen_skips_without_discovery(self):
+        self.reached_target_with_identity_conflict()
+        self.run_import(target_new=1, retry_skipped=True, retry_reason="identity_conflict")
+        self.assertEqual([row["status"] for row in self.rows()], ["created", "created", "pending"])
+        self.assertEqual(self.summary()["status"], "target_reached")
+        self.assertEqual(self.summary()["run"]["processed"], 1)
+        self.assertEqual(self.discovery_requests(), [])
+        self.assertTrue(Movie.objects.filter(wikidata_id="Q1001", cover_url="https://image.tmdb.org/t/p/w500/poster.jpg").exists())
+
+    def test_retry_after_reached_target_skips_other_reasons_and_dry_run_changes_nothing(self):
+        self.reached_target_with_identity_conflict()
+        self.run_import(target_new=1, retry_skipped=True, retry_reason="non_animation")
+        self.assertEqual(self.summary()["run"].get("examined", 0), 0)
+        self.run_import(target_new=1, retry_skipped=True, dry_run=True)
+        self.assertEqual([(row["status"], row["dry_status"]) for row in self.rows()],
+                         [("skipped", "would_create"), ("created", ""), ("pending", "")])
+        self.assertFalse(Movie.objects.filter(wikidata_id="Q1001").exists())
+        self.assertEqual(self.discovery_requests(), [])
+
+    def test_reached_target_without_retry_skipped_is_unchanged(self):
+        self.reached_target_with_identity_conflict()
+        self.run_import(target_new=1)
+        self.assertEqual(self.summary()["status"], "target_reached")
         self.assertEqual(self.summary()["run"]["processed"], 0)
+        self.assertEqual([row["status"] for row in self.rows()], ["skipped", "created", "pending"])
+        self.assertEqual(FixtureAPI.requests, [])
 
     def test_dry_run_has_no_django_or_index_writes_and_apply_uses_same_candidates(self):
         with patch.object(animation, "refresh_movie_documents") as index:
