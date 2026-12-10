@@ -187,6 +187,12 @@ tail -n 30 logs/import-animation.log
 python -u manage.py import_animation --media-type both --target-new 15000 --min-votes 0 --retry-skipped --refresh-cache
 ```
 
+`--retry-reason КОД` повторяет только пропуски с этим reason_code (например,
+`identity_conflict`). Если target уже набран, `--retry-skipped` всё равно
+проверяет выбранные пропуски (новые карточки из них могут превысить target), но
+не ищет новых кандидатов и не трогает строки `pending`; прерванный повтор просто
+запускается снова.
+
 `--refresh-cache` очищает только кеш данной кампании, не сбрасывая ID, курсоры
 и результаты. Паузы, timeout `(15,70)`, последовательные запросы, ограниченные
 retry/backoff, Retry-After, `maxlag=5` и бюджет `--maxlag-wait` переиспользуются
