@@ -164,6 +164,14 @@ class AnimationState(State):
             parameters.append(dry_run_id)
         return self.db.execute(query + " ORDER BY position LIMIT ?", [*parameters, limit]).fetchall()
 
+    def skipped_after(self, position: int, limit: int, retry_reason: str | None = None) -> list[sqlite3.Row]:
+        """Skipped rows after a position, in order: a retry walks each once, even a row that is skipped again."""
+        query, parameters = "SELECT * FROM manifest WHERE status='skipped' AND position>?", [position]
+        if retry_reason:
+            query += " AND reason_code=?"
+            parameters.append(retry_reason)
+        return self.db.execute(query + " ORDER BY position LIMIT ?", [*parameters, limit]).fetchall()
+
     def retry_skipped(self, retry_reason: str | None = None) -> int:
         """Skipped rows go back to pending; with retry_reason only those skipped for that reason_code."""
         query, parameters = "UPDATE manifest SET status='pending' WHERE status='skipped'", []

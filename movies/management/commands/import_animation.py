@@ -89,6 +89,7 @@ class Command(MovieCommand):
     read_config = staticmethod(saved_config)
     state_class = AnimationState
     campaign_label = "animation"
+    retrying_after_target = False  # True only while a retry runs past the reached target.
 
     help = (
         "Import Animation movie/whole tv works with exact Wikidata identity. "
@@ -179,6 +180,7 @@ class Command(MovieCommand):
         self.secrets = [value for value in (token, key) if value]
         self.options, self.config = options, config
         self.run_counts = Counter()
+        self.retrying_after_target = False
         self.dry_id = str(uuid.uuid4()) if options["dry_run"] else None
         self.stdout.write(f"Written with AI assistance (OpenAI Codex). Resumable {self.campaign_label} campaign.")
         # Both locks fail immediately, rather than queuing behind another writer.
@@ -201,7 +203,7 @@ class Command(MovieCommand):
                     if options["retry_skipped"] and not self.dry_id and not self.target_reached():
                         retried = state.retry_skipped(options.get("retry_reason"))
                         self.output(f"Skipped rows returned to the queue: {retried}.")
-                if not self.target_reached():
+                if not self.target_reached() or options["retry_skipped"]:
                     if options["exclude_anime"]:
                         keyword = api.get(f"{TMDB}/keyword/{ANIME_KEYWORD}")
                         if not keyword or keyword.get("id") != ANIME_KEYWORD or keyword.get("name") != "anime":
@@ -262,6 +264,8 @@ class Command(MovieCommand):
             self.last_checkpoint = time.monotonic()
 
     def run_campaign(self):
+        if self.target_reached() and self.options["retry_skipped"]:
+            return self.retry_after_target()
         while not self.target_reached():
             budget = self.options["max_candidates"]
             remaining = budget - self.run_counts["examined"] if budget else BATCH_SIZE
@@ -278,6 +282,29 @@ class Command(MovieCommand):
                 refresh_movie_documents(movie_ids)
             self.checkpoint()
         return "target_reached"
+
+    def retry_after_target(self) -> str:
+        """The new-card target is met: check the chosen skips again, discover nothing, leave pending rows alone.
+
+        Skipped rows are read in place rather than reset to pending, so an interrupted retry leaves nothing
+        stuck: the next run with --retry-skipped walks them again.
+        """
+        self.retrying_after_target = True
+        self.output("Target reached: only skipped rows are checked again; no discovery.")
+        position = 0
+        while True:
+            budget = self.options["max_candidates"]
+            remaining = budget - self.run_counts["examined"] if budget else BATCH_SIZE
+            if remaining <= 0:
+                return "candidate_budget_reached"
+            rows = self.state.skipped_after(position, min(BATCH_SIZE, remaining), self.options.get("retry_reason"))
+            if not rows:
+                return "target_reached"
+            position = rows[-1]["position"]
+            movie_ids = self.import_batch(rows)
+            if movie_ids:
+                refresh_movie_documents(movie_ids)
+            self.checkpoint()
 
     def discover_round(self):
         pages = []
@@ -362,7 +389,7 @@ class Command(MovieCommand):
                 issues.update({(media, key): value for key, value in media_issues.items()})
         entities = self.api.entities(mappings.values(), claims=True) if mappings else {}
         for row, item in prepared:
-            if self.target_reached():
+            if self.target_reached() and not self.retrying_after_target:
                 break  # Every remaining page ID stays pending, even after a SIGKILL.
             pair = (row["media_type"], row["tmdb_id"])
             qid = mappings.get(pair)

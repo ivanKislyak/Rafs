@@ -120,6 +120,22 @@ class CatalogueStateTests(SimpleTestCase):
             finally:
                 state.db.close()
 
+    def test_skipped_after_walks_skips_once_in_order(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = CatalogueState(directory, state_config())
+            try:
+                state.db.executemany(
+                    "INSERT INTO manifest(media_type,tmdb_id,status,reason_code) VALUES ('tv',?,?,?)",
+                    [(1, 'skipped', 'identity_conflict'), (2, 'pending', ''), (3, 'skipped', 'no_wikidata_match'),
+                     (4, 'skipped', 'identity_conflict')])
+                first = state.skipped_after(0, 1, 'identity_conflict')
+                self.assertEqual([row['tmdb_id'] for row in first], [1])
+                rest = state.skipped_after(first[-1]['position'], 20, 'identity_conflict')
+                self.assertEqual([row['tmdb_id'] for row in rest], [4])
+                self.assertEqual([row['tmdb_id'] for row in state.skipped_after(0, 20)], [1, 3, 4])
+            finally:
+                state.db.close()
+
     def test_retry_reason_needs_retry_skipped_and_a_code(self):
         command = SeriesCommand()
         parser = command.create_parser('manage.py', 'import_series')
@@ -345,6 +361,19 @@ class CatalogueImportTests(ImportFixtures, TestCase):
         self.assertEqual(self.report()['created_in_campaign'],1)
         self.run_import(retry_skipped=True)
         self.assertEqual(self.report()['run'].get('examined',0),0)
+
+    def test_series_retry_after_explicit_target_checks_skips_without_discovery(self):
+        FixtureAPI.items[('tv',1)]['adult']=True
+        FixtureAPI.items[('tv',2)]=detail('tv',2)
+        FixtureAPI.documents['Q2002']=entity('Q2002',P31=['Q5398426'],P4983=['2'],P345=['tt2002'])
+        self.run_import(target_new=1)
+        self.assertEqual(self.report()['status'],'target_reached')
+        FixtureAPI.items[('tv',1)]['adult']=False
+        FixtureAPI.requests=[]
+        self.run_import(target_new=1,retry_skipped=True,refresh_cache=True)
+        self.assertEqual(Movie.objects.count(),2)
+        self.assertEqual(self.report()['run']['processed'],1)
+        self.assertFalse([url for url,_ in FixtureAPI.requests if '/discover/' in url])
 
     def test_retry_reason_leaves_other_skips_alone(self):
         FixtureAPI.items[('tv',1)]['adult']=True

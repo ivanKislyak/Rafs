@@ -71,7 +71,8 @@ import_report.csv и discovery_report.csv. Метаданные включают
 Возобновление — повтор той же команды. `--refresh-cache` обновляет только кеш
 своей кампании; `--retry-skipped` повторяет пропуски, а с `--retry-reason КОД`
 только пропуски с этим reason_code (например, `--retry-skipped --retry-reason
-identity_conflict`; коды видны в import_report.csv). Для повторного discovery
+identity_conflict`; коды видны в import_report.csv). При набранном `--target-new`
+повтор проверяет только выбранные пропуски, без discovery. Для повторного discovery
 после изменения самого каталога источника нужна новая папка: завершённые
 разделы автоматически не пересматриваются. Даже в новой папке точные ID
 защищают существующие Movie от дублирования.
