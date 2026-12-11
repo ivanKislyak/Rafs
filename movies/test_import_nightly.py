@@ -4,6 +4,8 @@ Fixture HTTP and isolated test databases only; never TMDB, Wikidata or productio
 """
 import copy
 import io
+import signal
+import threading
 import tempfile
 from pathlib import Path
 from unittest import skipUnless
@@ -243,3 +245,51 @@ class CampaignPopularityTests(AnimationFixtures, TestCase):
         document = GlobalSearchIndex.objects.get(content_type=ContentType.objects.get_for_model(Movie), object_id=movie.pk)
         self.assertEqual(document.tmdb_popularity, 42.5)
         self.assertEqual(self.summary()["run"], {"examined": 1, "created": 1, "processed": 1})
+
+
+class StopSignalTests(OldCommandFixtures, TestCase):
+    """The old commands stop on SIGTERM like on Ctrl+C, and an interrupted run never exits with 0."""
+
+    def stop_second_title(self, number: int):
+        original = popular.relation_data
+        calls = 0
+
+        def stop(*args):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                signal.raise_signal(number)
+            return original(*args)
+
+        return patch.object(popular, "relation_data", stop)
+
+    def test_popular_sigterm_rolls_back_the_current_card_and_resumes(self):
+        self.add_movie(2)
+        before = signal.getsignal(signal.SIGTERM)
+        with self.stop_second_title(signal.SIGTERM), self.assertRaises(CommandError) as stopped:
+            self.run_popular()
+        self.assertEqual(stopped.exception.returncode, 143)
+        self.assertEqual(Movie.objects.count(), 1)
+        self.assertIs(signal.getsignal(signal.SIGTERM), before)  # Handlers are restored.
+        self.run_popular()
+        self.assertEqual(Movie.objects.count(), 2)
+
+    def test_anime_sigint_exit_code(self):
+        before = signal.getsignal(signal.SIGINT)
+        with self.stop_second_title(signal.SIGINT), self.assertRaises(CommandError) as stopped:
+            self.run_anime()
+        self.assertEqual(stopped.exception.returncode, 130)
+        self.assertEqual(Movie.objects.count(), 1)
+        self.assertIs(signal.getsignal(signal.SIGINT), before)
+
+    def test_signals_outside_the_main_thread_are_left_alone(self):
+        result = {}
+
+        def run():
+            with popular.stopping_signals() as stopped:
+                result["stopped"] = stopped
+
+        thread = threading.Thread(target=run)
+        thread.start()
+        thread.join()
+        self.assertEqual(result["stopped"], {"signal": None})

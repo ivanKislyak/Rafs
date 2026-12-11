@@ -22,7 +22,7 @@ from django.db import connection
 from .import_popular_movies import (
     API, IMDB, IMDB_FROM_WIKIDATA, MEDIA_FIELDS, QID, REGIONS, RELATIONS, TMDB, ImportIssue,
     State, Command as MovieCommand, claim_qids, claim_values, clean,
-    database_lock, import_one, indexed_batch, run_lock,
+    database_lock, import_one, indexed_batch, interrupted_error, run_lock, stopping_signals,
 )
 
 ANIME_KEYWORD = 210024  # Verified /search/keyword + /keyword/210024: "anime".
@@ -244,10 +244,11 @@ class Command(MovieCommand):
         directory = Path(options["state_dir"]).expanduser().resolve()
         check_state_directory(directory)
         self.stdout.write("Импортёр написан с помощью ИИ (OpenAI Codex).")
-        self.stdout.write(f"State/cache/report: {directory}. Ctrl+C сохраняет прогресс.")
+        self.stdout.write(f"State/cache/report: {directory}. Ctrl+C и SIGTERM сохраняют прогресс.")
         # Also serialize anime runs using different state directories on SQLite.
         # PostgreSQL's shared advisory lock serializes with import_popular_movies.
-        with run_lock(directory), run_lock(Path(settings.BASE_DIR) / ".rafs_import" / "anime-runs"), database_lock():
+        interrupted = False
+        with run_lock(directory), run_lock(Path(settings.BASE_DIR) / ".rafs_import" / "anime-runs"), database_lock(), stopping_signals() as stopped:
             state = AnimeState(directory)
             api = AnimeAPI(state, token, api_key, languages, self.stdout.write, {
                 "tmdb": options["tmdb_delay"], "wikidata": options["wikidata_delay"], "sparql": options["sparql_delay"],
@@ -283,11 +284,13 @@ class Command(MovieCommand):
                 self.discover(api, state, options)
                 self.import_manifest(api, state, options, languages)
             except KeyboardInterrupt:
-                self.stdout.write(self.style.WARNING("Остановлено. Повтори ту же команду для продолжения."))
+                interrupted = True
             finally:
                 state.report()
                 api.session.close()
                 state.db.close()
+        if interrupted:  # After the locks are released; a non-zero exit code tells a scheduler it did not finish.
+            raise interrupted_error(stopped, "Остановлено. Повтори ту же команду для продолжения.")
 
     def discover(self, api, state, options):
         media_types = ["movie", "tv"] if options["media_type"] == "both" else [options["media_type"]]

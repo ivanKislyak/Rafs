@@ -13,7 +13,9 @@ import math
 import os
 import random
 import re
+import signal
 import sqlite3
+import threading
 import time
 from collections import Counter, defaultdict
 from contextlib import contextmanager, suppress
@@ -204,6 +206,39 @@ def database_lock():
     finally:
         with connection.cursor() as cursor:
             cursor.execute("SELECT pg_advisory_unlock(%s)", [lock_id])
+
+
+@contextmanager
+def stopping_signals():
+    """SIGINT and SIGTERM both stop the run as Ctrl+C does: the current object's transaction rolls back.
+
+    Later signals cannot break the cleanup. stopped["signal"] tells which one came (None for a plain
+    KeyboardInterrupt): the commands exit with 130 for SIGINT and 143 for SIGTERM. Outside the main
+    thread (call_command from a thread pool) Python cannot install handlers: the process keeps its own.
+    """
+    stopped = {"signal": None}
+    if threading.current_thread() is not threading.main_thread():
+        yield stopped
+        return
+
+    def interrupt(number, frame):
+        if stopped["signal"] is None:
+            stopped["signal"] = number
+            raise KeyboardInterrupt
+
+    previous = {number: signal.getsignal(number) for number in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        for number in previous:
+            signal.signal(number, interrupt)
+        yield stopped
+    finally:
+        for number, handler in previous.items():
+            signal.signal(number, handler)
+
+
+def interrupted_error(stopped: dict, message: str) -> CommandError:
+    """CommandError with the exit code of the signal that stopped the run: 143 SIGTERM, else 130."""
+    return CommandError(message, returncode=143 if stopped["signal"] == signal.SIGTERM else 130)
 
 
 class SearchBatch:
@@ -754,8 +789,9 @@ class Command(BaseCommand):
             raise CommandError("Добавь TMDB_READ_TOKEN (API Read Access Token) или TMDB_API_KEY в .env и запусти снова.")
         directory = Path(options["state_dir"]).expanduser().resolve()
         self.stdout.write("Импортёр написан с помощью ИИ (OpenAI Codex).")
-        self.stdout.write(f"State/cache/reports: {directory}. Ctrl+C безопасно останавливает работу.")
-        with run_lock(directory), database_lock():
+        self.stdout.write(f"State/cache/reports: {directory}. Ctrl+C и SIGTERM безопасно останавливают работу.")
+        interrupted = False
+        with run_lock(directory), database_lock(), stopping_signals() as stopped:
             state = State(directory)
             api = API(state, token, api_key, languages, self.stdout.write, {
                 "tmdb": options["tmdb_delay"], "wikidata": options["wikidata_delay"], "sparql": options["sparql_delay"],
@@ -796,11 +832,13 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.SUCCESS("Готово. Состояние списка кандидатов: " + json.dumps(counts, ensure_ascii=False)))
                 self.stdout.write("Переводы/связи добавлены только там, где их предоставляют источники. RAFS-оценки не менялись.")
             except KeyboardInterrupt:
-                self.stdout.write(self.style.WARNING("Остановлено. Повтори ту же команду для продолжения."))
+                interrupted = True
             finally:
                 state.report()
                 api.session.close()
                 state.db.close()
+        if interrupted:  # After the locks are released; a non-zero exit code tells a scheduler it did not finish.
+            raise interrupted_error(stopped, "Остановлено. Повтори ту же команду для продолжения.")
 
     def poster(self, item):
         path = clean(item.get("poster_path"))

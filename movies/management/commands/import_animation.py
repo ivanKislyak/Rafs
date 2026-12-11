@@ -14,7 +14,6 @@ import sqlite3
 import time
 import uuid
 from collections import Counter
-from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 
@@ -28,6 +27,7 @@ from .import_anime import ANIMATION_GENRE, ANIME_KEYWORD, AnimeAPI, confirmed_fo
 from .import_popular_movies import (
     IMDB_FROM_WIKIDATA, MEDIA_FIELDS, REGIONS, RELATIONS, TMDB, Command as MovieCommand,
     ImportIssue, SearchBatch, claim_qids, clean, database_lock, import_one, indexed_batch, localized_movie, run_lock,
+    stopping_signals,
 )
 
 BATCH_SIZE = 20
@@ -63,26 +63,6 @@ def validate_animation(item, media, tmdb_id, min_votes=0, exclude_anime=False):
             raise CommandError("TMDB keyword data is unavailable; exclusion cannot be checked safely. Resume later.")
         if ANIME_KEYWORD in {row.get("id") for row in payload[wrapper]}:
             raise CandidateIssue("excluded_anime", "Exact anime keyword is present in TMDB details.")
-
-
-@contextmanager
-def stopping_signals():
-    """Interrupt the current atomic object; subsequent signals cannot break cleanup."""
-    stopped = {"signal": None}
-
-    def interrupt(number, frame):
-        if stopped["signal"] is None:
-            stopped["signal"] = number
-            raise KeyboardInterrupt
-
-    previous = {number: signal.getsignal(number) for number in (signal.SIGINT, signal.SIGTERM)}
-    try:
-        for number in previous:
-            signal.signal(number, interrupt)
-        yield stopped
-    finally:
-        for number, handler in previous.items():
-            signal.signal(number, handler)
 
 
 class Command(MovieCommand):
