@@ -13,10 +13,12 @@ import math
 import os
 import random
 import re
+import signal
 import sqlite3
+import threading
 import time
 from collections import Counter, defaultdict
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from datetime import date
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -30,6 +32,7 @@ from django.utils import timezone
 
 from movies.models import Movie
 from movies.movie_models import Country, Genre, Person, Studio, TypeOfWork
+from movies.services.search_index import index_new_persons, index_new_studios, refresh_movie_documents
 
 TMDB = "https://api.themoviedb.org/3"
 WIKIDATA = "https://www.wikidata.org/w/api.php"
@@ -55,6 +58,8 @@ MEDIA_FIELDS = {
     "movie": ("title", "release_date", "P4947"),
     "tv": ("name", "first_air_date", "P4983"),
 }
+# TMDB answers that change as a title matures: discover pages and title details.
+CHANGING_TMDB = re.compile(re.escape(TMDB) + r"/(?:discover/(?:movie|tv)|(?:movie|tv)/\d+)\Z")
 
 
 def clean(value):
@@ -205,7 +210,93 @@ def database_lock():
             cursor.execute("SELECT pg_advisory_unlock(%s)", [lock_id])
 
 
+@contextmanager
+def stopping_signals():
+    """SIGINT and SIGTERM both stop the run as Ctrl+C does: the current object's transaction rolls back.
+
+    Later signals cannot break the cleanup. stopped["signal"] tells which one came (None for a plain
+    KeyboardInterrupt): the commands exit with 130 for SIGINT and 143 for SIGTERM. Outside the main
+    thread (call_command from a thread pool) Python cannot install handlers: the process keeps its own.
+    """
+    stopped = {"signal": None}
+    if threading.current_thread() is not threading.main_thread():
+        yield stopped
+        return
+
+    def interrupt(number, frame):
+        if stopped["signal"] is None:
+            stopped["signal"] = number
+            raise KeyboardInterrupt
+
+    previous = {number: signal.getsignal(number) for number in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        for number in previous:
+            signal.signal(number, interrupt)
+        yield stopped
+    finally:
+        for number, handler in previous.items():
+            signal.signal(number, handler)
+
+
+def interrupted_error(stopped: dict, message: str) -> CommandError:
+    """CommandError with the exit code of the signal that stopped the run: 143 SIGTERM, else 130."""
+    return CommandError(message, returncode=143 if stopped["signal"] == signal.SIGTERM else 130)
+
+
+class SearchBatch:
+    """Cards one batch of an import wrote, and the people and studios it created for them.
+
+    Their search documents are built together after the writes: the cards' are rebuilt, the new
+    people and studios get their first one (index_new_* skips an object that already has one).
+    """
+
+    def __init__(self) -> None:
+        self.movies: set[int] = set()
+        self.people: set[int] = set()
+        self.studios: set[int] = set()
+
+    def add(self, obj: Movie) -> None:
+        self.movies.add(obj.pk)
+        created = getattr(obj, "_import_new_relations", {})
+        self.people.update(created.get(Person, ()))
+        self.studios.update(created.get(Studio, ()))
+
+    def index(self) -> None:
+        """Documents exist only on PostgreSQL (as for rebuild_search_index); a batch is indexed once."""
+        movies, people, studios = sorted(self.movies), sorted(self.people), sorted(self.studios)
+        self.movies, self.people, self.studios = set(), set(), set()
+        if connection.vendor != "postgresql":
+            return
+        if movies:
+            refresh_movie_documents(movies)
+        if people:
+            index_new_persons(people)
+        if studios:
+            index_new_studios(studios)
+
+
+@contextmanager
+def indexed_batch():
+    """Index what the batch committed even when it stops halfway (Ctrl+C, SIGTERM, an error).
+
+    On a failure the original error is the one that matters: an index failure then is suppressed,
+    and reindex_search later adds documents for cards that have none.
+    """
+    batch = SearchBatch()
+    try:
+        yield batch
+    except BaseException:
+        with suppress(Exception):
+            batch.index()
+        raise
+    batch.index()
+
+
 class API:
+    # Seconds a cached answer that changes (TMDB discover/details, SPARQL, Wikidata claims) stays valid.
+    # None keeps every answer forever: the old commands' behaviour; the campaign runner may set it.
+    cache_ttl = None
+
     def __init__(self, state, token, api_key, languages, output, delays, maxlag_wait=1800):
         self.state, self.languages, self.output = state, languages, output
         self.token, self.api_key = token, api_key
@@ -215,10 +306,19 @@ class API:
         self.session = requests.Session()
         self.session.headers.update({"User-Agent": USER_AGENT, "Accept": "application/json"})
 
+    def max_age(self, url: str) -> float | None:
+        if self.cache_ttl is not None and (url in (SPARQL, WIKIDATA) or CHANGING_TMDB.fullmatch(url)):
+            return self.cache_ttl
+        return None
+
+    def cached(self, key: str, max_age: float | None) -> tuple[bool, object]:
+        # Only a state with timestamps (AnimationState) takes max_age; the other caches keep one argument.
+        return self.state.cached(key) if max_age is None else self.state.cached(key, max_age)
+
     def get(self, url, params=None):
         params = dict(params or {})
         key = "http:" + hashlib.sha256(json.dumps([url, params], sort_keys=True).encode()).hexdigest()
-        found, cached = self.state.cached(key)
+        found, cached = self.cached(key, self.max_age(url))
         if found:
             return cached
         family = "tmdb" if url.startswith(TMDB + "/") else "sparql" if url == SPARQL else "wikidata"
@@ -325,7 +425,8 @@ class API:
         for qid in sorted(set(qids)):
             if not QID.fullmatch(clean(qid)):
                 continue
-            found, entity = self.state.cached(prefix + qid)
+            # Claims (P31, P4947/P4983, P345) can be fixed later; labels-only lookups are kept.
+            found, entity = self.cached(prefix + qid, self.max_age(WIKIDATA) if claims else None)
             if found:
                 result[qid] = entity
             else:
@@ -436,6 +537,15 @@ def localized_movie(item, entity, languages, title_field="title"):
     return result
 
 
+def tmdb_popularity(item: dict) -> float | None:
+    """Validated like backfill_tmdb_popularity: finite and non-negative, else unknown."""
+    value = item.get("popularity")
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    value = float(value)
+    return value if math.isfinite(value) and value >= 0 else None
+
+
 def tmdb_record(item: dict, media_type: str) -> tuple[str, int] | None:
     """(tmdb_type, tmdb_id) of a TMDB details payload; None if the ID cannot be stored in Movie.tmdb_id."""
     tmdb_id = item.get("id")
@@ -527,7 +637,9 @@ def find_existing(qid: str, original_qid: str, imdb: str, names: set[str], year:
     return None
 
 
-def relation_data(entity, related_entities, languages):
+def relation_data(entity, related_entities, languages, created=None):
+    """Related objects by Movie field, created when missing. created (a defaultdict(set)), when given,
+    receives the primary keys of the objects created here, by model, for the search index."""
     result = {}
     for field, (model, props) in RELATIONS.items():
         result[field] = []
@@ -535,7 +647,9 @@ def relation_data(entity, related_entities, languages):
             data = related_entities.get(qid, {})
             if not data or "missing" in data:
                 continue
-            obj, _ = model.objects.get_or_create(wikidata_id=qid)
+            obj, new = model.objects.get_or_create(wikidata_id=qid)
+            if new and created is not None:
+                created[model].add(obj.pk)
             fill_translations(obj, {
                 lang: {"name": data.get("labels", {}).get(lang, {}).get("value", "")}
                 for lang in languages
@@ -615,6 +729,12 @@ def import_one(item, original_qid, entity, related_entities, languages, poster_u
             obj.type_of_work = type_obj
             fields.append("type_of_work")
         changed = created or bool(fields)
+        # Fill-only and not counted as a change, like tmdb_id below: 0.0 is the model's "unknown". Search ranks
+        # by it, so a new card should not wait for backfill_tmdb_popularity; a known value is never replaced.
+        popularity = tmdb_popularity(item)
+        if not obj.tmdb_popularity and popularity:
+            obj.tmdb_popularity = popularity
+            fields.append("tmdb_popularity")
         # Fill-only like the fields above and not counted as a change: older titles get it from fill_collections.
         if (obj.tmdb_id is None and tmdb
                 and not Movie.objects.filter(tmdb_type=tmdb[0], tmdb_id=tmdb[1]).exclude(pk=obj.pk).exists()):
@@ -625,7 +745,8 @@ def import_one(item, original_qid, entity, related_entities, languages, poster_u
         obj.save(update_fields=fields)
         translations_changed = fill_translations(obj, texts)
         changed = changed or bool(translations_changed)
-        for field, objects in relation_data(entity, related_entities, languages).items():
+        new_relations = defaultdict(set)
+        for field, objects in relation_data(entity, related_entities, languages, new_relations).items():
             if objects:
                 if track_changes:
                     ids = {item.pk for item in objects}
@@ -635,6 +756,7 @@ def import_one(item, original_qid, entity, related_entities, languages, poster_u
         from movies.services.title_collections import record_import
         obj._import_collection = record_import(obj, media_type, item)
         obj._import_changed = changed
+        obj._import_new_relations = new_relations  # Read by SearchBatch.add.
         return obj, created
 
 
@@ -683,8 +805,9 @@ class Command(BaseCommand):
             raise CommandError("Добавь TMDB_READ_TOKEN (API Read Access Token) или TMDB_API_KEY в .env и запусти снова.")
         directory = Path(options["state_dir"]).expanduser().resolve()
         self.stdout.write("Импортёр написан с помощью ИИ (OpenAI Codex).")
-        self.stdout.write(f"State/cache/reports: {directory}. Ctrl+C безопасно останавливает работу.")
-        with run_lock(directory), database_lock():
+        self.stdout.write(f"State/cache/reports: {directory}. Ctrl+C и SIGTERM безопасно останавливают работу.")
+        interrupted = False
+        with run_lock(directory), database_lock(), stopping_signals() as stopped:
             state = State(directory)
             api = API(state, token, api_key, languages, self.stdout.write, {
                 "tmdb": options["tmdb_delay"], "wikidata": options["wikidata_delay"], "sparql": options["sparql_delay"],
@@ -725,11 +848,13 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.SUCCESS("Готово. Состояние списка кандидатов: " + json.dumps(counts, ensure_ascii=False)))
                 self.stdout.write("Переводы/связи добавлены только там, где их предоставляют источники. RAFS-оценки не менялись.")
             except KeyboardInterrupt:
-                self.stdout.write(self.style.WARNING("Остановлено. Повтори ту же команду для продолжения."))
+                interrupted = True
             finally:
                 state.report()
                 api.session.close()
                 state.db.close()
+        if interrupted:  # After the locks are released; a non-zero exit code tells a scheduler it did not finish.
+            raise interrupted_error(stopped, "Остановлено. Повтори ту же команду для продолжения.")
 
     def poster(self, item):
         path = clean(item.get("poster_path"))
@@ -795,33 +920,35 @@ class Command(BaseCommand):
                 for _, props in RELATIONS.values():
                     related_qids.update(claim_qids(entity, props))
             related = api.entities(related_qids) if details else {}
-            for item in details:
-                try:
-                    original_qid = mapping.get(item["id"])
-                    if not original_qid:
-                        raise ImportIssue("Нет однозначного соответствия Wikidata; фильм не создан.")
-                    notes = {}
-                    obj, created = import_one(item, original_qid, entities.get(original_qid, {}), related, languages, self.poster(item),
-                                              options["dry_run"], notes=notes)
-                    status = "created" if created else "updated"
-                    counters[status] += 1
-                    note = notes.get(IMDB_FROM_WIKIDATA, "")
-                    if note:
-                        counters[IMDB_FROM_WIKIDATA] += 1
-                    if not options["dry_run"]:
-                        state.mark(item["id"], status, obj.pk, reason=note)
-                    self.stdout.write(f"{'DRY RUN ' if options['dry_run'] else ''}{status}: TMDB {item['id']} / {original_qid} / "
-                                      f"{clean(item.get('title'))}{' [' + note + ']' if note else ''}")
-                except ImportIssue as error:
-                    counters["skipped"] += 1
-                    if not options["dry_run"]:
-                        state.mark(item["id"], "skipped", reason=str(error))
-                    self.stdout.write(self.style.WARNING(f"Пропуск TMDB {item['id']}: {error}"))
-                except Exception as error:
-                    # Stop on unexpected DB/programming failures instead of hiding them.
-                    if not options["dry_run"]:
-                        state.mark(item["id"], "error", reason=type(error).__name__)
-                    raise CommandError(f"Ошибка {type(error).__name__} на TMDB {item['id']}; транзакция фильма отменена, прогресс сохранён.") from error
+            with indexed_batch() as batch:  # Created and filled cards are searchable right after the batch.
+                for item in details:
+                    try:
+                        original_qid = mapping.get(item["id"])
+                        if not original_qid:
+                            raise ImportIssue("Нет однозначного соответствия Wikidata; фильм не создан.")
+                        notes = {}
+                        obj, created = import_one(item, original_qid, entities.get(original_qid, {}), related, languages, self.poster(item),
+                                                  options["dry_run"], notes=notes)
+                        status = "created" if created else "updated"
+                        counters[status] += 1
+                        note = notes.get(IMDB_FROM_WIKIDATA, "")
+                        if note:
+                            counters[IMDB_FROM_WIKIDATA] += 1
+                        if not options["dry_run"]:
+                            state.mark(item["id"], status, obj.pk, reason=note)
+                            batch.add(obj)
+                        self.stdout.write(f"{'DRY RUN ' if options['dry_run'] else ''}{status}: TMDB {item['id']} / {original_qid} / "
+                                          f"{clean(item.get('title'))}{' [' + note + ']' if note else ''}")
+                    except ImportIssue as error:
+                        counters["skipped"] += 1
+                        if not options["dry_run"]:
+                            state.mark(item["id"], "skipped", reason=str(error))
+                        self.stdout.write(self.style.WARNING(f"Пропуск TMDB {item['id']}: {error}"))
+                    except Exception as error:
+                        # Stop on unexpected DB/programming failures instead of hiding them.
+                        if not options["dry_run"]:
+                            state.mark(item["id"], "error", reason=type(error).__name__)
+                        raise CommandError(f"Ошибка {type(error).__name__} на TMDB {item['id']}; транзакция фильма отменена, прогресс сохранён.") from error
             cursor = rows[-1]["position"]
             state.report()
         self.stdout.write("За этот запуск: " + json.dumps(counters, ensure_ascii=False))

@@ -13,7 +13,6 @@ difference is the HTTP layer: a web request keeps its API cache in memory
 
 import json
 import logging
-import math
 import os
 import random
 import re
@@ -32,7 +31,7 @@ from movies.management.commands.import_anime import AnimeAPI, confirmed_format, 
 from movies.management.commands.import_animation import COLLECTIVE_TYPES
 from movies.management.commands.import_popular_movies import (
     IMDB, MEDIA_FIELDS, QID, REGIONS, RELATIONS, SPARQL, TMDB, ImportIssue, claim_qids, claim_values, clean,
-    import_one,
+    import_one, tmdb_popularity,
 )
 from movies.models import Movie
 from movies.services.search_index import index_new_persons, index_new_studios, refresh_movie_documents
@@ -213,15 +212,6 @@ def poster_url(item, base=POSTER_BASE):
     """Same rule as the commands' poster(): a w500 TMDB URL for a plain image path."""
     path = clean(item.get("poster_path"))
     return base + path if POSTER_PATH.fullmatch(path) else ""
-
-
-def tmdb_popularity(item):
-    """Validated like backfill_tmdb_popularity: finite and non-negative, else unknown."""
-    value = item.get("popularity")
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return None
-    value = float(value)
-    return value if math.isfinite(value) and value >= 0 else None
 
 
 def valid_tmdb_id(value):

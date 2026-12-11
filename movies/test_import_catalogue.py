@@ -289,6 +289,18 @@ class CatalogueImportTests(ImportFixtures, TestCase):
         self.assertEqual(Movie.objects.get().countries.count(),2)
         self.assertEqual(self.report('import_country_movies')['run']['examined'],1)
 
+    def test_all_movies_takes_every_country_without_country_passes(self):
+        FixtureAPI.items[('movie',2)]=copy.deepcopy(FixtureAPI.items[('movie',1)])
+        FixtureAPI.items[('movie',2)].update(id=2,production_countries=[{'iso_3166_1':'US'}],origin_country=['US'],external_ids={'wikidata_id':'Q1002','imdb_id':'tt1002'})
+        FixtureAPI.documents['Q1002']=entity('Q1002',P31=['Q24862'],P4947=['2'],P345=['tt1002'],P495=['Q30'])
+        self.run_import('import_all_movies')
+        self.assertEqual(set(Movie.objects.values_list('wikidata_id',flat=True)),{'Q1001','Q1002'})
+        self.assertFalse(any(params.get('with_origin_country') for _url,params in FixtureAPI.requests))
+        self.assertTrue(all('/movie/' in url or '/discover/movie' in url or url.endswith('/configuration') for url,_ in FixtureAPI.requests))
+        self.assertEqual(self.report('import_all_movies')['campaign_state']['candidates'],{'created':2})
+        with self.assertRaises(TypeError):
+            self.run_import('import_all_movies',countries='RU')  # No country selection to choose.
+
     def test_broad_pass_finds_production_country_missing_from_origin_country(self):
         FixtureAPI.items[('movie',1)]['origin_country']=['US']
         self.run_import('import_country_movies',countries='RU')
@@ -331,7 +343,7 @@ class CatalogueImportTests(ImportFixtures, TestCase):
         self.assertEqual(movie.cover_url,'')
 
     def test_dry_run_preserves_all_models_and_real_queue_then_apply_resumes(self):
-        with patch.object(animation,'refresh_movie_documents') as index:
+        with patch.object(popular,'refresh_movie_documents') as index:
             self.run_import(dry_run=True,max_candidates=1)
             index.assert_not_called()
         self.assertFalse(Movie.objects.exists());self.assertFalse(TypeOfWork.objects.exists())

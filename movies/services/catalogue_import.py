@@ -9,17 +9,17 @@ from django.conf import settings
 from django.core.management.base import CommandError
 
 from movies.management.commands.import_animation import (
-    RETRY_ONLY_HELP, RETRY_REASON_HELP, CandidateIssue, Command as AnimationCommand,
+    RETRY_ONLY_HELP, RETRY_REASON_HELP, CandidateIssue, Command as AnimationCommand, add_window_arguments,
 )
 from movies.management.commands.import_popular_movies import claim_qids, claim_values, clean, find_existing, title_imdb
-from movies.services.animation_state import AnimationState, SCHEMA_VERSION, saved_config
+from movies.services.animation_state import RECENT, AnimationState, SCHEMA_VERSION, saved_config
 
 COUNTRIES = ("RU", "UA", "KZ")
-VERSIONS = {("series-v1", SCHEMA_VERSION), ("country-movies-v1", SCHEMA_VERSION)}
+VERSIONS = {("series-v1", SCHEMA_VERSION), ("country-movies-v1", SCHEMA_VERSION), ("all-movies-v1", SCHEMA_VERSION)}
 
 
 def catalogue_config(directory):
-    return saved_config(directory, versions=VERSIONS, command="series/country_movies")
+    return saved_config(directory, versions=VERSIONS, command="series/country_movies/all_movies")
 
 
 def selected_countries(value):
@@ -40,16 +40,25 @@ class CatalogueState(AnimationState):
         super().__init__(directory, config)
 
     def initial_partitions(self, config):
+        if config.get("window") == RECENT:
+            return  # open_window adds this run's window instead.
         # origin_country is only a priority hint, NOT production country proof.
         # A broad movie pass follows, to also find co-productions omitted by it.
         for country in config.get("countries", []):
             yield "movie", "origin-" + country, "", ""
         yield from super().initial_partitions(config)
 
+    def window_partitions(self, config, lower, upper):
+        # The country priority passes of a window carry its dates too.
+        for country in config.get("countries", []):
+            yield "movie", "origin-" + country, lower, upper
+        yield from super().window_partitions(config, lower, upper)
+
 
 class CatalogueCommand(AnimationCommand):
     read_config = staticmethod(catalogue_config)
     state_class = CatalogueState
+    country_selection = False  # import_country_movies: a --countries option and a state-dir per selection.
 
     def add_arguments(self, parser):
         parser.set_defaults(media_type=self.media_type, exclude_anime=False)
@@ -70,24 +79,24 @@ class CatalogueCommand(AnimationCommand):
         parser.add_argument("--wikidata-delay", type=float, default=1.0)
         parser.add_argument("--sparql-delay", type=float, default=5.0)
         parser.add_argument("--maxlag-wait", type=int, default=1800)
+        add_window_arguments(parser)
 
     def handle(self, *args, **options):
         options["media_type"], options["exclude_anime"] = self.media_type, False
-        if self.media_type == "movie":
+        if self.country_selection:
             options["country_codes"] = selected_countries(options["countries"])
         if not options["state_dir"]:
             directory = Path(settings.BASE_DIR) / ".rafs_import" / self.campaign_label
-            if self.media_type == "movie":
+            if self.country_selection:
                 directory /= "-".join(options["country_codes"])
+            if options.get("recent_days") is not None:
+                directory = directory.with_name(directory.name + "-recent")  # Never a frozen campaign's directory.
             options["state_dir"] = str(directory)
         return super().handle(*args, **options)
 
     def validate_target(self, target):
         if target < 0:
             raise CommandError("--target-new cannot be negative; use 0 for all available partitions.")
-
-    def target_reached(self):
-        return bool(self.options["target_new"] and super().target_reached())
 
     def selection_config(self, options):
         return {"genre": None, "exclude_anime": False, "countries": options.get("country_codes", [])}
@@ -138,12 +147,6 @@ class CatalogueCommand(AnimationCommand):
                 raise CandidateIssue("unverified_country", f"Cannot compare Wikidata/manual country {country_id}: no ISO P297.")
             if not codes <= production:
                 raise CandidateIssue("country_conflict", f"Wikidata/manual country {country_id} ({','.join(sorted(codes))}) contradicts TMDB production countries ({','.join(sorted(production))}). No data changed.")
-
-    def snapshot(self, status):
-        summary = super().snapshot(status)
-        if not self.options["target_new"]:
-            summary.update(target_new=None, shortfall=None)
-        return summary
 
     def run_campaign(self):
         status = super().run_campaign()

@@ -433,7 +433,7 @@ class ImportAnimationTests(ImportFixtures, TestCase):
         self.assertEqual(FixtureAPI.requests, [])
 
     def test_dry_run_has_no_django_or_index_writes_and_apply_uses_same_candidates(self):
-        with patch.object(animation, "refresh_movie_documents") as index:
+        with patch.object(popular, "refresh_movie_documents") as index:
             self.run_import(dry_run=True, max_candidates=40)
             index.assert_not_called()
         for model in [Movie, TypeOfWork, Person, GlobalSearchIndex]:
@@ -443,7 +443,9 @@ class ImportAnimationTests(ImportFixtures, TestCase):
         self.assertEqual(self.summary()["created_in_campaign"], 0)
         self.run_import()
         self.assertEqual(Movie.objects.count(), 2)
-        self.assertEqual(GlobalSearchIndex.objects.count(), 2)
+        movie_documents = GlobalSearchIndex.objects.filter(content_type=ContentType.objects.get_for_model(Movie))
+        self.assertEqual(movie_documents.count(), 2)  # Plus the new voice actor's document.
+        self.assertEqual(GlobalSearchIndex.objects.count(), 3)
         self.run_import(refresh_cache=True)
         self.assertEqual(self.summary()["created_in_campaign"], 2)
         self.assertEqual(Movie.objects.count(), 2)
@@ -603,7 +605,7 @@ class ImportAnimationTests(ImportFixtures, TestCase):
     def test_failed_index_preserves_movies_and_can_be_fixed_with_manual_rebuild(self):
         other = Movie.objects.create(name="previous document")
         refresh_movie_documents([other.pk])
-        with patch.object(animation, "refresh_movie_documents", side_effect=RuntimeError("index fixture")):
+        with patch.object(popular, "refresh_movie_documents", side_effect=RuntimeError("index fixture")):
             with self.assertRaises(CommandError):
                 self.run_import(target_new=1)
         self.assertEqual(Movie.objects.count(), 2)

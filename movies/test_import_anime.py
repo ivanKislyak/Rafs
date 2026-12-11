@@ -326,8 +326,10 @@ class ImportAnimeTests(TestCase):
                 raise KeyboardInterrupt
             return original(*args)
 
-        with patch.object(popular, "relation_data", side_effect=interrupt_second):
+        with patch.object(popular, "relation_data", side_effect=interrupt_second), \
+                self.assertRaises(CommandError) as stopped:
             self.run_command()
+        self.assertEqual(stopped.exception.returncode, 130)
         self.assertEqual(Movie.objects.count(), 1)
         self.assertEqual([row["status"] for row in self.state_rows()], ["created", "pending"])
         self.run_command()

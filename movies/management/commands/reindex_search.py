@@ -13,6 +13,7 @@ Unlike rebuild_search_index, nothing is deleted up front and no transaction span
 the whole run.
 """
 
+import json
 import time
 
 from django.contrib.contenttypes.models import ContentType
@@ -22,6 +23,7 @@ from django.db.models import Model
 
 from accounts.models import User
 from movies.models import GlobalSearchIndex, Movie, Playlist, Review
+from movies.management.commands.import_popular_movies import interrupted_error, stopping_signals
 from movies.movie_models import Person, Studio
 from movies.services.search_index import REFRESHABLE_MODELS, refresh_documents
 
@@ -71,16 +73,29 @@ class Command(BaseCommand):
         for name, _model, pending in plan:
             batches = -(-pending // batch_size)
             self.stdout.write(f"{name}: {pending} documents to rebuild in {batches} batches of {batch_size}.")
+        self.results: dict[str, dict[str, int]] = {}
+        started = time.monotonic()
         if options["dry_run"]:
             self.stdout.write("Dry run: nothing written. Objects without any document are added after the rebuild.")
+            self.summary("dry_run", started, {name: pending for name, _model, pending in plan})
             return
 
-        try:
-            for name, model, pending in plan:
-                self.rebuild_type(name, model, pending, batch_size)
-        except KeyboardInterrupt:
-            raise CommandError("Interrupted. Finished batches are saved; run the command again to continue.")
+        with stopping_signals() as stopped:  # SIGTERM stops between batches like Ctrl+C.
+            try:
+                for name, model, pending in plan:
+                    self.rebuild_type(name, model, pending, batch_size)
+            except KeyboardInterrupt:
+                self.summary("interrupted", started)
+                raise interrupted_error(stopped, "Interrupted. Finished batches are saved; run the command again to continue.") from None
         self.stdout.write(self.style.SUCCESS("Search documents rebuilt."))
+        self.summary("done", started)
+
+    def summary(self, status: str, started: float, pending: dict[str, int] | None = None) -> None:
+        """The last line, for a scheduler's log: what each type got, machine-readable."""
+        data = {"status": status, "types": self.results, "minutes": round((time.monotonic() - started) / 60, 1)}
+        if pending is not None:
+            data["pending"] = pending
+        self.stdout.write(json.dumps(data))
 
     @staticmethod
     def pending(model: type[Model]):
@@ -118,6 +133,7 @@ class Command(BaseCommand):
         before = GlobalSearchIndex.objects.filter(content_type=ContentType.objects.get_for_model(model)).count()
         REFRESHABLE_MODELS[model]()
         after = GlobalSearchIndex.objects.filter(content_type=ContentType.objects.get_for_model(model)).count()
+        self.results[name] = {"rebuilt": done, "removed": removed, "added": after - before}
         self.stdout.write(
             f"{name}: done, {done} rebuilt, {removed} removed as no longer searchable, "
             f"{after - before} added for objects that had no document."

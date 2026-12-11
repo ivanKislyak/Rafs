@@ -72,7 +72,7 @@ By default, missing covers of existing movies are searched first, then the list 
 
 ## Resuming and reports
 
-Ctrl+C stops the work. Repeat **the same command**: completed candidates are skipped, unfinished ones continue. An unfinished transaction for a single movie is rolled back; movies that were already imported remain in the DB.
+Ctrl+C or SIGTERM (`systemctl stop`, a Celery time limit) stops the work. Repeat **the same command**: completed candidates are skipped, unfinished ones continue. An unfinished transaction for a single movie is rolled back; movies that were already imported remain in the DB. An interrupted run ends with `CommandError` and exit code 130 (Ctrl+C) or 143 (SIGTERM), never 0.
 
 In `.rafs_import/`:
 - `state.sqlite3` — a separate list/cache/progress store, not the site's main DB;
@@ -106,7 +106,7 @@ Later, fill in empty fields of previously imported candidates with fresh data:
 py manage.py import_popular_movies --limit 10000 --reprocess --refresh-cache
 ```
 
-This command does not overwrite non-empty fields, does not delete relations, and does not update existing GlobalSearchIndex search documents. Search indexing is a separate step.
+This command does not overwrite non-empty fields and does not delete relations. After each batch of 20 candidates it rebuilds the search documents of the movies it created or filled and indexes the people and studios it created, so a new movie is searchable right away (PostgreSQL only; `--dry-run` writes no documents). `tmdb_popularity` of a movie is taken from TMDB when the movie has none yet (0.0); a known value is kept.
 
 ## Duplicate protection
 
@@ -274,9 +274,11 @@ py manage.py import_popular_movies --limit 10000
 
 ## Продолжение и отчёты
 
-Ctrl+C останавливает работу. Повтори **ту же команду**: завершённые кандидаты
-пропускаются, незавершённые продолжаются. Незавершённая транзакция одного фильма
-откатывается; уже импортированные фильмы остаются в БД.
+Ctrl+C или SIGTERM (`systemctl stop`, лимит времени Celery) останавливает работу.
+Повтори **ту же команду**: завершённые кандидаты пропускаются, незавершённые
+продолжаются. Незавершённая транзакция одного фильма откатывается; уже
+импортированные фильмы остаются в БД. Прерванный запуск заканчивается
+`CommandError` с кодом выхода 130 (Ctrl+C) или 143 (SIGTERM), не 0.
 
 В `.rafs_import/`:
 - `state.sqlite3` — отдельный список/кэш/прогресс, не основная БД сайта;
@@ -313,8 +315,12 @@ py manage.py import_popular_movies --limit 10000 --retry-skipped --refresh-cache
 py manage.py import_popular_movies --limit 10000 --reprocess --refresh-cache
 ```
 
-Эта команда не перезаписывает непустые поля, не удаляет связи и не обновляет
-существующие поисковые документы GlobalSearchIndex. Индексация поиска — отдельный этап.
+Эта команда не перезаписывает непустые поля и не удаляет связи. После каждой
+пачки из 20 кандидатов она пересобирает поисковые документы созданных и
+дополненных фильмов и индексирует созданных ею людей и студии: новый фильм
+находится поиском сразу (только PostgreSQL; `--dry-run` документов не пишет).
+`tmdb_popularity` берётся из TMDB, если у фильма его ещё нет (0.0); известное
+значение не меняется.
 
 ## Защита от дублей
 
