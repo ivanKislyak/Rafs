@@ -8,8 +8,10 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import CommandError
 
-from movies.management.commands.import_animation import RETRY_REASON_HELP, CandidateIssue, Command as AnimationCommand
-from movies.management.commands.import_popular_movies import IMDB, claim_qids, claim_values, clean, find_existing
+from movies.management.commands.import_animation import (
+    RETRY_ONLY_HELP, RETRY_REASON_HELP, CandidateIssue, Command as AnimationCommand,
+)
+from movies.management.commands.import_popular_movies import claim_qids, claim_values, clean, find_existing, title_imdb
 from movies.services.animation_state import AnimationState, SCHEMA_VERSION, saved_config
 
 COUNTRIES = ("RU", "UA", "KZ")
@@ -62,6 +64,7 @@ class CatalogueCommand(AnimationCommand):
         parser.add_argument("--dry-run", action="store_true", help="No Django writes or indexing. Local discovery/cache/report only.")
         parser.add_argument("--retry-skipped", action="store_true")
         parser.add_argument("--retry-reason", help=RETRY_REASON_HELP)
+        parser.add_argument("--retry-only", action="store_true", help=RETRY_ONLY_HELP)
         parser.add_argument("--refresh-cache", action="store_true")
         parser.add_argument("--tmdb-delay", type=float, default=0.6)
         parser.add_argument("--wikidata-delay", type=float, default=1.0)
@@ -118,10 +121,8 @@ class CatalogueCommand(AnimationCommand):
         if not self.config["countries"]:
             return
         production = self.production_countries(item)
-        imdb = clean(item.get("external_ids", {}).get("imdb_id") or item.get("imdb_id"))
-        if not imdb:
-            imdbs = [value for value in claim_values(entity, "P345") if isinstance(value, str) and IMDB.fullmatch(value)]
-            imdb = next(iter(imdbs), "")
+        # The same IMDb ID import_one will use (Wikidata's for a record linked both ways).
+        imdb, _replaced = title_imdb(item, entity, qid, row["media_type"])
         existing = find_existing(entity["id"], qid, imdb, set(), None)
         country_ids = set(claim_qids(entity, ("P495",)))
         if existing:

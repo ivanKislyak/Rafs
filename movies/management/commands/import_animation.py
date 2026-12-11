@@ -27,12 +27,14 @@ from movies.services.search_index import refresh_movie_documents
 
 from .import_anime import ANIMATION_GENRE, ANIME_KEYWORD, AnimeAPI, confirmed_format, validate_identity
 from .import_popular_movies import (
-    MEDIA_FIELDS, REGIONS, RELATIONS, TMDB, Command as MovieCommand,
+    IMDB_FROM_WIKIDATA, MEDIA_FIELDS, REGIONS, RELATIONS, TMDB, Command as MovieCommand,
     ImportIssue, claim_qids, clean, database_lock, import_one, localized_movie, run_lock,
 )
 
 BATCH_SIZE = 20
 RETRY_REASON_HELP = "With --retry-skipped: only rows skipped with this reason_code (e.g. identity_conflict)."
+RETRY_ONLY_HELP = ("With --retry-skipped: check only the skipped rows (of --retry-reason) once each and stop; "
+                   "pending rows and discovery wait for a normal run.")
 # Verified Wikidata classes: film series, media franchise, fictional character.
 # Individual films/shorts and whole TV/web series still require a format root.
 COLLECTIVE_TYPES = {"Q24856", "Q196600", "Q95074"}
@@ -89,7 +91,7 @@ class Command(MovieCommand):
     read_config = staticmethod(saved_config)
     state_class = AnimationState
     campaign_label = "animation"
-    retrying_after_target = False  # True only while a retry runs past the reached target.
+    retrying_after_target = False  # True while skipped rows are retried in place (target reached or --retry-only).
 
     help = (
         "Import Animation movie/whole tv works with exact Wikidata identity. "
@@ -112,6 +114,7 @@ class Command(MovieCommand):
         parser.add_argument("--dry-run", action="store_true", help="Only local discovery/cache/report writes; no Django writes or indexing.")
         parser.add_argument("--retry-skipped", action="store_true")
         parser.add_argument("--retry-reason", help=RETRY_REASON_HELP)
+        parser.add_argument("--retry-only", action="store_true", help=RETRY_ONLY_HELP)
         parser.add_argument("--refresh-cache", action="store_true", help="Refresh this campaign's API cache; preserve IDs, cursors and results.")
         parser.add_argument("--tmdb-delay", type=float, default=0.6)
         parser.add_argument("--wikidata-delay", type=float, default=1.0)
@@ -133,6 +136,8 @@ class Command(MovieCommand):
         reason = options.get("retry_reason")
         if reason is not None and (not options["retry_skipped"] or not re.fullmatch(r"[a-z_]+", reason)):
             raise CommandError("--retry-reason needs --retry-skipped and a reason_code such as identity_conflict.")
+        if options.get("retry_only") and not options["retry_skipped"]:
+            raise CommandError("--retry-only needs --retry-skipped.")
         if any(options[key] < 0 for key in ("min_votes", "max_candidates", "maxlag_wait")):
             raise CommandError("Votes, candidate budget and maxlag wait cannot be negative.")
         if any(not math.isfinite(options[key]) or options[key] < minimum for key, minimum in
@@ -200,7 +205,8 @@ class Command(MovieCommand):
                 with state.db:
                     if options["refresh_cache"]:
                         state.db.execute("DELETE FROM cache")
-                    if options["retry_skipped"] and not self.dry_id and not self.target_reached():
+                    # --retry-only reads the skipped rows in place: nothing goes back to the pending queue.
+                    if options["retry_skipped"] and not self.dry_id and not self.target_reached() and not options.get("retry_only"):
                         retried = state.retry_skipped(options.get("retry_reason"))
                         self.output(f"Skipped rows returned to the queue: {retried}.")
                 if not self.target_reached() or options["retry_skipped"]:
@@ -250,7 +256,7 @@ class Command(MovieCommand):
     def snapshot(self, status):
         created = self.state.created_count()
         run = dict(self.run_counts)
-        run["processed"] = sum(value for key, value in run.items() if key not in {"examined", "errors"})
+        run["processed"] = sum(value for key, value in run.items() if key not in {"examined", "errors", IMDB_FROM_WIKIDATA})
         return {
             "status": status, "campaign": self.state.campaign, "dry_run": bool(self.dry_id),
             "created_in_campaign": created, "target_new": self.options["target_new"],
@@ -264,8 +270,11 @@ class Command(MovieCommand):
             self.last_checkpoint = time.monotonic()
 
     def run_campaign(self):
+        if self.options.get("retry_only"):
+            return self.retry_in_place("Retry only: skipped rows are checked again; no pending rows, no discovery.",
+                                       "retry_finished")
         if self.target_reached() and self.options["retry_skipped"]:
-            return self.retry_after_target()
+            return self.retry_in_place("Target reached: only skipped rows are checked again; no discovery.", "target_reached")
         while not self.target_reached():
             budget = self.options["max_candidates"]
             remaining = budget - self.run_counts["examined"] if budget else BATCH_SIZE
@@ -283,14 +292,15 @@ class Command(MovieCommand):
             self.checkpoint()
         return "target_reached"
 
-    def retry_after_target(self) -> str:
-        """The new-card target is met: check the chosen skips again, discover nothing, leave pending rows alone.
+    def retry_in_place(self, message: str, finished: str) -> str:
+        """Check the chosen skips again, discover nothing, leave pending rows alone: after the new-card
+        target is met, or with --retry-only. A created card still counts towards the target.
 
         Skipped rows are read in place rather than reset to pending, so an interrupted retry leaves nothing
         stuck: the next run with --retry-skipped walks them again.
         """
         self.retrying_after_target = True
-        self.output("Target reached: only skipped rows are checked again; no discovery.")
+        self.output(message)
         position = 0
         while True:
             budget = self.options["max_candidates"]
@@ -299,7 +309,7 @@ class Command(MovieCommand):
                 return "candidate_budget_reached"
             rows = self.state.skipped_after(position, min(BATCH_SIZE, remaining), self.options.get("retry_reason"))
             if not rows:
-                return "target_reached"
+                return finished
             position = rows[-1]["position"]
             movie_ids = self.import_batch(rows)
             if movie_ids:
@@ -357,13 +367,18 @@ class Command(MovieCommand):
     def validate_relations(self, row, item, qid, entity, related):
         """Optional selection-specific consistency check before any Movie write."""
 
-    def finish(self, row, status, *, obj=None, qid="", code="", reason=""):
+    def finish(self, row, status, *, obj=None, qid="", code="", reason="", notes=None):
+        # A note (the IMDb rule) is stored as the reason of a created/existing row, so it can be counted later.
+        note = (notes or {}).get(IMDB_FROM_WIKIDATA, "")
         self.state.finish(row, status, movie_pk=obj.pk if obj else None, qid=qid, code=code,
-                          reason=self.redact(reason), dry_run_id=self.dry_id)
+                          reason=self.redact(reason or note), dry_run_id=self.dry_id)
         self.run_counts[status] += 1
+        if note:
+            self.run_counts[IMDB_FROM_WIKIDATA] += 1
         if status == "created" and not self.dry_id:
             self.created_count += 1
-        self.output(f"{'DRY RUN ' if self.dry_id else ''}{status}: {row['media_type']}/{row['tmdb_id']} {qid} {code}; "
+        identity = f"{qid} {code}".rstrip() + f" [{note}]" if note else f"{qid} {code}"  # Unmarked lines as before.
+        self.output(f"{'DRY RUN ' if self.dry_id else ''}{status}: {row['media_type']}/{row['tmdb_id']} {identity}; "
                     f"partition={row['partition_id']} page={row['source_page']}; "
                     f"new={self.created_count}/{self.options['target_new'] or 'unlimited'}")
 
@@ -428,7 +443,8 @@ class Command(MovieCommand):
 
     def save_candidate(self, row, item, qid, entity, related, work_type):
         arguments = (item, qid, entity, related, self.config["languages"], self.poster(item))
-        keywords = {"media_type": row["media_type"], "confirmed_type": work_type}
+        notes = {}
+        keywords = {"media_type": row["media_type"], "confirmed_type": work_type, "notes": notes}
         if self.dry_id:
             obj, created = import_one(*arguments, dry_run=True, **keywords)
             duplicate = self.state.db.execute(
@@ -436,12 +452,12 @@ class Command(MovieCommand):
                 (self.dry_id, entity["id"]),
             ).fetchone()
             status = "would_duplicate" if duplicate else "would_create" if created else "would_existing"
-            self.finish(row, status, obj=obj, qid=entity["id"])
+            self.finish(row, status, obj=obj, qid=entity["id"], notes=notes)
             return
         # import_one already commits Movie/translations/M2M atomically and does
         # exact-ID deduplication. SQLite is a separate commit; a crash here may
         # undercount, but resume finds the Movie instead of creating a duplicate.
         obj, created = import_one(*arguments, track_changes=True, **keywords)
         outcome = "created" if created else "updated" if obj._import_changed else "existing"
-        self.finish(row, outcome, obj=obj, qid=entity["id"])
+        self.finish(row, outcome, obj=obj, qid=entity["id"], notes=notes)
         return obj.pk

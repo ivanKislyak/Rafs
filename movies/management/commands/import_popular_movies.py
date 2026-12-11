@@ -444,6 +444,52 @@ def tmdb_record(item: dict, media_type: str) -> tuple[str, int] | None:
     return None
 
 
+IMDB_FROM_WIKIDATA = "imdb_from_wikidata"  # Mark of title_imdb's Wikidata rule in logs and manifest reasons.
+
+
+def linked_both_ways(item: dict, entity: dict, original_qid: str, media_type: str) -> bool:
+    """TMDB external_ids names this Wikidata item, and the item's P4947/P4983 names only this TMDB record."""
+    tmdb_qid = clean((item.get("external_ids") or {}).get("wikidata_id"))
+    wikidata_tmdb = {clean(value) for value in claim_values(entity, MEDIA_FIELDS[media_type][2])}
+    return (bool(tmdb_qid) and tmdb_qid in {clean(entity.get("id")), clean(original_qid)}
+            and wikidata_tmdb == {str(item.get("id"))})
+
+
+def title_imdb(item: dict, entity: dict, original_qid: str, media_type: str) -> tuple[str, str]:
+    """IMDb ID for the card, and the TMDB IMDb ID it replaced ("" when none was replaced).
+
+    TMDB's IMDb ID wins; Wikidata's single P345 fills it when TMDB has none. When they differ it is a
+    conflict, except for a record linked both ways (TMDB → QID and QID → the same TMDB ID): then the
+    owner's rule takes Wikidata's IMDb ID. Still a conflict when the item has more than one P345, when
+    one of our cards already has this QID (unless it is this very import, repeated), or when another
+    card already has Wikidata's IMDb ID. Only SELECT queries.
+    """
+    imdb = clean((item.get("external_ids") or {}).get("imdb_id") or item.get("imdb_id"))
+    if imdb and not IMDB.fullmatch(imdb):
+        raise ImportIssue("Некорректный IMDb ID от TMDB.")
+    statements = {value for value in claim_values(entity, "P345") if isinstance(value, str)}
+    wd_imdbs = {value for value in statements if IMDB.fullmatch(value)}
+    if not imdb:
+        return (next(iter(wd_imdbs)) if len(wd_imdbs) == 1 else ""), ""
+    if not wd_imdbs or imdb in wd_imdbs:
+        return imdb, ""
+    if not linked_both_ways(item, entity, original_qid, media_type):
+        raise ImportIssue("TMDB и Wikidata сообщают разные IMDb ID.")
+    if len(statements) != 1:
+        raise ImportIssue("TMDB и Wikidata сообщают разные IMDb ID; у элемента Wikidata больше одного P345.")
+    wikidata_imdb = next(iter(wd_imdbs))
+    qids = {clean(entity.get("id")), clean(original_qid)} - {""}
+    cards = list(Movie.objects.filter(Q(wikidata_id__in=qids) | Q(imdb_id=wikidata_imdb))
+                 .values_list("wikidata_id", "imdb_id", "tmdb_type", "tmdb_id")[:3])
+    repeated = (len(cards) == 1 and cards[0][0] in qids and cards[0][1] == wikidata_imdb
+                and (cards[0][2], cards[0][3]) == tmdb_record(item, media_type))
+    if cards and not repeated:
+        if any(card[0] in qids for card in cards):
+            raise ImportIssue("TMDB и Wikidata сообщают разные IMDb ID, а этот QID уже у нашей карточки; нужен ручной разбор.")
+        raise ImportIssue("TMDB и Wikidata сообщают разные IMDb ID, а IMDb из Wikidata уже у другой нашей карточки.")
+    return wikidata_imdb, imdb
+
+
 def find_existing(qid: str, original_qid: str, imdb: str, names: set[str], year: int | None,
                   tmdb: tuple[str, int] | None = None) -> Movie | None:
     identities = Q(wikidata_id__in={qid, original_qid})
@@ -499,7 +545,9 @@ def relation_data(entity, related_entities, languages):
 
 
 def import_one(item, original_qid, entity, related_entities, languages, poster_url, dry_run=False,
-               *, media_type="movie", confirmed_type=None, track_changes=False):
+               *, media_type="movie", confirmed_type=None, track_changes=False, notes=None):
+    """Create or fill one Movie. notes (a dict), when given, receives IMDB_FROM_WIKIDATA: a line for the
+    log when title_imdb took the IMDb ID from Wikidata."""
     title_field, date_field, tmdb_property = MEDIA_FIELDS[media_type]
     if media_type == "tv" and not confirmed_type:
         raise ImportIssue("Для TV необходим подтверждённый тип произведения; film по умолчанию запрещён.")
@@ -508,14 +556,9 @@ def import_one(item, original_qid, entity, related_entities, languages, poster_u
     qid = clean(entity.get("id"))
     if not QID.fullmatch(qid) or "missing" in entity:
         raise ImportIssue("Wikidata entity отсутствует.")
-    imdb = clean(item.get("external_ids", {}).get("imdb_id") or item.get("imdb_id"))
-    wd_imdbs = {x for x in claim_values(entity, "P345") if isinstance(x, str) and IMDB.fullmatch(x)}
-    if imdb and not IMDB.fullmatch(imdb):
-        raise ImportIssue("Некорректный IMDb ID от TMDB.")
-    if imdb and wd_imdbs and imdb not in wd_imdbs:
-        raise ImportIssue("TMDB и Wikidata сообщают разные IMDb ID.")
-    if not imdb and len(wd_imdbs) == 1:
-        imdb = next(iter(wd_imdbs))
+    imdb, replaced = title_imdb(item, entity, original_qid, media_type)
+    if replaced and notes is not None:
+        notes[IMDB_FROM_WIKIDATA] = f"{IMDB_FROM_WIKIDATA}: TMDB {replaced} -> Wikidata {imdb}"
     tmdb_ids = {clean(x) for x in claim_values(entity, tmdb_property)}
     if tmdb_ids and str(item["id"]) not in tmdb_ids:
         raise ImportIssue("TMDB и Wikidata сообщают разные TMDB ID.")
@@ -541,6 +584,8 @@ def import_one(item, original_qid, entity, related_entities, languages, poster_u
         return obj, created
     with transaction.atomic():
         # Repeat under transaction after fetching remote data outside the lock.
+        if replaced:
+            title_imdb(item, entity, original_qid, media_type)
         obj = find_existing(qid, original_qid, imdb, {x for x in names if x}, year, tmdb)
         created = obj is None
         if obj is None:
@@ -755,12 +800,18 @@ class Command(BaseCommand):
                     original_qid = mapping.get(item["id"])
                     if not original_qid:
                         raise ImportIssue("Нет однозначного соответствия Wikidata; фильм не создан.")
-                    obj, created = import_one(item, original_qid, entities.get(original_qid, {}), related, languages, self.poster(item), options["dry_run"])
+                    notes = {}
+                    obj, created = import_one(item, original_qid, entities.get(original_qid, {}), related, languages, self.poster(item),
+                                              options["dry_run"], notes=notes)
                     status = "created" if created else "updated"
                     counters[status] += 1
+                    note = notes.get(IMDB_FROM_WIKIDATA, "")
+                    if note:
+                        counters[IMDB_FROM_WIKIDATA] += 1
                     if not options["dry_run"]:
-                        state.mark(item["id"], status, obj.pk)
-                    self.stdout.write(f"{'DRY RUN ' if options['dry_run'] else ''}{status}: TMDB {item['id']} / {original_qid} / {clean(item.get('title'))}")
+                        state.mark(item["id"], status, obj.pk, reason=note)
+                    self.stdout.write(f"{'DRY RUN ' if options['dry_run'] else ''}{status}: TMDB {item['id']} / {original_qid} / "
+                                      f"{clean(item.get('title'))}{' [' + note + ']' if note else ''}")
                 except ImportIssue as error:
                     counters["skipped"] += 1
                     if not options["dry_run"]:

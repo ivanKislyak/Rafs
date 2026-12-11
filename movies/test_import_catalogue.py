@@ -15,6 +15,7 @@ from django.db import connection
 from django.test import SimpleTestCase, TestCase, TransactionTestCase
 
 from movies.management.commands import import_animation as animation
+from movies.management.commands import import_popular_movies as popular
 from movies.management.commands.import_series import Command as SeriesCommand
 from movies.models import Movie, GlobalSearchIndex
 from movies.movie_models import Country, TypeOfWork
@@ -385,6 +386,87 @@ class CatalogueImportTests(ImportFixtures, TestCase):
         self.run_import(retry_skipped=True,retry_reason='adult_video')
         self.assertEqual(Movie.objects.count(),1)
 
+    # ---- IMDb from Wikidata for a record linked both ways (S5 of the identity_conflict review)
+
+    def manifest(self, command='import_series'):
+        with sqlite3.connect(self.root/command/'state.sqlite3') as db:
+            db.row_factory=sqlite3.Row
+            return db.execute('SELECT * FROM manifest ORDER BY position').fetchall()
+
+    def tmdb_imdb(self, value='tt9999'):
+        FixtureAPI.items[('tv',1)]['external_ids']['imdb_id']=value  # TMDB → Q2001, Q2001 → TMDB 1; IMDb differs.
+
+    def test_linked_both_ways_with_another_imdb_creates_the_card_with_wikidata_imdb(self):
+        self.tmdb_imdb()
+        self.run_import()
+        movie=Movie.objects.get()
+        self.assertEqual((movie.wikidata_id,movie.imdb_id,movie.tmdb_type,movie.tmdb_id),('Q2001','tt2001','tv',1))
+        row=self.manifest()[0]
+        self.assertEqual((row['status'],row['reason_code'],row['reason']),
+                         ('created','','imdb_from_wikidata: TMDB tt9999 -> Wikidata tt2001'))
+        self.assertIn('created: tv/1 Q2001 [imdb_from_wikidata: TMDB tt9999 -> Wikidata tt2001]',self.output.getvalue())
+        self.assertEqual((self.report()['run']['imdb_from_wikidata'],self.report()['run']['processed']),(1,1))
+
+    def test_wikidata_imdb_already_on_another_card_stays_a_conflict(self):
+        Movie.objects.create(wikidata_id='Q777',imdb_id='tt2001',name='Another work')
+        self.tmdb_imdb()
+        self.run_import()
+        self.assertEqual(Movie.objects.count(),1)
+        self.assertEqual(self.skip_reason(),{'identity_conflict':1})
+        self.assertIn('IMDb из Wikidata уже у другой нашей карточки',self.manifest()[0]['reason'])
+
+    def test_link_in_one_direction_stays_a_conflict_as_before(self):
+        self.tmdb_imdb()
+        del FixtureAPI.documents['Q2001']['claims']['P4983']  # S6: Wikidata does not name the TMDB record.
+        self.run_import()
+        self.assertFalse(Movie.objects.exists())
+        self.assertEqual(self.skip_reason(),{'identity_conflict':1})
+        self.assertEqual(self.manifest()[0]['reason'],'TMDB и Wikidata сообщают разные IMDb ID.')
+
+    def test_qid_already_on_a_card_stays_a_conflict(self):
+        Movie.objects.create(wikidata_id='Q2001',imdb_id='tt5555',name='Older card')
+        FixtureAPI.documents['Q2001']['claims']['P4983']=[statement('2')]  # S2: the card's QID names another record.
+        self.run_import(directory=self.root/'s2')
+        self.assertEqual(self.report(directory=self.root/'s2')['campaign_state']['skips_by_reason'],{'identity_conflict':1})
+        FixtureAPI.documents['Q2001']['claims']['P4983']=[statement('1')]
+        self.tmdb_imdb()
+        self.run_import()
+        self.assertEqual(self.skip_reason(),{'identity_conflict':1})
+        self.assertIn('этот QID уже у нашей карточки',self.manifest()[0]['reason'])
+        self.assertEqual(Movie.objects.get().imdb_id,'tt5555')
+
+    def test_retry_only_checks_the_chosen_skips_and_discovers_nothing(self):
+        FixtureAPI.items[('tv',2)]=detail('tv',2)
+        FixtureAPI.documents['Q2002']=entity('Q2002',P31=['Q5398426'],P4983=['2'],P345=['tt2002'])
+        self.tmdb_imdb()
+        del FixtureAPI.documents['Q2001']['claims']['P4983']
+        self.run_import(max_candidates=1)  # tv 1: identity_conflict; tv 2 stays pending.
+        self.assertEqual([(row['tmdb_id'],row['status']) for row in self.manifest()],[(1,'skipped'),(2,'pending')])
+        FixtureAPI.documents['Q2001']['claims']['P4983']=[statement('1')]  # Now linked both ways.
+        FixtureAPI.requests=[]
+        self.run_import(retry_skipped=True,retry_reason='identity_conflict',retry_only=True,refresh_cache=True)
+        self.assertEqual([(row['tmdb_id'],row['status']) for row in self.manifest()],[(1,'created'),(2,'pending')])
+        self.assertEqual(self.report()['status'],'retry_finished')
+        self.assertEqual(self.report()['run']['processed'],1)
+        self.assertEqual([url for url,_ in FixtureAPI.requests if '/discover/' in url],[])
+        self.assertFalse(any(url.endswith('/tv/2') for url,_ in FixtureAPI.requests))
+        self.assertEqual(Movie.objects.get().imdb_id,'tt2001')
+
+    def test_retry_only_dry_run_changes_nothing_and_needs_retry_skipped(self):
+        self.tmdb_imdb()
+        del FixtureAPI.documents['Q2001']['claims']['P4983']
+        self.run_import()
+        FixtureAPI.documents['Q2001']['claims']['P4983']=[statement('1')]
+        FixtureAPI.requests=[]
+        self.run_import(retry_skipped=True,retry_only=True,dry_run=True,refresh_cache=True)
+        row=self.manifest()[0]
+        self.assertEqual((row['status'],row['dry_status'],row['dry_reason']),
+                         ('skipped','would_create','imdb_from_wikidata: TMDB tt9999 -> Wikidata tt2001'))
+        self.assertFalse(Movie.objects.exists())
+        self.assertEqual([url for url,_ in FixtureAPI.requests if '/discover/' in url],[])
+        with self.assertRaisesMessage(CommandError,'--retry-only needs --retry-skipped'):
+            self.run_import(retry_only=True)
+
     def test_incompatible_filters_fail_before_any_state_write(self):
         self.run_import('import_country_movies',countries='RU')
         path=self.root/'import_country_movies'/'state.sqlite3';before=path.read_bytes()
@@ -420,3 +502,50 @@ class CatalogueTransactionsTests(ImportFixtures, TransactionTestCase):
             self.assertFalse((self.root/'blocked'/'state.sqlite3').exists())
         finally:
             other.close()
+
+
+class TitleImdbTests(TestCase):
+    """The IMDb rule of the shared import_one, for every importer (SQLite and PostgreSQL)."""
+
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+        self.addCleanup(cache.clear)
+        self.item=detail('tv',1)
+        self.item['external_ids']['imdb_id']='tt9999'
+        self.entity=entity('Q2001',P31=['Q5398426'],P4983=['1'],P345=['tt2001'])
+
+    def imdb(self):
+        return popular.title_imdb(self.item,self.entity,'Q2001','tv')
+
+    def test_rule_needs_both_directions_and_one_p345(self):
+        self.assertEqual(self.imdb(),('tt2001','tt9999'))
+        for change in ('tmdb_qid','other_tmdb','two_p345'):
+            with self.subTest(change=change):
+                item,document=copy.deepcopy(self.item),copy.deepcopy(self.entity)
+                if change=='tmdb_qid':
+                    item['external_ids']['wikidata_id']=None  # QID found by the SPARQL reverse lookup only.
+                elif change=='other_tmdb':
+                    document['claims']['P4983'].append(statement('5'))
+                else:
+                    document['claims']['P345'].append(statement('tt2002'))
+                with self.assertRaisesMessage(popular.ImportIssue,'TMDB и Wikidata сообщают разные IMDb ID'):
+                    popular.title_imdb(item,document,'Q2001','tv')
+
+    def test_agreeing_or_missing_ids_are_unchanged(self):
+        self.item['external_ids']['imdb_id']='tt2001'
+        self.assertEqual(self.imdb(),('tt2001',''))
+        self.item['external_ids']['imdb_id']=None
+        self.assertEqual(self.imdb(),('tt2001',''))
+        self.entity['claims']['P345']=[]
+        self.item['external_ids']['imdb_id']='tt9999'
+        self.assertEqual(self.imdb(),('tt9999',''))
+
+    def test_import_one_reports_the_rule_and_a_repeat_finds_the_same_card(self):
+        notes={}
+        movie,created=popular.import_one(self.item,'Q2001',self.entity,{},['en'],'',media_type='tv',
+                                         confirmed_type='Q5398426',notes=notes)
+        self.assertTrue(created)
+        self.assertEqual((movie.imdb_id,notes),('tt2001',{'imdb_from_wikidata':'imdb_from_wikidata: TMDB tt9999 -> Wikidata tt2001'}))
+        again,created=popular.import_one(self.item,'Q2001',self.entity,{},['en'],'',media_type='tv',confirmed_type='Q5398426')
+        self.assertEqual((again.pk,created),(movie.pk,False))

@@ -27,6 +27,16 @@ CLI-процесс держит загруженный Python-код; эта р�
   — `no_wikidata_match`, неоднозначность — `ambiguous_identity`, конфликт —
   `identity_conflict`. Заголовок/год не разрешают слияние; возможный legacy-дубль
   без ID пропускается для ручной проверки. TMDB-only fallback отсутствует.
+- IMDb ID расходится у TMDB и Wikidata. По умолчанию это `identity_conflict`.
+  Исключение (решение владельца, общее для всех импортёров через `import_one`):
+  связь подтверждена с обеих сторон, то есть TMDB external_ids указывает на QID,
+  а P4983/P4947 этого QID указывает только на эту запись TMDB. Тогда берётся
+  единственный P345 из Wikidata, IMDb из TMDB не используется. Конфликтом
+  остаётся, если P345 больше одного, если QID уже у нашей карточки или если IMDb
+  из Wikidata уже у другой карточки. Такие строки помечены
+  `[imdb_from_wikidata: TMDB ttX -> Wikidata ttY]` в логе, тем же текстом в
+  поле `reason` манифеста и счётчиком `imdb_from_wikidata` в summary:
+  `SELECT status, COUNT(*) FROM manifest WHERE reason LIKE 'imdb_from_wikidata%' GROUP BY status`.
 - Реально доступные переводы en/ru/uk/kk/es/de, постер URL и подтверждённые связи
   (включая озвучивание P725) добавляются через существующий import_one.
   Английский не записывается вместо перевода другого языка. Нет требований
@@ -72,7 +82,10 @@ import_report.csv и discovery_report.csv. Метаданные включают
 своей кампании; `--retry-skipped` повторяет пропуски, а с `--retry-reason КОД`
 только пропуски с этим reason_code (например, `--retry-skipped --retry-reason
 identity_conflict`; коды видны в import_report.csv). При набранном `--target-new`
-повтор проверяет только выбранные пропуски, без discovery. Для повторного discovery
+повтор проверяет только выбранные пропуски, без discovery. Чтобы так же
+проверить только пропуски при ненабранном target, добавь `--retry-only`:
+`--retry-skipped --retry-reason identity_conflict --retry-only`. Без него
+после повтора продолжается обычная работа: `pending` и discovery. Для повторного discovery
 после изменения самого каталога источника нужна новая папка: завершённые
 разделы автоматически не пересматриваются. Даже в новой папке точные ID
 защищают существующие Movie от дублирования.
