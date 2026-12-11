@@ -5,24 +5,30 @@ Fixture HTTP and isolated test databases only; never TMDB, Wikidata or productio
 import copy
 import io
 import signal
-import threading
+import sqlite3
 import tempfile
+import threading
+from datetime import date, timedelta
 from pathlib import Path
 from unittest import skipUnless
 from unittest.mock import patch
 
+from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import connection
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
+from movies.management.commands import import_animation as animation
 from movies.management.commands import import_anime as anime
 from movies.management.commands import import_popular_movies as popular
 from movies.models import GlobalSearchIndex, Movie
 from movies.movie_models import Person, Studio
+from movies.services import animation_state
+from movies.services.animation_state import AnimationState
 from movies.services.search import search_documents
-from movies.test_import_animation import FixtureAPI, ImportFixtures as AnimationFixtures
+from movies.test_import_animation import FixtureAPI, ImportFixtures as AnimationFixtures, detail
 from movies.test_import_anime import FixtureAPI as AnimeFixtureAPI, entity
 from movies.test_import_catalogue import FixtureAPI as CatalogueAPI, ImportFixtures as CatalogueFixtures
 
@@ -293,3 +299,314 @@ class StopSignalTests(OldCommandFixtures, TestCase):
         thread.start()
         thread.join()
         self.assertEqual(result["stopped"], {"signal": None})
+
+
+# ---------------------------------------------------------------- the nightly window (--recent-days)
+
+TODAY = date(2026, 12, 11)
+
+
+def dated(item: dict, media: str, day: str) -> dict:
+    item[popular.MEDIA_FIELDS[media][1]] = day
+    return item
+
+
+def discover_page(items: dict, url: str, params: dict, overflow=frozenset()) -> dict:
+    """A TMDB discover answer: filtered by date range, origin country and genre, 20 per page."""
+    media = url.rsplit("/", 1)[-1]
+    field = "primary_release_date" if media == "movie" else "first_air_date"
+    lower, upper = params.get(field + ".gte"), params.get(field + ".lte")
+    released = popular.MEDIA_FIELDS[media][1]
+    ids = sorted(
+        number for (kind, number), item in items.items()
+        if kind == media
+        and (lower is None or lower <= item.get(released, "") <= upper)
+        and (not params.get("with_origin_country") or params["with_origin_country"] in item.get("origin_country", []))
+        and (not params.get("with_genres") or int(params["with_genres"]) in {g["id"] for g in item.get("genres", [])})
+    )
+    if (lower, upper) in overflow and params["page"] == 1:
+        return {"results": [{"id": number} for number in ids[:20]], "total_pages": 600, "total_results": 12000}
+    offset = (params["page"] - 1) * 20
+    return {"results": [{"id": number} for number in ids[offset:offset + 20]],
+            "total_pages": (len(ids) + 19) // 20, "total_results": len(ids)}
+
+
+class WindowAPI(CatalogueAPI):
+    """The catalogue fixtures with a date-aware discover."""
+
+    overflow: set = set()  # (lower, upper) ranges that answer with more than 500 pages.
+
+    def get(self, url, params=None):
+        params = params or {}
+        if "/discover/" not in url:
+            return super().get(url, params)
+        type(self).requests.append((url, dict(params)))
+        return discover_page(self.items, url, params, self.overflow)
+
+
+class AnimationWindowAPI(FixtureAPI):
+    """The animation fixtures with a date-aware discover (Animation genre only)."""
+
+    def get(self, url, params=None):
+        params = params or {}
+        if "/discover/" not in url:
+            return super().get(url, params)
+        assert params["with_genres"] == "16"
+        type(self).requests.append((url, dict(params)))
+        return discover_page(self.items, url, params)
+
+
+def discover_requests() -> list[tuple[str, dict]]:
+    return [(url, params) for url, params in WindowAPI.requests if "/discover/" in url]
+
+
+def date_range(params: dict) -> tuple[str | None, str | None]:
+    for field in ("primary_release_date", "first_air_date"):
+        if field + ".gte" in params:
+            return params[field + ".gte"], params[field + ".lte"]
+    return None, None
+
+
+class WindowFixtures(CatalogueFixtures):
+    def setUp(self):
+        super().setUp()
+        WindowAPI.overflow = set()
+        for media in ("tv", "movie"):
+            dated(CatalogueAPI.items[(media, 1)], media, "2026-12-08")  # Inside [today-7, today+30].
+        self.night = TODAY
+
+    def run_window(self, command="import_series", **kwargs):
+        kwargs.setdefault("recent_days", 7)
+        with patch.object(animation, "AnimeAPI", WindowAPI), patch.object(animation_state, "today", lambda: self.night), \
+                patch.dict("os.environ", {"TMDB_READ_TOKEN": "fixture-token", "TMDB_API_KEY": ""}):
+            output = io.StringIO()
+            try:
+                call_command(command, state_dir=str(kwargs.pop("directory", self.root / command)), stdout=output, **kwargs)
+            finally:
+                self.output.write(output.getvalue())  # Kept when the command fails, too.
+            return output.getvalue()
+
+    def add(self, media: str, number: int, day: str, qid: str | None = None, **changes) -> None:
+        item = dated(detail(media, number), media, day)
+        item.update(changes)
+        qid = qid or f"Q{(2000 if media == 'tv' else 1000) + number}"
+        item["external_ids"] = {"wikidata_id": qid, "imdb_id": f"tt{qid[1:]}"}
+        CatalogueAPI.items[(media, number)] = item
+        prop = "P4983" if media == "tv" else "P4947"
+        kind = "Q5398426" if media == "tv" else "Q24862"
+        CatalogueAPI.documents[qid] = entity(qid, P31=[kind], **{prop: [str(number)]}, P345=[f"tt{qid[1:]}"])
+
+    def partitions(self, command="import_series"):
+        with sqlite3.connect(self.root / command / "state.sqlite3") as db:
+            return db.execute("SELECT media_type,mode,lower_date,upper_date,status FROM partitions ORDER BY id").fetchall()
+
+    def manifest(self, command="import_series"):
+        with sqlite3.connect(self.root / command / "state.sqlite3") as db:
+            db.row_factory = sqlite3.Row
+            return {row["tmdb_id"]: dict(row) for row in db.execute("SELECT * FROM manifest")}
+
+
+@skipUnless(connection.vendor == "postgresql", "Campaigns require PostgreSQL")
+class RecentWindowTests(WindowFixtures, TestCase):
+    def test_only_the_window_is_requested_without_an_undated_pass(self):
+        self.add("tv", 2, "2026-11-01")  # Before the window: never seen.
+        self.add("tv", 3, "2027-01-05")  # Announced, inside today+30.
+        self.add("tv", 4, "2027-02-01")  # Too far ahead.
+        self.run_window()
+        requests = discover_requests()
+        self.assertTrue(requests)
+        self.assertEqual({date_range(params) for _url, params in requests}, {("2026-12-04", "2027-01-10")})
+        self.assertEqual(set(self.manifest()), {1, 3})
+        self.assertEqual(set(Movie.objects.values_list("wikidata_id", flat=True)), {"Q2001", "Q2003"})
+        self.assertEqual(self.report()["window"]["from"], "2026-12-04")
+        self.assertIsNone(self.report()["target_new"])
+
+    def test_a_rerun_rescans_the_window_and_the_next_night_moves_it(self):
+        self.run_window()
+        first = len(discover_requests())
+        self.add("tv", 2, "2026-12-10")  # Appeared on TMDB after the first run, same day.
+        self.run_window()
+        self.assertEqual(len(discover_requests()), 2 * first)
+        self.assertIn(2, self.manifest())
+        self.night = TODAY + timedelta(days=1)
+        WindowAPI.requests.clear()
+        self.run_window()
+        self.assertEqual({date_range(params) for _url, params in discover_requests()}, {("2026-12-05", "2027-01-11")})
+        statuses = [row[-1] for row in self.partitions()]
+        self.assertEqual(statuses, ["retired", "done"])  # Yesterday's window is kept but never scanned again.
+        self.assertEqual(Movie.objects.count(), 2)  # Titles of the manifest are not imported twice.
+
+    def test_a_split_window_reopens_its_halves_on_the_next_run(self):
+        WindowAPI.overflow = {("2026-12-04", "2027-01-10")}
+        self.run_window()
+        halves = {("2026-12-04", "2026-12-22"), ("2026-12-23", "2027-01-10")}
+        self.assertTrue(halves <= {date_range(params) for _url, params in discover_requests()})
+        WindowAPI.requests.clear()
+        self.run_window()
+        self.assertTrue(halves <= {date_range(params) for _url, params in discover_requests()})
+        self.assertEqual(self.report()["campaign_state"]["pending_partitions"], 0)
+
+    def test_country_passes_carry_the_window_dates(self):
+        CatalogueAPI.items[("movie", 1)]["release_date"] = "2026-12-09"
+        self.run_window("import_country_movies")
+        requests = discover_requests()
+        self.assertEqual({params.get("with_origin_country") for _url, params in requests}, {"RU", "UA", "KZ", None})
+        self.assertEqual({date_range(params) for _url, params in requests}, {("2026-12-04", "2027-01-10")})
+        self.assertEqual(Movie.objects.get().wikidata_id, "Q1001")
+
+    def test_dates_are_not_part_of_the_selection_but_the_window_is(self):
+        self.run_window()
+        self.night = TODAY + timedelta(days=3)
+        self.run_window(recent_days=14, lookahead_days=0)  # Another window size: the same state-dir.
+        self.assertEqual(self.report()["window"], {"from": "2026-11-30", "to": "2026-12-14", "requeued_skips": 0,
+                                                    "expired_cache_rows": 0})
+        with self.assertRaisesMessage(CommandError, "--recent-days window"):
+            self.run_import()  # A frozen campaign in the window's directory.
+        with self.assertRaisesMessage(CommandError, "sliding window"):
+            self.run_window(date_from="2020-01-01")
+        with self.assertRaisesMessage(CommandError, "--target-new 0"):
+            self.run_window(target_new=5)
+        with self.assertRaisesMessage(CommandError, "State-dir belongs"):
+            self.run_window(min_votes=10)  # The selection itself still has to match.
+
+    def test_default_state_directories_never_mix_with_frozen_campaigns(self):
+        with patch.object(settings, "BASE_DIR", self.root):
+            self.run_window(directory="")
+            self.run_window("import_all_movies", directory="")
+        self.assertTrue((self.root / ".rafs_import" / "series-recent" / "state.sqlite3").exists())
+        self.assertTrue((self.root / ".rafs_import" / "all_movies-recent" / "state.sqlite3").exists())
+
+
+@skipUnless(connection.vendor == "postgresql", "Campaigns require PostgreSQL")
+class FreshSkipRetryTests(WindowFixtures, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.add("tv", 2, "2026-12-10", qid="Q2002")
+        CatalogueAPI.items[("tv", 2)]["external_ids"] = {"wikidata_id": "", "imdb_id": ""}  # No item yet.
+        del CatalogueAPI.documents["Q2002"]
+
+    def test_a_title_whose_wikidata_item_comes_later_is_imported_on_a_later_night(self):
+        self.run_window()
+        self.assertEqual(self.manifest()[2]["reason_code"], "no_wikidata_match")
+        self.run_window()  # Same day: not due yet.
+        self.assertEqual(self.report()["window"]["requeued_skips"], 0)
+        self.assertEqual(self.manifest()[2]["attempts"], 1)
+        self.add("tv", 2, "2026-12-10", qid="Q2002")  # The item appears in Wikidata, TMDB links it.
+        self.night = TODAY + timedelta(days=1)
+        self.run_window()
+        self.assertEqual(self.report()["window"]["requeued_skips"], 1)
+        self.assertEqual(self.manifest()[2]["status"], "created")
+        self.assertTrue(Movie.objects.filter(wikidata_id="Q2002").exists())
+
+    def test_retries_are_spaced_and_bounded(self):
+        checks = []
+        for offset in range(0, 40):
+            self.night = TODAY + timedelta(days=offset)
+            self.run_window(auto_retries=3)
+            checks.append(self.manifest()[2]["attempts"])
+        days = [offset for offset in range(1, 40) if checks[offset] != checks[offset - 1]]
+        self.assertEqual(days, [1, 3, 7])  # Then never again: 1 check + 3 retries.
+        self.assertEqual(self.manifest()[2]["status"], "skipped")
+
+    def test_other_skips_and_dry_runs_are_left_alone(self):
+        self.add("tv", 3, "2026-12-10")
+        self.run_window()
+        with sqlite3.connect(self.root / "import_series" / "state.sqlite3") as db:
+            db.execute("UPDATE manifest SET status='skipped',reason_code='identity_conflict' WHERE tmdb_id=3")
+        self.night = TODAY + timedelta(days=1)
+        self.run_window(dry_run=True)
+        self.assertEqual(self.manifest()[2]["status"], "skipped")  # A dry run changes no status.
+        self.run_window(auto_retries=0)
+        self.assertEqual(self.report()["window"]["requeued_skips"], 0)
+        self.run_window()
+        self.assertEqual(self.report()["window"]["requeued_skips"], 1)  # Only the no_wikidata_match row.
+        self.assertEqual(self.manifest()[3]["status"], "skipped")
+
+
+@skipUnless(connection.vendor == "postgresql", "Campaigns require PostgreSQL")
+class AnimationWindowTests(AnimationFixtures, TestCase):
+    def run_window(self, **options):
+        with patch.object(animation, "AnimeAPI", AnimationWindowAPI), patch.object(animation_state, "today", lambda: TODAY), \
+                patch.dict("os.environ", {"TMDB_READ_TOKEN": "fixture-secret", "TMDB_API_KEY": ""}):
+            call_command("import_animation", state_dir=str(self.directory), stdout=self.output, recent_days=7, **options)
+
+    def test_target_zero_scans_the_window(self):
+        for media in ("movie", "tv"):
+            dated(FixtureAPI.items[(media, 1)], media, "2026-12-01")  # Before the window.
+        self.add_movie(2)
+        dated(FixtureAPI.items[("movie", 2)], "movie", "2026-12-10")
+        self.run_window(target_new=0)
+        self.assertEqual(list(Movie.objects.values_list("wikidata_id", flat=True)), ["Q1002"])
+        self.assertEqual(self.summary()["status"], "source_exhausted")
+        self.assertEqual((self.summary()["target_new"], self.summary()["shortfall"]), (None, None))
+        self.assertTrue(all(date_range(params) == ("2026-12-04", "2027-01-10")
+                            for url, params in FixtureAPI.requests if "/discover/" in url))
+        self.run_window()  # --target-new defaults to 0 in the window.
+        with self.assertRaisesMessage(CommandError, "--target-new 0"):
+            self.run_window(target_new=100)
+
+
+# ---------------------------------------------------------------- the cache of a campaign
+
+
+class CampaignCacheTests(SimpleTestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.state = AnimationState(temp.name, {"importer": "animation-v2", "schema_version": 2, "sources": ["tv"],
+                                                "window": "recent"})
+        self.addCleanup(self.state.db.close)
+        self.api = anime.AnimeAPI(self.state, "token", "", ["en"], lambda _message: None,
+                                  {"tmdb": 0, "wikidata": 0, "sparql": 0})
+        self.addCleanup(self.api.session.close)
+
+    def test_answers_that_change_expire_and_the_rest_are_kept(self):
+        self.api.cache_ttl = 3600
+        expiring = [f"{popular.TMDB}/discover/tv", f"{popular.TMDB}/tv/7", f"{popular.TMDB}/movie/7",
+                    popular.SPARQL, popular.WIKIDATA]
+        for url in expiring:
+            self.assertEqual(self.api.max_age(url), 3600, url)
+        for url in (f"{popular.TMDB}/configuration", f"{popular.TMDB}/keyword/210024", f"{popular.TMDB}/find/tt1"):
+            self.assertIsNone(self.api.max_age(url), url)
+        self.api.cache_ttl = None
+        self.assertIsNone(self.api.max_age(popular.SPARQL))  # The old commands: forever.
+
+    def test_an_expired_answer_is_requested_again(self):
+        self.api.cache_ttl = 3600
+        answers = iter([{"id": 7, "v": 1}, {"id": 7, "v": 2}])
+        response = lambda *args, **kwargs: type("R", (), {"status_code": 200, "headers": {}, "json": lambda self: next(answers)})()
+        with patch.object(self.api.session, "get", side_effect=response) as get, patch("time.time", return_value=1_000_000):
+            self.assertEqual(self.api.details("tv", 7)["v"], 1)
+            self.assertEqual(self.api.details("tv", 7)["v"], 1)  # Fresh: from the cache.
+        with patch.object(self.api.session, "get", side_effect=response) as get, patch("time.time", return_value=1_003_601):
+            self.assertEqual(self.api.details("tv", 7)["v"], 2)
+        self.assertEqual(get.call_count, 1)
+
+    def test_purge_and_old_rows_of_unknown_age(self):
+        self.state.db.execute("INSERT INTO cache(key,value) VALUES ('old','1')")  # Written before stored_at existed.
+        with patch("time.time", return_value=1_000_000):
+            self.state.put("new", 2)
+        with patch("time.time", return_value=1_000_100):
+            self.assertEqual(self.state.cached("old"), (True, 1))  # Without max_age: as before.
+            self.assertEqual(self.state.cached("old", 3600), (False, None))
+            self.assertEqual(self.state.cached("new", 3600), (True, 2))
+            self.assertEqual(self.state.purge_cache(3600), 1)
+        self.assertEqual([row[0] for row in self.state.db.execute("SELECT key FROM cache")], ["new"])
+
+    def test_an_older_manifest_gets_the_new_columns_and_keeps_its_rows(self):
+        config = {"importer": "animation-v2", "schema_version": 2, "sources": ["tv"], "window": "recent"}
+        directory = self.state.directory
+        self.state.db.close()
+        with sqlite3.connect(directory / "state.sqlite3") as db:  # As written before this change.
+            db.execute("ALTER TABLE manifest DROP COLUMN checked_on")
+            db.execute("ALTER TABLE cache DROP COLUMN stored_at")
+            db.execute("INSERT INTO manifest(media_type,tmdb_id,status,attempts) VALUES ('tv',5,'skipped',2)")
+            db.execute("INSERT INTO cache VALUES ('kept','3')")
+        for _ in range(2):  # The second open finds the columns and adds nothing.
+            self.state = AnimationState(directory, config)
+            self.assertEqual([tuple(row) for row in self.state.db.execute("SELECT tmdb_id,attempts,checked_on FROM manifest")],
+                             [(5, 2, "")])
+            self.assertEqual(self.state.cached("kept"), (True, 3))
+            self.state.db.close()
+        self.state = AnimationState(directory, config)
+

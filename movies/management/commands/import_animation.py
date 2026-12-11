@@ -14,14 +14,15 @@ import sqlite3
 import time
 import uuid
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from django.conf import settings
 from django.core.management.base import CommandError
 from django.db import connection
 
-from movies.services.animation_state import AnimationState, IMPORTER, MAX_PAGES, SCHEMA_VERSION, saved_config
+from movies.services import animation_state
+from movies.services.animation_state import AnimationState, IMPORTER, MAX_PAGES, RECENT, SCHEMA_VERSION, saved_config
 
 from .import_anime import ANIMATION_GENRE, ANIME_KEYWORD, AnimeAPI, confirmed_format, validate_identity
 from .import_popular_movies import (
@@ -34,6 +35,28 @@ BATCH_SIZE = 20
 RETRY_REASON_HELP = "With --retry-skipped: only rows skipped with this reason_code (e.g. identity_conflict)."
 RETRY_ONLY_HELP = ("With --retry-skipped: check only the skipped rows (of --retry-reason) once each and stop; "
                    "pending rows and discovery wait for a normal run.")
+RECENT_DAYS_HELP = ("Nightly mode: only titles dated from today-N to today+--lookahead-days, no undated pass. "
+                    "The window is scanned again on every run; use a state-dir of its own (dates are not "
+                    "part of its selection). --target-new must be 0.")
+LOOKAHEAD_HELP = "With --recent-days: days after today in the window (announced titles). Default 30."
+CACHE_TTL_HELP = ("Hours a cached TMDB discover/details, SPARQL or Wikidata claims answer stays valid. "
+                  "Default: 20 with --recent-days (each night sees fresh data), otherwise forever.")
+AUTO_RETRIES_HELP = (f"With --recent-days: re-check skips {', '.join(animation_state.FRESH_RETRY_CODES)} "
+                     "at most N times, 1, 2, 4, 8... days apart (a fresh title's Wikidata item often comes "
+                     "later). Default 5 (about a month); 0 turns it off.")
+DEFAULT_LOOKAHEAD = 30
+DEFAULT_RECENT_TTL_HOURS = 20
+DEFAULT_AUTO_RETRIES = 5
+
+
+def add_window_arguments(parser) -> None:
+    """Options of the nightly sliding window, shared by every campaign command."""
+    parser.add_argument("--recent-days", type=int, help=RECENT_DAYS_HELP)
+    parser.add_argument("--lookahead-days", type=int, default=DEFAULT_LOOKAHEAD, help=LOOKAHEAD_HELP)
+    parser.add_argument("--cache-ttl-hours", type=float, help=CACHE_TTL_HELP)
+    parser.add_argument("--auto-retries", type=int, default=DEFAULT_AUTO_RETRIES, help=AUTO_RETRIES_HELP)
+
+
 # Verified Wikidata classes: film series, media franchise, fictional character.
 # Individual films/shorts and whole TV/web series still require a format root.
 COLLECTIVE_TYPES = {"Q24856", "Q196600", "Q95074"}
@@ -81,7 +104,7 @@ class Command(MovieCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--media-type", choices=["movie", "tv", "both"], default="both")
-        parser.add_argument("--target-new", type=int, default=15000)
+        parser.add_argument("--target-new", type=int, help="New cards to create, 1-15000 (default 15000); 0 and only 0 with --recent-days.")
         parser.add_argument("--max-candidates", type=int, default=0, help="Per invocation; 0 = unlimited. Not a new-card target.")
         parser.add_argument("--min-votes", type=int, default=0)
         parser.add_argument("--exclude-anime", action="store_true", help="Exclude the exact anime keyword, not Japanese language/country.")
@@ -89,7 +112,7 @@ class Command(MovieCommand):
         parser.add_argument("--sort", choices=["popularity.desc", "vote_count.desc"], default="popularity.desc")
         parser.add_argument("--date-from", help="Inclusive dated-discovery bound, frozen in campaign. Default 0001-01-01.")
         parser.add_argument("--date-to", help="Inclusive dated-discovery bound, frozen in campaign. Default 9999-12-31.")
-        parser.add_argument("--state-dir", default=str(Path(settings.BASE_DIR) / ".rafs_import" / "animation"))
+        parser.add_argument("--state-dir", help="Default .rafs_import/animation, with --recent-days .rafs_import/animation-recent.")
         parser.add_argument("--dry-run", action="store_true", help="Only local discovery/cache/report writes; no Django writes or indexing.")
         parser.add_argument("--retry-skipped", action="store_true")
         parser.add_argument("--retry-reason", help=RETRY_REASON_HELP)
@@ -99,6 +122,9 @@ class Command(MovieCommand):
         parser.add_argument("--wikidata-delay", type=float, default=1.0)
         parser.add_argument("--sparql-delay", type=float, default=5.0)
         parser.add_argument("--maxlag-wait", type=int, default=1800)
+        add_window_arguments(parser)
+
+    default_target = 15000
 
     def validate_target(self, target):
         if not 1 <= target <= 15000:
@@ -108,10 +134,19 @@ class Command(MovieCommand):
         return {"genre": ANIMATION_GENRE, "exclude_anime": options["exclude_anime"]}
 
     def target_reached(self):
-        return self.created_count >= self.options["target_new"]
+        # 0 = no target: a window or all partitions are scanned to the end.
+        return bool(self.options["target_new"]) and self.created_count >= self.options["target_new"]
 
     def configuration(self, options, previous):
-        self.validate_target(options["target_new"])
+        recent = options.get("recent_days")
+        if options.get("target_new") is None:
+            options["target_new"] = 0 if recent is not None else self.default_target
+        if recent is not None:
+            if options["target_new"]:
+                raise CommandError("--recent-days needs --target-new 0: new cards add up night after night, "
+                                   "so a target would end the nightly runs for good.")
+        else:
+            self.validate_target(options["target_new"])
         reason = options.get("retry_reason")
         if reason is not None and (not options["retry_skipped"] or not re.fullmatch(r"[a-z_]+", reason)):
             raise CommandError("--retry-reason needs --retry-skipped and a reason_code such as identity_conflict.")
@@ -125,13 +160,25 @@ class Command(MovieCommand):
         languages = list(dict.fromkeys(code.strip() for code in options["languages"].split(",") if code.strip()))
         if "en" not in languages or set(languages) - REGIONS.keys():
             raise CommandError("Supported languages: en,ru,uk,kk,es,de; en is required.")
-        try:
-            lower = date.fromisoformat(options["date_from"] or (previous or {}).get("date_from", date.min.isoformat()))
-            upper = date.fromisoformat(options["date_to"] or (previous or {}).get("date_to", date.max.isoformat()))
-            if lower > upper:
-                raise ValueError
-        except ValueError:
-            raise CommandError("Date bounds must be ordered ISO dates YYYY-MM-DD.") from None
+        if options.get("cache_ttl_hours") is not None and not (math.isfinite(options["cache_ttl_hours"]) and options["cache_ttl_hours"] > 0):
+            raise CommandError("--cache-ttl-hours must be a positive number of hours.")
+        if recent is not None:
+            if options["date_from"] or options["date_to"]:
+                raise CommandError("--recent-days is a sliding window; it cannot be combined with --date-from/--date-to.")
+            if not 1 <= recent <= 3650 or not 0 <= options["lookahead_days"] <= 3650 or options["auto_retries"] < 0:
+                raise CommandError("--recent-days 1..3650, --lookahead-days 0..3650, --auto-retries >= 0.")
+            dates = {"window": RECENT}
+        else:
+            if previous is not None and previous.get("window") == RECENT:
+                raise CommandError("This state-dir is a --recent-days window; run it with --recent-days.")
+            try:
+                lower = date.fromisoformat(options["date_from"] or (previous or {}).get("date_from", date.min.isoformat()))
+                upper = date.fromisoformat(options["date_to"] or (previous or {}).get("date_to", date.max.isoformat()))
+                if lower > upper:
+                    raise ValueError
+            except ValueError:
+                raise CommandError("Date bounds must be ordered ISO dates YYYY-MM-DD.") from None
+            dates = {"date_from": lower.isoformat(), "date_to": upper.isoformat()}
         database = settings.DATABASES["default"]
         fingerprint = hashlib.sha256(json.dumps([
             database["ENGINE"], str(database["NAME"]), database.get("HOST", ""),
@@ -142,7 +189,7 @@ class Command(MovieCommand):
             "sources": ["movie", "tv"] if options["media_type"] == "both" else [options["media_type"]],
             **self.selection_config(options),
             "min_votes": options["min_votes"], "languages": languages, "sort": options["sort"],
-            "date_from": lower.isoformat(), "date_to": upper.isoformat(),
+            **dates,  # A window's dates move every day: they are not part of the selection.
         }
         compatible = previous
         if previous is not None and self.importer == IMPORTER:
@@ -152,6 +199,9 @@ class Command(MovieCommand):
         return config
 
     def handle(self, *args, **options):
+        if not options["state_dir"]:
+            suffix = "-recent" if options.get("recent_days") is not None else ""
+            options["state_dir"] = str(Path(settings.BASE_DIR) / ".rafs_import" / (self.campaign_label + suffix))
         directory = Path(options["state_dir"]).expanduser().resolve()
         previous = self.read_config(directory)
         config = self.configuration(options, previous)
@@ -177,10 +227,17 @@ class Command(MovieCommand):
             api = AnimeAPI(state, token, key, config["languages"], self.output, {
                 "tmdb": options["tmdb_delay"], "wikidata": options["wikidata_delay"], "sparql": options["sparql_delay"],
             }, maxlag_wait=options["maxlag_wait"])
+            hours = options.get("cache_ttl_hours")
+            if hours is None and config.get("window") == RECENT:
+                hours = DEFAULT_RECENT_TTL_HOURS
+            api.cache_ttl = hours * 3600 if hours else None
             self.api = api
+            self.window = None
             failure, returncode, final = None, 1, "failed"
             try:
                 self.last_checkpoint = time.monotonic()
+                if config.get("window") == RECENT:
+                    self.open_window()
                 with state.db:
                     if options["refresh_cache"]:
                         state.db.execute("DELETE FROM cache")
@@ -232,16 +289,36 @@ class Command(MovieCommand):
     def output(self, message):
         self.stdout.write(self.redact(message))
 
+    def open_window(self) -> None:
+        """--recent-days: expire old answers, reopen [today-N, today+L], re-queue fresh skips that are due."""
+        day = animation_state.today()
+        lower = day - timedelta(days=self.options["recent_days"])
+        upper = day + timedelta(days=self.options["lookahead_days"])
+        purged = self.state.purge_cache(self.api.cache_ttl) if self.api.cache_ttl else 0
+        self.state.open_window(self.config, lower.isoformat(), upper.isoformat())
+        retries = self.options["auto_retries"]
+        # A dry run leaves the real statuses alone, as with --retry-skipped.
+        requeued = self.state.requeue_fresh_skips(retries, day) if retries and not self.dry_id else 0
+        self.window = {"from": lower.isoformat(), "to": upper.isoformat(), "requeued_skips": requeued,
+                       "expired_cache_rows": purged}
+        self.output(f"Window {lower}..{upper}: partitions reopened; fresh skips re-queued: {requeued}; "
+                    f"expired cache answers dropped: {purged}.")
+
     def snapshot(self, status):
         created = self.state.created_count()
+        target = self.options["target_new"]
         run = dict(self.run_counts)
         run["processed"] = sum(value for key, value in run.items() if key not in {"examined", "errors", IMDB_FROM_WIKIDATA})
-        return {
+        summary = {
             "status": status, "campaign": self.state.campaign, "dry_run": bool(self.dry_id),
-            "created_in_campaign": created, "target_new": self.options["target_new"],
-            "shortfall": max(0, self.options["target_new"] - created),
+            "created_in_campaign": created,
+            # 0 = no target (scan everything / the whole window): nothing to fall short of.
+            "target_new": target or None, "shortfall": max(0, target - created) if target else None,
             "run": run, "campaign_state": self.state.statistics(self.dry_id),
         }
+        if self.window is not None:
+            summary["window"] = self.window
+        return summary
 
     def checkpoint(self):
         if time.monotonic() - self.last_checkpoint >= 60:
@@ -311,7 +388,7 @@ class Command(MovieCommand):
                 parameters["include_video"] = "false"
             else:
                 parameters["include_null_first_air_dates"] = "true" if part["mode"] == "unfiltered" else "false"
-            if part["mode"] == "dated":
+            if part["lower_date"]:  # Dated passes, and a window's country passes.
                 field = "primary_release_date" if media == "movie" else "first_air_date"
                 parameters[field + ".gte"] = part["lower_date"]
                 parameters[field + ".lte"] = part["upper_date"]

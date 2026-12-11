@@ -7,6 +7,7 @@ Movie writes commit separately; a crash between the two stores may undercount.
 import csv
 import json
 import sqlite3
+import time
 import uuid
 from contextlib import closing
 from datetime import date, timedelta
@@ -14,12 +15,28 @@ from itertools import zip_longest
 from pathlib import Path
 
 from django.core.management.base import CommandError
+from django.utils import timezone
 
 from movies.management.commands.import_popular_movies import State
 
 IMPORTER = "animation-v2"
 SCHEMA_VERSION = 2
 MAX_PAGES = 500
+RECENT = "recent"  # config["window"] of a sliding-window campaign (--recent-days).
+# Skips that a fresh title often outgrows: its Wikidata item, label or type appears days or weeks later.
+FRESH_RETRY_CODES = ("no_wikidata_match", "missing_title", "invalid_format")
+# Columns added after schema 2; older manifests get them on open, older code ignores them.
+ADDED_COLUMNS = {
+    "manifest": ("checked_on", "TEXT NOT NULL DEFAULT ''"),
+    "cache": ("stored_at", "REAL"),
+}
+# A sliding window revives a retired partition when it needs the same dates again.
+REOPEN = "page=0,pages=NULL,status='pending',limited=0"
+
+
+def today() -> date:
+    """The campaign's calendar day (settings.TIME_ZONE); tests replace it."""
+    return timezone.localdate()
 
 
 def saved_config(directory, *, versions=None, command="import_animation"):
@@ -97,6 +114,9 @@ class AnimationState(State):
                 UNIQUE(media_type,mode,lower_date,upper_date)
             );
         """)
+        for table, (column, definition) in ADDED_COLUMNS.items():
+            if column not in {row[1] for row in self.db.execute(f"PRAGMA table_info({table})")}:
+                self.db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
         if previous is None:
             self._meta("config", config)
             self._meta("campaign", str(uuid.uuid4()))
@@ -112,9 +132,64 @@ class AnimationState(State):
         self.campaign = self.meta("campaign")
 
     def initial_partitions(self, config):
+        if config.get("window") == RECENT:
+            return  # open_window adds this run's window instead.
         for media in config["sources"]:
             yield media, "unfiltered", "", ""
             yield media, "dated", config["date_from"], config["date_to"]
+
+    def window_partitions(self, config: dict, lower: str, upper: str):
+        """The partitions of one sliding window: dated only, no unfiltered pass."""
+        for media in config["sources"]:
+            yield media, "dated", lower, upper
+
+    def open_window(self, config: dict, lower: str, upper: str) -> None:
+        """Retire every earlier partition and open this run's window from page 1.
+
+        The window is scanned again on every run, even an interrupted one; IDs already in the
+        manifest stay where they are, so a rescan adds only new titles.
+        """
+        with self.db:
+            self.db.execute("UPDATE partitions SET status='retired' WHERE status!='retired'")
+            for partition in self.window_partitions(config, lower, upper):
+                self.db.execute("INSERT INTO partitions(media_type,mode,lower_date,upper_date) VALUES (?,?,?,?) "
+                                f"ON CONFLICT(media_type,mode,lower_date,upper_date) DO UPDATE SET {REOPEN}", partition)
+
+    def cached(self, key: str, max_age: float | None = None) -> tuple[bool, object]:
+        """A cached response; with max_age (seconds) an older one, or one of unknown age, is a miss."""
+        row = self.db.execute("SELECT value,stored_at FROM cache WHERE key=?", (key,)).fetchone()
+        if row is None:
+            return False, None
+        if max_age is not None and (row[1] is None or time.time() - row[1] > max_age):
+            return False, None
+        return True, json.loads(row[0])
+
+    def put(self, key: str, value: object) -> None:
+        self.db.execute("INSERT OR REPLACE INTO cache(key,value,stored_at) VALUES (?,?,?)",
+                        (key, json.dumps(value, ensure_ascii=False), time.time()))
+        self.db.commit()
+
+    def purge_cache(self, max_age: float) -> int:
+        """Drop responses older than max_age seconds, so a permanent state-dir does not grow forever."""
+        with self.db:
+            return self.db.execute("DELETE FROM cache WHERE stored_at IS NULL OR stored_at<?",
+                                   (time.time() - max_age,)).rowcount
+
+    def requeue_fresh_skips(self, retries: int, day: date) -> int:
+        """Skips of FRESH_RETRY_CODES go back to pending, each at most `retries` times, ever more spaced.
+
+        A row checked n times waits 2**(n-1) days since its last check: with 5 retries the checks
+        fall on days 0, 1, 3, 7, 15 and 31 after discovery. Rows checked before checked_on existed
+        count as checked long ago.
+        """
+        marks = ",".join("?" * len(FRESH_RETRY_CODES))
+        with self.db:
+            return self.db.execute(
+                f"UPDATE manifest SET status='pending' WHERE status='skipped' AND reason_code IN ({marks}) "
+                "AND attempts BETWEEN 1 AND ? "
+                "AND (checked_on='' OR julianday(?)-julianday(checked_on) >= (1 << (attempts-1)))",
+                (*FRESH_RETRY_CODES, retries, day.isoformat()),
+            ).rowcount
 
     def _meta(self, key, value):
         self.db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", (key, json.dumps(value)))
@@ -136,12 +211,15 @@ class AnimationState(State):
                 page = part["page"] + 1
                 total = data["total_pages"]
                 overflow = total > MAX_PAGES or data.get("total_results", 0) > MAX_PAGES * 20
-                if part["mode"] == "dated" and page == 1 and overflow and part["lower_date"] != part["upper_date"]:
+                # Any partition with dates splits (country passes of a window too); a retired half is reopened.
+                if part["lower_date"] and page == 1 and overflow and part["lower_date"] != part["upper_date"]:
                     start, stop = date.fromisoformat(part["lower_date"]), date.fromisoformat(part["upper_date"])
                     middle = start + (stop - start) // 2
                     for lower, upper in [(start, middle), (middle + timedelta(days=1), stop)]:
-                        self.db.execute("INSERT OR IGNORE INTO partitions(media_type,mode,lower_date,upper_date) VALUES (?,'dated',?,?)",
-                                        (part["media_type"], lower.isoformat(), upper.isoformat()))
+                        self.db.execute("INSERT INTO partitions(media_type,mode,lower_date,upper_date) VALUES (?,?,?,?) "
+                                        f"ON CONFLICT(media_type,mode,lower_date,upper_date) DO UPDATE SET {REOPEN} "
+                                        "WHERE status='retired'",
+                                        (part["media_type"], part["mode"], lower.isoformat(), upper.isoformat()))
                     self.db.execute("UPDATE partitions SET page=1,pages=?,status='split' WHERE id=?", (total, part["id"]))
                     continue
                 # Freeze the size observed on the first page, never request 501.
@@ -182,7 +260,8 @@ class AnimationState(State):
 
     def attempt(self, row):
         with self.db:
-            self.db.execute("UPDATE manifest SET attempts=attempts+1 WHERE position=?", (row["position"],))
+            self.db.execute("UPDATE manifest SET attempts=attempts+1,checked_on=? WHERE position=?",
+                            (today().isoformat(), row["position"]))
 
     def finish(self, row, status, *, movie_pk=None, qid="", code="", reason="", dry_run_id=None):
         with self.db:
@@ -206,7 +285,7 @@ class AnimationState(State):
             "processed": sum(value for key, value in candidates.items() if key not in {"pending", "error"}),
             "skips_by_reason": dict(self.db.execute("SELECT reason_code,COUNT(*) FROM manifest WHERE status='skipped' GROUP BY reason_code").fetchall()),
             "attempts": self.db.execute("SELECT COALESCE(SUM(attempts),0) FROM manifest").fetchone()[0],
-            "coverage_limited_partitions": self.db.execute("SELECT COUNT(*) FROM partitions WHERE limited=1").fetchone()[0],
+            "coverage_limited_partitions": self.db.execute("SELECT COUNT(*) FROM partitions WHERE limited=1 AND status!='retired'").fetchone()[0],
             "pending_partitions": self.db.execute("SELECT COUNT(*) FROM partitions WHERE status='pending'").fetchone()[0],
         }
         if dry_run_id:

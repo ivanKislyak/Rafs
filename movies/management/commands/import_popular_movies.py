@@ -58,6 +58,8 @@ MEDIA_FIELDS = {
     "movie": ("title", "release_date", "P4947"),
     "tv": ("name", "first_air_date", "P4983"),
 }
+# TMDB answers that change as a title matures: discover pages and title details.
+CHANGING_TMDB = re.compile(re.escape(TMDB) + r"/(?:discover/(?:movie|tv)|(?:movie|tv)/\d+)\Z")
 
 
 def clean(value):
@@ -291,6 +293,10 @@ def indexed_batch():
 
 
 class API:
+    # Seconds a cached answer that changes (TMDB discover/details, SPARQL, Wikidata claims) stays valid.
+    # None keeps every answer forever: the old commands' behaviour; the campaign runner may set it.
+    cache_ttl = None
+
     def __init__(self, state, token, api_key, languages, output, delays, maxlag_wait=1800):
         self.state, self.languages, self.output = state, languages, output
         self.token, self.api_key = token, api_key
@@ -300,10 +306,19 @@ class API:
         self.session = requests.Session()
         self.session.headers.update({"User-Agent": USER_AGENT, "Accept": "application/json"})
 
+    def max_age(self, url: str) -> float | None:
+        if self.cache_ttl is not None and (url in (SPARQL, WIKIDATA) or CHANGING_TMDB.fullmatch(url)):
+            return self.cache_ttl
+        return None
+
+    def cached(self, key: str, max_age: float | None) -> tuple[bool, object]:
+        # Only a state with timestamps (AnimationState) takes max_age; the other caches keep one argument.
+        return self.state.cached(key) if max_age is None else self.state.cached(key, max_age)
+
     def get(self, url, params=None):
         params = dict(params or {})
         key = "http:" + hashlib.sha256(json.dumps([url, params], sort_keys=True).encode()).hexdigest()
-        found, cached = self.state.cached(key)
+        found, cached = self.cached(key, self.max_age(url))
         if found:
             return cached
         family = "tmdb" if url.startswith(TMDB + "/") else "sparql" if url == SPARQL else "wikidata"
@@ -410,7 +425,8 @@ class API:
         for qid in sorted(set(qids)):
             if not QID.fullmatch(clean(qid)):
                 continue
-            found, entity = self.state.cached(prefix + qid)
+            # Claims (P31, P4947/P4983, P345) can be fixed later; labels-only lookups are kept.
+            found, entity = self.cached(prefix + qid, self.max_age(WIKIDATA) if claims else None)
             if found:
                 result[qid] = entity
             else:
