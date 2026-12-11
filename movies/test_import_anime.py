@@ -286,6 +286,17 @@ class ImportAnimeTests(TestCase):
         self.assertIn("названием", self.state_rows()[0]["reason"])
         self.assertIn("Wikidata ID отличается", self.state_rows()[1]["reason"])
 
+    def test_two_way_link_takes_the_wikidata_imdb_and_marks_the_row(self):
+        document = copy.deepcopy(FixtureAPI.documents["Q102"])
+        document["claims"]["P345"] = [statement("tt999")]  # TMDB says tt102; TMDB ↔ Q102 both ways.
+        with patch.dict(FixtureAPI.documents, {"Q102": document}):
+            self.run_command()
+        self.assertEqual(Movie.objects.get(wikidata_id="Q102").imdb_id, "tt999")
+        mark = "imdb_from_wikidata: TMDB tt102 -> Wikidata tt999"
+        self.assertEqual([row["reason"] for row in self.state_rows()], ["", mark])
+        self.assertIn(f"created: tv/42, Q102 [{mark}]", self.output.getvalue())
+        self.assertIn('"imdb_from_wikidata": 1', self.output.getvalue())
+
     def test_ambiguous_external_identifiers_skip(self):
         document = copy.deepcopy(FixtureAPI.documents["Q102"])
         document["claims"]["P4983"].append(statement("43"))
