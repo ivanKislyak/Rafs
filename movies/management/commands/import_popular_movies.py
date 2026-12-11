@@ -486,6 +486,15 @@ def localized_movie(item, entity, languages, title_field="title"):
     return result
 
 
+def tmdb_popularity(item: dict) -> float | None:
+    """Validated like backfill_tmdb_popularity: finite and non-negative, else unknown."""
+    value = item.get("popularity")
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    value = float(value)
+    return value if math.isfinite(value) and value >= 0 else None
+
+
 def tmdb_record(item: dict, media_type: str) -> tuple[str, int] | None:
     """(tmdb_type, tmdb_id) of a TMDB details payload; None if the ID cannot be stored in Movie.tmdb_id."""
     tmdb_id = item.get("id")
@@ -669,6 +678,12 @@ def import_one(item, original_qid, entity, related_entities, languages, poster_u
             obj.type_of_work = type_obj
             fields.append("type_of_work")
         changed = created or bool(fields)
+        # Fill-only and not counted as a change, like tmdb_id below: 0.0 is the model's "unknown". Search ranks
+        # by it, so a new card should not wait for backfill_tmdb_popularity; a known value is never replaced.
+        popularity = tmdb_popularity(item)
+        if not obj.tmdb_popularity and popularity:
+            obj.tmdb_popularity = popularity
+            fields.append("tmdb_popularity")
         # Fill-only like the fields above and not counted as a change: older titles get it from fill_collections.
         if (obj.tmdb_id is None and tmdb
                 and not Movie.objects.filter(tmdb_type=tmdb[0], tmdb_id=tmdb[1]).exclude(pk=obj.pk).exists()):

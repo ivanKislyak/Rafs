@@ -193,3 +193,53 @@ class CatalogueRelationDocumentsTests(RelationDocumentsMixin, CatalogueFixtures,
     def test_country_movies(self):
         self.run_import("import_country_movies")
         self.assert_new_relations_indexed({"Q951"}, {"Q961"})
+
+
+class PopularityTests(OldCommandFixtures, TestCase):
+    """tmdb_popularity is filled on creation from TMDB details and never replaces a known value."""
+
+    def setUp(self):
+        super().setUp()
+        for key in list(FixtureAPI.items):
+            FixtureAPI.items[key]["popularity"] = 88.5
+
+    def test_popular_movies_new_card(self):
+        self.run_popular()
+        self.assertEqual(Movie.objects.get().tmdb_popularity, 88.5)
+
+    def test_anime_new_cards(self):
+        with patch.object(TitledAnimeAPI, "get", lambda api, url, params=None: (
+                {**AnimeFixtureAPI.get(api, url, params), "popularity": 12.25}
+                if url.endswith(("/movie/42", "/tv/42")) else AnimeFixtureAPI.get(api, url, params))):
+            self.run_anime()
+        self.assertEqual(sorted(Movie.objects.values_list("tmdb_popularity", flat=True)), [12.25, 12.25])
+
+    def test_known_value_is_kept_and_zero_counts_as_unknown(self):
+        known = Movie.objects.create(name="Known", wikidata_id="Q1001", imdb_id="tt1001", tmdb_popularity=3.5)
+        self.run_popular()
+        known.refresh_from_db()
+        self.assertEqual(known.tmdb_popularity, 3.5)
+        Movie.objects.filter(pk=known.pk).update(tmdb_popularity=0)
+        self.run_popular(reprocess=True)
+        known.refresh_from_db()
+        self.assertEqual(known.tmdb_popularity, 88.5)
+
+    def test_invalid_values_leave_the_default(self):
+        for value in (-1, float("nan"), True, "7"):
+            with self.subTest(value=value):
+                self.assertIsNone(popular.tmdb_popularity({"popularity": value}))
+        FixtureAPI.items[("movie", 1)]["popularity"] = -1
+        self.run_popular()
+        self.assertEqual(Movie.objects.get().tmdb_popularity, 0)
+
+
+@skipUnless(connection.vendor == "postgresql", "Animation campaigns require PostgreSQL")
+class CampaignPopularityTests(AnimationFixtures, TestCase):
+    def test_animation_new_card_and_its_document(self):
+        FixtureAPI.items[("movie", 1)]["popularity"] = 42.5
+        self.run_import(media_type="movie")
+        movie = Movie.objects.get()
+        self.assertEqual(movie.tmdb_popularity, 42.5)
+        document = GlobalSearchIndex.objects.get(content_type=ContentType.objects.get_for_model(Movie), object_id=movie.pk)
+        self.assertEqual(document.tmdb_popularity, 42.5)
+        self.assertEqual(self.summary()["run"], {"examined": 1, "created": 1, "processed": 1})
