@@ -4,6 +4,7 @@ Fixture HTTP and isolated test databases only; never TMDB, Wikidata or productio
 """
 import copy
 import io
+import json
 import signal
 import sqlite3
 import tempfile
@@ -610,3 +611,61 @@ class CampaignCacheTests(SimpleTestCase):
             self.state.db.close()
         self.state = AnimationState(directory, config)
 
+
+# ---------------------------------------------------------------- the nightly chain through call_command
+
+NIGHTLY = ("import_animation", "import_series", "import_all_movies")
+
+
+def last_json(output: str) -> dict:
+    return json.loads(output.strip().splitlines()[-1])
+
+
+@skipUnless(connection.vendor == "postgresql", "Campaigns and search documents require PostgreSQL")
+class NightlyChainTests(WindowFixtures, TestCase):
+    def setUp(self):
+        super().setUp()
+        CatalogueAPI.items[("movie", 1)]["genres"] = [{"id": 16}]  # So import_animation finds something too.
+        self.add("movie", 2, "2026-12-10", production_countries=[{"iso_3166_1": "US"}], origin_country=["US"])
+
+    def test_each_command_runs_by_option_names_and_ends_with_one_json_line(self):
+        for command in NIGHTLY:
+            with self.subTest(command=command):
+                output = self.run_window(command, recent_days=7, lookahead_days=30, target_new=0, max_candidates=0,
+                                         cache_ttl_hours=20, auto_retries=5)
+                summary = last_json(output)
+                self.assertEqual(summary["status"], "source_exhausted")
+                self.assertEqual(summary["window"]["from"], "2026-12-04")
+                self.assertEqual(summary, self.report(command))
+        self.assertEqual(Movie.objects.count(), 3)  # tv/1, movie/1, movie/2; nothing twice.
+
+    def test_a_busy_shared_lock_is_a_command_error_and_touches_nothing(self):
+        import psycopg
+        other = psycopg.connect(**connection.get_connection_params())
+        other.autocommit = True
+        self.addCleanup(other.close)
+        other.execute("SELECT pg_advisory_lock(%s)", [704913204817])
+        for command in NIGHTLY:
+            with self.subTest(command=command), self.assertRaisesMessage(CommandError, "Другой импорт RAFS уже работает"):
+                self.run_window(command)
+            self.assertFalse((self.root / command / "state.sqlite3").exists())
+        self.assertFalse(Movie.objects.exists())
+
+    def test_a_failure_still_ends_with_the_json_line(self):
+        with patch.object(popular, "refresh_movie_documents", side_effect=RuntimeError("index fixture")), \
+                self.assertRaises(CommandError) as failure:
+            self.run_window()
+        self.assertEqual(failure.exception.returncode, 1)
+        self.assertEqual(last_json(self.output.getvalue())["status"], "failed")
+
+
+@skipUnless(connection.vendor == "postgresql", "reindex_search requires PostgreSQL")
+class ReindexSearchSummaryTests(TestCase):
+    def test_reindex_search_ends_with_one_json_line(self):
+        movie = Movie.objects.create(name="Without a document")
+        output = io.StringIO()
+        call_command("reindex_search", types="movie", stdout=output)
+        summary = last_json(output.getvalue())
+        self.assertEqual(summary["status"], "done")
+        self.assertEqual(summary["types"]["movie"], {"rebuilt": 0, "removed": 0, "added": 1})
+        self.assertTrue(has_document(movie))

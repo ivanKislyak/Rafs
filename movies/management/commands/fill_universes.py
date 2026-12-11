@@ -19,6 +19,7 @@ in its own transaction, and a rerun finishes the job without repeating requests.
 """
 from __future__ import annotations
 
+import json
 import math
 import time
 from collections import Counter, defaultdict
@@ -32,7 +33,9 @@ from django.db import DatabaseError
 from movies.management.commands.fill_collections import (
     LABELS, MIN_DELAYS, CollectionState, chunks, label_patterns, qid_of,
 )
-from movies.management.commands.import_popular_movies import API, QID, SPARQL, database_lock, run_lock
+from movies.management.commands.import_popular_movies import (
+    API, QID, SPARQL, database_lock, interrupted_error, run_lock, stopping_signals,
+)
 from movies.models import Movie
 from movies.services.title_collections import SITE_LANGUAGES
 from movies.services.title_universes import (
@@ -69,8 +72,10 @@ class Command(BaseCommand):
         self.dry_run = options["dry_run"]
         self.stats = Counter()
         self.started = time.monotonic()
-        self.stdout.write(f"State/cache: {directory}. Ctrl+C безопасен: повтори ту же команду.")
+        self.stdout.write(f"State/cache: {directory}. Ctrl+C и SIGTERM безопасны: повтори ту же команду.")
+        self.status = "failed"
         with run_lock(directory), ExitStack() as stack:
+            stopped = stack.enter_context(stopping_signals())
             state = CollectionState(directory, options["max_age_days"])
             stack.callback(state.db.close)
             delays = {**MIN_DELAYS, "sparql": options["sparql_delay"]}
@@ -78,10 +83,13 @@ class Command(BaseCommand):
             stack.callback(self.api.session.close)
             try:
                 self.run()
+                self.status = "done"
             except KeyboardInterrupt:
-                raise CommandError(
+                self.status = "interrupted"
+                raise interrupted_error(
+                    stopped,
                     "Остановлено. Повтори ту же команду: ответы Wikidata сохранены в кэше, "
-                    "записанные вселенные не пропадут, повторная запись их не задвоит."
+                    "записанные вселенные не пропадут, повторная запись их не задвоит.",
                 ) from None
             finally:
                 self.report(state)
@@ -266,5 +274,11 @@ SELECT ?franchise (GROUP_CONCAT(DISTINCT STR(?type); separator=" ") AS ?types) {
         for key, label in keys:
             if key in self.stats or key in always:
                 self.stdout.write(f"  {label}: {self.stats[key]}")
+        minutes = round((time.monotonic() - self.started) / 60, 1)
         self.stdout.write(f"  ответов из кэша / запросов в сеть: {state.hits} / {state.misses}; "
-                          f"время: {(time.monotonic() - self.started) / 60:.1f} мин")
+                          f"время: {minutes} мин")
+        # The last line, for a scheduler's log: the same numbers as above, machine-readable.
+        self.stdout.write(json.dumps({
+            "status": self.status, "dry_run": self.dry_run, **self.stats,
+            "cache_hits": state.hits, "network_requests": state.misses, "minutes": minutes,
+        }))

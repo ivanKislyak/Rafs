@@ -1,13 +1,16 @@
 """Universes ("From the same universe"): grouping rules, saving, the block, the page and fill_universes."""
+import json
 import re
 from io import StringIO
 from unittest.mock import patch
 
 from django.core.cache import cache
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.urls import reverse
 
 from core.perf import QueryBudget
+from movies.management.commands.import_popular_movies import run_lock
 from movies.models import Collection, CollectionKind, CollectionPart, Country, Movie
 from movies.services.title_collections import collection_block
 from movies.services.title_universes import (
@@ -292,6 +295,17 @@ class FillUniversesTests(FillCollectionsTestCase):
             self.assertIn(line, out)
         block = universe_block(self.film, "en")
         self.assertEqual([card.movie for card in block.cards], [self.gt, self.kai, self.super])
+
+    def test_call_command_ends_with_one_json_line_for_a_scheduler(self):
+        out = self.fill_universes()
+        summary = json.loads(out.strip().splitlines()[-1])
+        self.assertEqual((summary["status"], summary["dry_run"], summary["universes_created"]), ("done", False, 3))
+        self.assertIn("network_requests", summary)
+
+    def test_a_busy_state_directory_is_a_command_error(self):
+        with run_lock(self.directory / "state"), self.assertRaisesMessage(CommandError, "уже запущен"):
+            self.fill_universes()
+        self.assertFalse(self.universes().exists())
 
     def test_dry_run_writes_nothing_and_a_rerun_is_answered_from_the_cache(self):
         out = self.fill_universes("--dry-run")
