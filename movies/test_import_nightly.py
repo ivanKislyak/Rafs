@@ -18,9 +18,11 @@ from django.test import TestCase
 from movies.management.commands import import_anime as anime
 from movies.management.commands import import_popular_movies as popular
 from movies.models import GlobalSearchIndex, Movie
+from movies.movie_models import Person, Studio
 from movies.services.search import search_documents
 from movies.test_import_animation import FixtureAPI, ImportFixtures as AnimationFixtures
-from movies.test_import_anime import FixtureAPI as AnimeFixtureAPI
+from movies.test_import_anime import FixtureAPI as AnimeFixtureAPI, entity
+from movies.test_import_catalogue import FixtureAPI as CatalogueAPI, ImportFixtures as CatalogueFixtures
 
 
 def found(query: str, obj) -> bool:
@@ -53,6 +55,12 @@ class LegacyAPI(FixtureAPI):
 
 class TitledAnimeAPI(AnimeFixtureAPI):
     title = "quasaranime"
+    documents = {
+        **AnimeFixtureAPI.documents,
+        "Q101": entity("Q101", P31=["Q20650540"], P4947=["42"], P345=["tt101"], P136=["Q900"],
+                       P161=["Q950"], P272=["Q960"]),
+        "Q950": entity("Q950"), "Q960": entity("Q960"),
+    }
 
     def get(self, url, params=None):
         result = super().get(url, params)
@@ -123,3 +131,65 @@ class CampaignBatchIndexTests(AnimationFixtures, TestCase):
         movie = Movie.objects.get()
         self.assertTrue(GlobalSearchIndex.objects.filter(
             content_type=ContentType.objects.get_for_model(Movie), object_id=movie.pk).exists())
+
+
+def has_document(obj) -> bool:
+    return GlobalSearchIndex.objects.filter(
+        content_type=ContentType.objects.get_for_model(type(obj)), object_id=obj.pk).exists()
+
+
+class RelationDocumentsMixin:
+    def assert_new_relations_indexed(self, people: set[str], studios: set[str]) -> None:
+        self.assertEqual(set(Person.objects.values_list("wikidata_id", flat=True)), people)
+        self.assertEqual(set(Studio.objects.values_list("wikidata_id", flat=True)), studios)
+        for obj in [*Person.objects.all(), *Studio.objects.all()]:
+            with self.subTest(obj=obj.wikidata_id):
+                self.assertTrue(has_document(obj))
+                self.assertTrue(found(f"en {obj.wikidata_id}", obj))
+
+
+@skipUnless(connection.vendor == "postgresql", "Search documents exist only on PostgreSQL")
+class NewPeopleAndStudiosTests(RelationDocumentsMixin, OldCommandFixtures, TestCase):
+    def setUp(self):
+        super().setUp()
+        FixtureAPI.documents["Q1001"] = entity("Q1001", P31=["Q20650540"], P4947=["1"], P345=["tt1001"],
+                                               P725=["Q900"], P272=["Q960"])
+        FixtureAPI.documents["Q960"] = entity("Q960")
+
+    def test_popular_movies(self):
+        self.run_popular()
+        self.assert_new_relations_indexed({"Q900"}, {"Q960"})
+
+    def test_anime(self):
+        self.run_anime()
+        self.assert_new_relations_indexed({"Q950"}, {"Q960"})
+
+    def test_animation(self):
+        self.run_import()
+        self.assert_new_relations_indexed({"Q900"}, {"Q960"})
+
+    def test_an_existing_person_keeps_its_document_untouched(self):
+        person = Person.objects.create(wikidata_id="Q900")
+        self.run_import()
+        self.assertFalse(has_document(person))  # Not created by the import: reindex_search's business.
+        self.assertTrue(has_document(Studio.objects.get()))
+
+
+@skipUnless(connection.vendor == "postgresql", "Search documents exist only on PostgreSQL")
+class CatalogueRelationDocumentsTests(RelationDocumentsMixin, CatalogueFixtures, TestCase):
+    def setUp(self):
+        super().setUp()
+        CatalogueAPI.documents.update({
+            "Q2001": entity("Q2001", P31=["Q5398426"], P4983=["1"], P345=["tt2001"], P161=["Q950"], P272=["Q960"]),
+            "Q1001": entity("Q1001", P31=["Q24862"], P4947=["1"], P345=["tt1001"], P495=["Q159"],
+                            P57=["Q951"], P272=["Q961"]),
+            "Q950": entity("Q950"), "Q951": entity("Q951"), "Q960": entity("Q960"), "Q961": entity("Q961"),
+        })
+
+    def test_series(self):
+        self.run_import()
+        self.assert_new_relations_indexed({"Q950"}, {"Q960"})
+
+    def test_country_movies(self):
+        self.run_import("import_country_movies")
+        self.assert_new_relations_indexed({"Q951"}, {"Q961"})

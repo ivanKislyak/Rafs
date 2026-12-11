@@ -443,7 +443,9 @@ class ImportAnimationTests(ImportFixtures, TestCase):
         self.assertEqual(self.summary()["created_in_campaign"], 0)
         self.run_import()
         self.assertEqual(Movie.objects.count(), 2)
-        self.assertEqual(GlobalSearchIndex.objects.count(), 2)
+        movie_documents = GlobalSearchIndex.objects.filter(content_type=ContentType.objects.get_for_model(Movie))
+        self.assertEqual(movie_documents.count(), 2)  # Plus the new voice actor's document.
+        self.assertEqual(GlobalSearchIndex.objects.count(), 3)
         self.run_import(refresh_cache=True)
         self.assertEqual(self.summary()["created_in_campaign"], 2)
         self.assertEqual(Movie.objects.count(), 2)

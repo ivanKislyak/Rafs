@@ -30,7 +30,7 @@ from django.utils import timezone
 
 from movies.models import Movie
 from movies.movie_models import Country, Genre, Person, Studio, TypeOfWork
-from movies.services.search_index import refresh_movie_documents
+from movies.services.search_index import index_new_persons, index_new_studios, refresh_movie_documents
 
 TMDB = "https://api.themoviedb.org/3"
 WIKIDATA = "https://www.wikidata.org/w/api.php"
@@ -207,19 +207,35 @@ def database_lock():
 
 
 class SearchBatch:
-    """Cards one batch of an import wrote; their search documents are rebuilt together after the writes."""
+    """Cards one batch of an import wrote, and the people and studios it created for them.
+
+    Their search documents are built together after the writes: the cards' are rebuilt, the new
+    people and studios get their first one (index_new_* skips an object that already has one).
+    """
 
     def __init__(self) -> None:
         self.movies: set[int] = set()
+        self.people: set[int] = set()
+        self.studios: set[int] = set()
 
     def add(self, obj: Movie) -> None:
         self.movies.add(obj.pk)
+        created = getattr(obj, "_import_new_relations", {})
+        self.people.update(created.get(Person, ()))
+        self.studios.update(created.get(Studio, ()))
 
     def index(self) -> None:
         """Documents exist only on PostgreSQL (as for rebuild_search_index); a batch is indexed once."""
-        movies, self.movies = sorted(self.movies), set()
-        if connection.vendor == "postgresql" and movies:
+        movies, people, studios = sorted(self.movies), sorted(self.people), sorted(self.studios)
+        self.movies, self.people, self.studios = set(), set(), set()
+        if connection.vendor != "postgresql":
+            return
+        if movies:
             refresh_movie_documents(movies)
+        if people:
+            index_new_persons(people)
+        if studios:
+            index_new_studios(studios)
 
 
 @contextmanager
@@ -561,7 +577,9 @@ def find_existing(qid: str, original_qid: str, imdb: str, names: set[str], year:
     return None
 
 
-def relation_data(entity, related_entities, languages):
+def relation_data(entity, related_entities, languages, created=None):
+    """Related objects by Movie field, created when missing. created (a defaultdict(set)), when given,
+    receives the primary keys of the objects created here, by model, for the search index."""
     result = {}
     for field, (model, props) in RELATIONS.items():
         result[field] = []
@@ -569,7 +587,9 @@ def relation_data(entity, related_entities, languages):
             data = related_entities.get(qid, {})
             if not data or "missing" in data:
                 continue
-            obj, _ = model.objects.get_or_create(wikidata_id=qid)
+            obj, new = model.objects.get_or_create(wikidata_id=qid)
+            if new and created is not None:
+                created[model].add(obj.pk)
             fill_translations(obj, {
                 lang: {"name": data.get("labels", {}).get(lang, {}).get("value", "")}
                 for lang in languages
@@ -659,7 +679,8 @@ def import_one(item, original_qid, entity, related_entities, languages, poster_u
         obj.save(update_fields=fields)
         translations_changed = fill_translations(obj, texts)
         changed = changed or bool(translations_changed)
-        for field, objects in relation_data(entity, related_entities, languages).items():
+        new_relations = defaultdict(set)
+        for field, objects in relation_data(entity, related_entities, languages, new_relations).items():
             if objects:
                 if track_changes:
                     ids = {item.pk for item in objects}
@@ -669,6 +690,7 @@ def import_one(item, original_qid, entity, related_entities, languages, poster_u
         from movies.services.title_collections import record_import
         obj._import_collection = record_import(obj, media_type, item)
         obj._import_changed = changed
+        obj._import_new_relations = new_relations  # Read by SearchBatch.add.
         return obj, created
 
 
