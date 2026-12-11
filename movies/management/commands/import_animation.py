@@ -23,12 +23,11 @@ from django.core.management.base import CommandError
 from django.db import connection
 
 from movies.services.animation_state import AnimationState, IMPORTER, MAX_PAGES, SCHEMA_VERSION, saved_config
-from movies.services.search_index import refresh_movie_documents
 
 from .import_anime import ANIMATION_GENRE, ANIME_KEYWORD, AnimeAPI, confirmed_format, validate_identity
 from .import_popular_movies import (
     IMDB_FROM_WIKIDATA, MEDIA_FIELDS, REGIONS, RELATIONS, TMDB, Command as MovieCommand,
-    ImportIssue, claim_qids, clean, database_lock, import_one, localized_movie, run_lock,
+    ImportIssue, SearchBatch, claim_qids, clean, database_lock, import_one, indexed_batch, localized_movie, run_lock,
 )
 
 BATCH_SIZE = 20
@@ -286,9 +285,7 @@ class Command(MovieCommand):
                 if not self.discover_round():
                     return "source_exhausted"
                 continue
-            movie_ids = self.import_batch(rows)
-            if movie_ids:
-                refresh_movie_documents(movie_ids)
+            self.import_batch(rows)
             self.checkpoint()
         return "target_reached"
 
@@ -311,9 +308,7 @@ class Command(MovieCommand):
             if not rows:
                 return finished
             position = rows[-1]["position"]
-            movie_ids = self.import_batch(rows)
-            if movie_ids:
-                refresh_movie_documents(movie_ids)
+            self.import_batch(rows)
             self.checkpoint()
 
     def discover_round(self):
@@ -382,8 +377,12 @@ class Command(MovieCommand):
                     f"partition={row['partition_id']} page={row['source_page']}; "
                     f"new={self.created_count}/{self.options['target_new'] or 'unlimited'}")
 
-    def import_batch(self, rows):
-        movie_ids = set()
+    def import_batch(self, rows) -> None:
+        """Check and save one batch; what it committed is indexed when it ends, even halfway."""
+        with indexed_batch() as batch:
+            self.check_batch(rows, batch)
+
+    def check_batch(self, rows: list[sqlite3.Row], batch: SearchBatch) -> None:
         prepared = []
         for row in rows:
             self.state.attempt(row)
@@ -430,16 +429,15 @@ class Command(MovieCommand):
                 if not related.get(work_type) or "missing" in related[work_type]:
                     raise CandidateIssue("invalid_format", "The confirmed type entity is unavailable.")
                 self.validate_relations(row, item, qid, entity, related)
-                movie_pk = self.save_candidate(row, item, qid, entity, related, work_type)
-                if movie_pk is not None:
-                    movie_ids.add(movie_pk)
+                obj = self.save_candidate(row, item, qid, entity, related, work_type)
+                if obj is not None:
+                    batch.add(obj)
             except ImportIssue as error:
                 code = getattr(error, "code", None)
                 if code is None:
                     ambiguous = any(word in str(error).casefold() for word in ("неоднознач", "несколько"))
                     code = "ambiguous_identity" if ambiguous else "identity_conflict"
                 self.finish(row, "skipped", qid=qid or "", code=code, reason=str(error))
-        return movie_ids
 
     def save_candidate(self, row, item, qid, entity, related, work_type):
         arguments = (item, qid, entity, related, self.config["languages"], self.poster(item))
@@ -460,4 +458,4 @@ class Command(MovieCommand):
         obj, created = import_one(*arguments, track_changes=True, **keywords)
         outcome = "created" if created else "updated" if obj._import_changed else "existing"
         self.finish(row, outcome, obj=obj, qid=entity["id"], notes=notes)
-        return obj.pk
+        return obj

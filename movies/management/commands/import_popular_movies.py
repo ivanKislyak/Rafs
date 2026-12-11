@@ -16,7 +16,7 @@ import re
 import sqlite3
 import time
 from collections import Counter, defaultdict
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from datetime import date
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -30,6 +30,7 @@ from django.utils import timezone
 
 from movies.models import Movie
 from movies.movie_models import Country, Genre, Person, Studio, TypeOfWork
+from movies.services.search_index import refresh_movie_documents
 
 TMDB = "https://api.themoviedb.org/3"
 WIKIDATA = "https://www.wikidata.org/w/api.php"
@@ -203,6 +204,39 @@ def database_lock():
     finally:
         with connection.cursor() as cursor:
             cursor.execute("SELECT pg_advisory_unlock(%s)", [lock_id])
+
+
+class SearchBatch:
+    """Cards one batch of an import wrote; their search documents are rebuilt together after the writes."""
+
+    def __init__(self) -> None:
+        self.movies: set[int] = set()
+
+    def add(self, obj: Movie) -> None:
+        self.movies.add(obj.pk)
+
+    def index(self) -> None:
+        """Documents exist only on PostgreSQL (as for rebuild_search_index); a batch is indexed once."""
+        movies, self.movies = sorted(self.movies), set()
+        if connection.vendor == "postgresql" and movies:
+            refresh_movie_documents(movies)
+
+
+@contextmanager
+def indexed_batch():
+    """Index what the batch committed even when it stops halfway (Ctrl+C, SIGTERM, an error).
+
+    On a failure the original error is the one that matters: an index failure then is suppressed,
+    and reindex_search later adds documents for cards that have none.
+    """
+    batch = SearchBatch()
+    try:
+        yield batch
+    except BaseException:
+        with suppress(Exception):
+            batch.index()
+        raise
+    batch.index()
 
 
 class API:
@@ -795,33 +829,35 @@ class Command(BaseCommand):
                 for _, props in RELATIONS.values():
                     related_qids.update(claim_qids(entity, props))
             related = api.entities(related_qids) if details else {}
-            for item in details:
-                try:
-                    original_qid = mapping.get(item["id"])
-                    if not original_qid:
-                        raise ImportIssue("Нет однозначного соответствия Wikidata; фильм не создан.")
-                    notes = {}
-                    obj, created = import_one(item, original_qid, entities.get(original_qid, {}), related, languages, self.poster(item),
-                                              options["dry_run"], notes=notes)
-                    status = "created" if created else "updated"
-                    counters[status] += 1
-                    note = notes.get(IMDB_FROM_WIKIDATA, "")
-                    if note:
-                        counters[IMDB_FROM_WIKIDATA] += 1
-                    if not options["dry_run"]:
-                        state.mark(item["id"], status, obj.pk, reason=note)
-                    self.stdout.write(f"{'DRY RUN ' if options['dry_run'] else ''}{status}: TMDB {item['id']} / {original_qid} / "
-                                      f"{clean(item.get('title'))}{' [' + note + ']' if note else ''}")
-                except ImportIssue as error:
-                    counters["skipped"] += 1
-                    if not options["dry_run"]:
-                        state.mark(item["id"], "skipped", reason=str(error))
-                    self.stdout.write(self.style.WARNING(f"Пропуск TMDB {item['id']}: {error}"))
-                except Exception as error:
-                    # Stop on unexpected DB/programming failures instead of hiding them.
-                    if not options["dry_run"]:
-                        state.mark(item["id"], "error", reason=type(error).__name__)
-                    raise CommandError(f"Ошибка {type(error).__name__} на TMDB {item['id']}; транзакция фильма отменена, прогресс сохранён.") from error
+            with indexed_batch() as batch:  # Created and filled cards are searchable right after the batch.
+                for item in details:
+                    try:
+                        original_qid = mapping.get(item["id"])
+                        if not original_qid:
+                            raise ImportIssue("Нет однозначного соответствия Wikidata; фильм не создан.")
+                        notes = {}
+                        obj, created = import_one(item, original_qid, entities.get(original_qid, {}), related, languages, self.poster(item),
+                                                  options["dry_run"], notes=notes)
+                        status = "created" if created else "updated"
+                        counters[status] += 1
+                        note = notes.get(IMDB_FROM_WIKIDATA, "")
+                        if note:
+                            counters[IMDB_FROM_WIKIDATA] += 1
+                        if not options["dry_run"]:
+                            state.mark(item["id"], status, obj.pk, reason=note)
+                            batch.add(obj)
+                        self.stdout.write(f"{'DRY RUN ' if options['dry_run'] else ''}{status}: TMDB {item['id']} / {original_qid} / "
+                                          f"{clean(item.get('title'))}{' [' + note + ']' if note else ''}")
+                    except ImportIssue as error:
+                        counters["skipped"] += 1
+                        if not options["dry_run"]:
+                            state.mark(item["id"], "skipped", reason=str(error))
+                        self.stdout.write(self.style.WARNING(f"Пропуск TMDB {item['id']}: {error}"))
+                    except Exception as error:
+                        # Stop on unexpected DB/programming failures instead of hiding them.
+                        if not options["dry_run"]:
+                            state.mark(item["id"], "error", reason=type(error).__name__)
+                        raise CommandError(f"Ошибка {type(error).__name__} на TMDB {item['id']}; транзакция фильма отменена, прогресс сохранён.") from error
             cursor = rows[-1]["position"]
             state.report()
         self.stdout.write("За этот запуск: " + json.dumps(counters, ensure_ascii=False))

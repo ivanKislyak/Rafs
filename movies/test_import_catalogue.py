@@ -331,7 +331,7 @@ class CatalogueImportTests(ImportFixtures, TestCase):
         self.assertEqual(movie.cover_url,'')
 
     def test_dry_run_preserves_all_models_and_real_queue_then_apply_resumes(self):
-        with patch.object(animation,'refresh_movie_documents') as index:
+        with patch.object(popular,'refresh_movie_documents') as index:
             self.run_import(dry_run=True,max_candidates=1)
             index.assert_not_called()
         self.assertFalse(Movie.objects.exists());self.assertFalse(TypeOfWork.objects.exists())

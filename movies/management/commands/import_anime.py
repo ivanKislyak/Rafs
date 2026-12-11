@@ -22,7 +22,7 @@ from django.db import connection
 from .import_popular_movies import (
     API, IMDB, IMDB_FROM_WIKIDATA, MEDIA_FIELDS, QID, REGIONS, RELATIONS, TMDB, ImportIssue,
     State, Command as MovieCommand, claim_qids, claim_values, clean,
-    database_lock, import_one, run_lock,
+    database_lock, import_one, indexed_batch, run_lock,
 )
 
 ANIME_KEYWORD = 210024  # Verified /search/keyword + /keyword/210024: "anime".
@@ -343,45 +343,48 @@ class Command(MovieCommand):
             ).fetchall()
             if not rows:
                 break
-            for row in rows:
-                media_type, tmdb_id = row["media_type"], row["tmdb_id"]
-                try:
-                    item = api.details(media_type, tmdb_id)
-                    validate_candidate(item, media_type, tmdb_id, options["min_votes"])
-                    qid = api.resolve([item], media_type=media_type).get(tmdb_id)
-                    if not qid:
-                        raise ImportIssue("Нет однозначного соответствия Wikidata по ID; запись не создана.")
-                    entity = api.entities([qid], claims=True).get(qid, {})
-                    validate_identity(entity, item, media_type)
-                    type_qid = confirmed_format(entity, media_type, api)
-                    related_qids = {type_qid}
-                    for _, props in RELATIONS.values():
-                        related_qids.update(claim_qids(entity, props))
-                    related = api.entities(related_qids)
-                    notes = {}
-                    obj, created = import_one(
-                        item, qid, entity, related, languages, self.poster(item), options["dry_run"],
-                        media_type=media_type, confirmed_type=type_qid, notes=notes,
-                    )
-                    status = "created" if created else "updated"
-                    note = notes.get(IMDB_FROM_WIKIDATA, "")
-                    state.mark(media_type, tmdb_id, status, obj.pk if obj else None, reason=note, dry_run=options["dry_run"])
-                    counts[status] += 1
-                    if note:
-                        counts[IMDB_FROM_WIKIDATA] += 1
-                    self.stdout.write(f"{'DRY RUN ' if options['dry_run'] else ''}{status}: {media_type}/{tmdb_id}, {qid}"
-                                      f"{' [' + note + ']' if note else ''}")
-                except ImportIssue as error:
-                    state.mark(media_type, tmdb_id, "skipped", reason=str(error), dry_run=options["dry_run"])
-                    counts["skipped"] += 1
-                    self.stdout.write(self.style.WARNING(f"Пропуск {media_type}/{tmdb_id}: {error}"))
-                except CommandError:
-                    raise
-                except Exception as error:
-                    state.mark(media_type, tmdb_id, "error", reason=type(error).__name__, dry_run=options["dry_run"])
-                    raise CommandError(
-                        f"Ошибка {type(error).__name__} на {media_type}/{tmdb_id}; транзакция отменена, прогресс сохранён."
-                    ) from error
+            with indexed_batch() as batch:  # Created and filled cards are searchable right after the batch.
+                for row in rows:
+                    media_type, tmdb_id = row["media_type"], row["tmdb_id"]
+                    try:
+                        item = api.details(media_type, tmdb_id)
+                        validate_candidate(item, media_type, tmdb_id, options["min_votes"])
+                        qid = api.resolve([item], media_type=media_type).get(tmdb_id)
+                        if not qid:
+                            raise ImportIssue("Нет однозначного соответствия Wikidata по ID; запись не создана.")
+                        entity = api.entities([qid], claims=True).get(qid, {})
+                        validate_identity(entity, item, media_type)
+                        type_qid = confirmed_format(entity, media_type, api)
+                        related_qids = {type_qid}
+                        for _, props in RELATIONS.values():
+                            related_qids.update(claim_qids(entity, props))
+                        related = api.entities(related_qids)
+                        notes = {}
+                        obj, created = import_one(
+                            item, qid, entity, related, languages, self.poster(item), options["dry_run"],
+                            media_type=media_type, confirmed_type=type_qid, notes=notes,
+                        )
+                        status = "created" if created else "updated"
+                        if not options["dry_run"]:
+                            batch.add(obj)
+                        note = notes.get(IMDB_FROM_WIKIDATA, "")
+                        state.mark(media_type, tmdb_id, status, obj.pk if obj else None, reason=note, dry_run=options["dry_run"])
+                        counts[status] += 1
+                        if note:
+                            counts[IMDB_FROM_WIKIDATA] += 1
+                        self.stdout.write(f"{'DRY RUN ' if options['dry_run'] else ''}{status}: {media_type}/{tmdb_id}, {qid}"
+                                          f"{' [' + note + ']' if note else ''}")
+                    except ImportIssue as error:
+                        state.mark(media_type, tmdb_id, "skipped", reason=str(error), dry_run=options["dry_run"])
+                        counts["skipped"] += 1
+                        self.stdout.write(self.style.WARNING(f"Пропуск {media_type}/{tmdb_id}: {error}"))
+                    except CommandError:
+                        raise
+                    except Exception as error:
+                        state.mark(media_type, tmdb_id, "error", reason=type(error).__name__, dry_run=options["dry_run"])
+                        raise CommandError(
+                            f"Ошибка {type(error).__name__} на {media_type}/{tmdb_id}; транзакция отменена, прогресс сохранён."
+                        ) from error
             cursor = rows[-1]["position"]
             state.report()
         self.stdout.write("За этот запуск: " + json.dumps(counts, ensure_ascii=False))
