@@ -6,6 +6,7 @@ class Command(CatalogueCommand):
     media_type = "movie"
     importer = "country-movies-v1"
     campaign_label = "country_movies"
+    country_selection = True
     help = "Import movies produced in any selected RU/UA/KZ country (OR), including animation. Origin-country priority passes followed by a broad scan; production_countries is rechecked in details. Written with AI assistance (OpenAI Codex). See README_import_country_movies.md."
 
     def add_arguments(self, parser):

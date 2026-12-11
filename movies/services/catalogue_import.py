@@ -15,11 +15,11 @@ from movies.management.commands.import_popular_movies import claim_qids, claim_v
 from movies.services.animation_state import AnimationState, SCHEMA_VERSION, saved_config
 
 COUNTRIES = ("RU", "UA", "KZ")
-VERSIONS = {("series-v1", SCHEMA_VERSION), ("country-movies-v1", SCHEMA_VERSION)}
+VERSIONS = {("series-v1", SCHEMA_VERSION), ("country-movies-v1", SCHEMA_VERSION), ("all-movies-v1", SCHEMA_VERSION)}
 
 
 def catalogue_config(directory):
-    return saved_config(directory, versions=VERSIONS, command="series/country_movies")
+    return saved_config(directory, versions=VERSIONS, command="series/country_movies/all_movies")
 
 
 def selected_countries(value):
@@ -50,6 +50,7 @@ class CatalogueState(AnimationState):
 class CatalogueCommand(AnimationCommand):
     read_config = staticmethod(catalogue_config)
     state_class = CatalogueState
+    country_selection = False  # import_country_movies: a --countries option and a state-dir per selection.
 
     def add_arguments(self, parser):
         parser.set_defaults(media_type=self.media_type, exclude_anime=False)
@@ -73,11 +74,11 @@ class CatalogueCommand(AnimationCommand):
 
     def handle(self, *args, **options):
         options["media_type"], options["exclude_anime"] = self.media_type, False
-        if self.media_type == "movie":
+        if self.country_selection:
             options["country_codes"] = selected_countries(options["countries"])
         if not options["state_dir"]:
             directory = Path(settings.BASE_DIR) / ".rafs_import" / self.campaign_label
-            if self.media_type == "movie":
+            if self.country_selection:
                 directory /= "-".join(options["country_codes"])
             options["state_dir"] = str(directory)
         return super().handle(*args, **options)
