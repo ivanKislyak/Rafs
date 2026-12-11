@@ -20,7 +20,7 @@ from django.core.management.base import CommandError
 from django.db import connection
 
 from .import_popular_movies import (
-    API, IMDB, MEDIA_FIELDS, QID, REGIONS, RELATIONS, TMDB, ImportIssue,
+    API, IMDB, IMDB_FROM_WIKIDATA, MEDIA_FIELDS, QID, REGIONS, RELATIONS, TMDB, ImportIssue,
     State, Command as MovieCommand, claim_qids, claim_values, clean,
     database_lock, import_one, run_lock,
 )
@@ -358,14 +358,19 @@ class Command(MovieCommand):
                     for _, props in RELATIONS.values():
                         related_qids.update(claim_qids(entity, props))
                     related = api.entities(related_qids)
+                    notes = {}
                     obj, created = import_one(
                         item, qid, entity, related, languages, self.poster(item), options["dry_run"],
-                        media_type=media_type, confirmed_type=type_qid,
+                        media_type=media_type, confirmed_type=type_qid, notes=notes,
                     )
                     status = "created" if created else "updated"
-                    state.mark(media_type, tmdb_id, status, obj.pk if obj else None, dry_run=options["dry_run"])
+                    note = notes.get(IMDB_FROM_WIKIDATA, "")
+                    state.mark(media_type, tmdb_id, status, obj.pk if obj else None, reason=note, dry_run=options["dry_run"])
                     counts[status] += 1
-                    self.stdout.write(f"{'DRY RUN ' if options['dry_run'] else ''}{status}: {media_type}/{tmdb_id}, {qid}")
+                    if note:
+                        counts[IMDB_FROM_WIKIDATA] += 1
+                    self.stdout.write(f"{'DRY RUN ' if options['dry_run'] else ''}{status}: {media_type}/{tmdb_id}, {qid}"
+                                      f"{' [' + note + ']' if note else ''}")
                 except ImportIssue as error:
                     state.mark(media_type, tmdb_id, "skipped", reason=str(error), dry_run=options["dry_run"])
                     counts["skipped"] += 1

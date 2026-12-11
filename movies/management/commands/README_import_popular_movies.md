@@ -111,6 +111,11 @@ This command does not overwrite non-empty fields, does not delete relations, and
 ## Duplicate protection
 
 - The main identity is the Wikidata ID; the IMDb ID is also checked.
+- When TMDB and Wikidata disagree on the IMDb ID, the row is skipped, unless the record is
+  linked both ways (TMDB external_ids → QID, and the QID's P4947/P4983 → only this TMDB
+  record): then the single Wikidata P345 is used (never TMDB's), unless the item has more
+  than one P345, the QID is already on one of our cards, or another card has that IMDb ID.
+  Such rows are marked `[imdb_from_wikidata: …]` in the log and in the manifest reason.
 - IDs are cross-checked between TMDB, Wikidata, and the existing DB.
 - Multiple matches or conflicting IDs lead to a skip, not a merge.
 - A title-and-year match is used only to detect a possible old duplicate: such rows are sent for manual review. A movie is never merged by title.
@@ -314,6 +319,12 @@ py manage.py import_popular_movies --limit 10000 --reprocess --refresh-cache
 ## Защита от дублей
 
 - Основная идентичность — Wikidata ID; дополнительно проверяется IMDb ID.
+- Если IMDb ID у TMDB и Wikidata расходится, строка пропускается. Исключение:
+  связь подтверждена с обеих сторон (TMDB external_ids → QID, P4947/P4983 этого QID →
+  только эта запись TMDB). Тогда берётся единственный P345 из Wikidata (IMDb из TMDB не
+  используется), кроме случаев, когда P345 больше одного, QID уже у нашей карточки или
+  IMDb из Wikidata уже у другой карточки. Такие строки помечены `[imdb_from_wikidata: …]`
+  в логе и в поле reason манифеста.
 - ID сверяются между TMDB, Wikidata и существующей БД.
 - Несколько совпадений или противоречивые ID приводят к пропуску, а не слиянию.
 - Совпадение названия и года используется только для обнаружения возможного старого

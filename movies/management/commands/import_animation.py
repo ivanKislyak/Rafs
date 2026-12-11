@@ -27,7 +27,7 @@ from movies.services.search_index import refresh_movie_documents
 
 from .import_anime import ANIMATION_GENRE, ANIME_KEYWORD, AnimeAPI, confirmed_format, validate_identity
 from .import_popular_movies import (
-    MEDIA_FIELDS, REGIONS, RELATIONS, TMDB, Command as MovieCommand,
+    IMDB_FROM_WIKIDATA, MEDIA_FIELDS, REGIONS, RELATIONS, TMDB, Command as MovieCommand,
     ImportIssue, claim_qids, clean, database_lock, import_one, localized_movie, run_lock,
 )
 
@@ -250,7 +250,7 @@ class Command(MovieCommand):
     def snapshot(self, status):
         created = self.state.created_count()
         run = dict(self.run_counts)
-        run["processed"] = sum(value for key, value in run.items() if key not in {"examined", "errors"})
+        run["processed"] = sum(value for key, value in run.items() if key not in {"examined", "errors", IMDB_FROM_WIKIDATA})
         return {
             "status": status, "campaign": self.state.campaign, "dry_run": bool(self.dry_id),
             "created_in_campaign": created, "target_new": self.options["target_new"],
@@ -357,13 +357,18 @@ class Command(MovieCommand):
     def validate_relations(self, row, item, qid, entity, related):
         """Optional selection-specific consistency check before any Movie write."""
 
-    def finish(self, row, status, *, obj=None, qid="", code="", reason=""):
+    def finish(self, row, status, *, obj=None, qid="", code="", reason="", notes=None):
+        # A note (the IMDb rule) is stored as the reason of a created/existing row, so it can be counted later.
+        note = (notes or {}).get(IMDB_FROM_WIKIDATA, "")
         self.state.finish(row, status, movie_pk=obj.pk if obj else None, qid=qid, code=code,
-                          reason=self.redact(reason), dry_run_id=self.dry_id)
+                          reason=self.redact(reason or note), dry_run_id=self.dry_id)
         self.run_counts[status] += 1
+        if note:
+            self.run_counts[IMDB_FROM_WIKIDATA] += 1
         if status == "created" and not self.dry_id:
             self.created_count += 1
-        self.output(f"{'DRY RUN ' if self.dry_id else ''}{status}: {row['media_type']}/{row['tmdb_id']} {qid} {code}; "
+        identity = f"{qid} {code}".rstrip() + f" [{note}]" if note else f"{qid} {code}"  # Unmarked lines as before.
+        self.output(f"{'DRY RUN ' if self.dry_id else ''}{status}: {row['media_type']}/{row['tmdb_id']} {identity}; "
                     f"partition={row['partition_id']} page={row['source_page']}; "
                     f"new={self.created_count}/{self.options['target_new'] or 'unlimited'}")
 
@@ -428,7 +433,8 @@ class Command(MovieCommand):
 
     def save_candidate(self, row, item, qid, entity, related, work_type):
         arguments = (item, qid, entity, related, self.config["languages"], self.poster(item))
-        keywords = {"media_type": row["media_type"], "confirmed_type": work_type}
+        notes = {}
+        keywords = {"media_type": row["media_type"], "confirmed_type": work_type, "notes": notes}
         if self.dry_id:
             obj, created = import_one(*arguments, dry_run=True, **keywords)
             duplicate = self.state.db.execute(
@@ -436,12 +442,12 @@ class Command(MovieCommand):
                 (self.dry_id, entity["id"]),
             ).fetchone()
             status = "would_duplicate" if duplicate else "would_create" if created else "would_existing"
-            self.finish(row, status, obj=obj, qid=entity["id"])
+            self.finish(row, status, obj=obj, qid=entity["id"], notes=notes)
             return
         # import_one already commits Movie/translations/M2M atomically and does
         # exact-ID deduplication. SQLite is a separate commit; a crash here may
         # undercount, but resume finds the Movie instead of creating a duplicate.
         obj, created = import_one(*arguments, track_changes=True, **keywords)
         outcome = "created" if created else "updated" if obj._import_changed else "existing"
-        self.finish(row, outcome, obj=obj, qid=entity["id"])
+        self.finish(row, outcome, obj=obj, qid=entity["id"], notes=notes)
         return obj.pk
