@@ -33,6 +33,8 @@ from .import_popular_movies import (
 
 BATCH_SIZE = 20
 RETRY_REASON_HELP = "With --retry-skipped: only rows skipped with this reason_code (e.g. identity_conflict)."
+RETRY_ONLY_HELP = ("With --retry-skipped: check only the skipped rows (of --retry-reason) once each and stop; "
+                   "pending rows and discovery wait for a normal run.")
 # Verified Wikidata classes: film series, media franchise, fictional character.
 # Individual films/shorts and whole TV/web series still require a format root.
 COLLECTIVE_TYPES = {"Q24856", "Q196600", "Q95074"}
@@ -89,7 +91,7 @@ class Command(MovieCommand):
     read_config = staticmethod(saved_config)
     state_class = AnimationState
     campaign_label = "animation"
-    retrying_after_target = False  # True only while a retry runs past the reached target.
+    retrying_after_target = False  # True while skipped rows are retried in place (target reached or --retry-only).
 
     help = (
         "Import Animation movie/whole tv works with exact Wikidata identity. "
@@ -112,6 +114,7 @@ class Command(MovieCommand):
         parser.add_argument("--dry-run", action="store_true", help="Only local discovery/cache/report writes; no Django writes or indexing.")
         parser.add_argument("--retry-skipped", action="store_true")
         parser.add_argument("--retry-reason", help=RETRY_REASON_HELP)
+        parser.add_argument("--retry-only", action="store_true", help=RETRY_ONLY_HELP)
         parser.add_argument("--refresh-cache", action="store_true", help="Refresh this campaign's API cache; preserve IDs, cursors and results.")
         parser.add_argument("--tmdb-delay", type=float, default=0.6)
         parser.add_argument("--wikidata-delay", type=float, default=1.0)
@@ -133,6 +136,8 @@ class Command(MovieCommand):
         reason = options.get("retry_reason")
         if reason is not None and (not options["retry_skipped"] or not re.fullmatch(r"[a-z_]+", reason)):
             raise CommandError("--retry-reason needs --retry-skipped and a reason_code such as identity_conflict.")
+        if options.get("retry_only") and not options["retry_skipped"]:
+            raise CommandError("--retry-only needs --retry-skipped.")
         if any(options[key] < 0 for key in ("min_votes", "max_candidates", "maxlag_wait")):
             raise CommandError("Votes, candidate budget and maxlag wait cannot be negative.")
         if any(not math.isfinite(options[key]) or options[key] < minimum for key, minimum in
@@ -200,7 +205,8 @@ class Command(MovieCommand):
                 with state.db:
                     if options["refresh_cache"]:
                         state.db.execute("DELETE FROM cache")
-                    if options["retry_skipped"] and not self.dry_id and not self.target_reached():
+                    # --retry-only reads the skipped rows in place: nothing goes back to the pending queue.
+                    if options["retry_skipped"] and not self.dry_id and not self.target_reached() and not options.get("retry_only"):
                         retried = state.retry_skipped(options.get("retry_reason"))
                         self.output(f"Skipped rows returned to the queue: {retried}.")
                 if not self.target_reached() or options["retry_skipped"]:
@@ -264,8 +270,11 @@ class Command(MovieCommand):
             self.last_checkpoint = time.monotonic()
 
     def run_campaign(self):
+        if self.options.get("retry_only"):
+            return self.retry_in_place("Retry only: skipped rows are checked again; no pending rows, no discovery.",
+                                       "retry_finished")
         if self.target_reached() and self.options["retry_skipped"]:
-            return self.retry_after_target()
+            return self.retry_in_place("Target reached: only skipped rows are checked again; no discovery.", "target_reached")
         while not self.target_reached():
             budget = self.options["max_candidates"]
             remaining = budget - self.run_counts["examined"] if budget else BATCH_SIZE
@@ -283,14 +292,15 @@ class Command(MovieCommand):
             self.checkpoint()
         return "target_reached"
 
-    def retry_after_target(self) -> str:
-        """The new-card target is met: check the chosen skips again, discover nothing, leave pending rows alone.
+    def retry_in_place(self, message: str, finished: str) -> str:
+        """Check the chosen skips again, discover nothing, leave pending rows alone: after the new-card
+        target is met, or with --retry-only. A created card still counts towards the target.
 
         Skipped rows are read in place rather than reset to pending, so an interrupted retry leaves nothing
         stuck: the next run with --retry-skipped walks them again.
         """
         self.retrying_after_target = True
-        self.output("Target reached: only skipped rows are checked again; no discovery.")
+        self.output(message)
         position = 0
         while True:
             budget = self.options["max_candidates"]
@@ -299,7 +309,7 @@ class Command(MovieCommand):
                 return "candidate_budget_reached"
             rows = self.state.skipped_after(position, min(BATCH_SIZE, remaining), self.options.get("retry_reason"))
             if not rows:
-                return "target_reached"
+                return finished
             position = rows[-1]["position"]
             movie_ids = self.import_batch(rows)
             if movie_ids:
