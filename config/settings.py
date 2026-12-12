@@ -322,6 +322,11 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'feedback.tasks.resend_unsent_feedback',
         'schedule': crontab(minute="*/30"),
     },
+
+    'import-titles-daily' : {
+        'task': 'movies.tasks.import_daily',
+        'schedule': crontab(hour=22, minute=32),
+    }
 }
 
 # Cache
