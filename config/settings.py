@@ -328,7 +328,7 @@ CELERY_BEAT_SCHEDULE = {
 
     'import-titles-daily' : {
         'task': 'movies.tasks.import_daily',
-        'schedule': crontab(minute=0, hour='*/4'),
+        'schedule': crontab(hour=22, minute=32, day_of_month="*/3"),
     }
 }
 
