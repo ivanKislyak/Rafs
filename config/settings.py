@@ -23,6 +23,7 @@ DEBUG = os.getenv("DJANGO_DEBUG", "False").strip().lower() in {
     "on",
 }
 TESTING = "test" in sys.argv
+TMDB_IMAGE_PROXY_PREFIX = "" if TESTING else "/tmdb-media/"
 
 # SECURITY WARNING: keep the secret key used in production secret!
 # Production must set it in .env. Only a dev server (DEBUG) or the test runner may
@@ -40,6 +41,7 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = [
     "rafs.app",
     "www.rafs.app",
+    "test.rafs.app",
     "localhost",
     "127.0.0.1",
 ]
@@ -47,6 +49,7 @@ ALLOWED_HOSTS = [
 CSRF_TRUSTED_ORIGINS = [
     "https://rafs.app",
     "https://www.rafs.app",
+    "https://test.rafs.app",
 ]
 
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 365
