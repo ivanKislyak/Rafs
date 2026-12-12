@@ -2,7 +2,7 @@
 re-encode them in a lossy format. Shared by upload paths and optimize_media."""
 import re
 from io import BytesIO
-
+from django.conf import settings
 from PIL import Image, ImageOps, PngImagePlugin
 
 # Some covers carry megabytes of PNG text metadata; we drop it on re-encode anyway.
@@ -48,4 +48,7 @@ _TMDB_POSTER = re.compile(r"^(https?://image\.tmdb\.org/t/p/)[^/]+/")
 def tmdb_poster(url, size="w500"):
     """Ask TMDB for a rendition sized to the slot (w154, w342, w500, ...)."""
     url = str(url or "")
+    prefix = getattr(settings, "TMDB_IMAGE_PROXY_PREFIX", "")
+    if prefix:
+        return _TMDB_POSTER.sub(f"{prefix.rstrip('/')}/{size}/", url, count=1)
     return _TMDB_POSTER.sub(lambda m: f"{m.group(1)}{size}/", url, count=1)
