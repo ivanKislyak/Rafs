@@ -92,8 +92,9 @@ def import_daily():
     else:
         email_subject = f"[RAFS] Daily Import {status}: no new titles (total {titles_at_the_end})"
 
+    started_at_local = timezone.localtime(started_at)
     body_lines = [
-        f"Started: {started_at.strftime('%Y-%m-%d %H:%M:%S %Z')}",
+        f"Started: {started_at_local.strftime('%Y-%m-%d %H:%M:%S %Z')}",
         f"Duration: {total_elapsed / 60:.1f} min",
         "",
         "Catalog:",
