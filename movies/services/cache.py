@@ -18,7 +18,12 @@ def round_decimal_field(record, field):
 def top_movies(limit=10):
     data = cache.get(TOP_MOVIES_KEY)
     if data is None:
-        data = list(Movie.objects.annotate(reviews_count=Count("reviews"), avg_rating=Avg("reviews__avg_rating")).filter(reviews_count__gt=0).order_by('-reviews_count', F("avg_rating").desc(nulls_last=True), "name").values("id", "name", "reviews_count", "avg_rating")[:TOP_SIZE])
+        data = list(
+            Movie.objects
+            .annotate(reviews_count=Count("reviews"), avg_rating=Avg("reviews__avg_rating"))
+            .filter(reviews_count__gt=0, avg_rating__gte=8)
+            .order_by('-reviews_count', F("avg_rating").desc(nulls_last=True), "name")
+            .values("id", "name", "reviews_count", "avg_rating")[:TOP_SIZE])
         for record in data:
             round_decimal_field(record, "avg_rating")
         cache.set(TOP_MOVIES_KEY, data, timeout=CACHE_TIMEOUT)
