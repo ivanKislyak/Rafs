@@ -2,6 +2,7 @@ import subprocess
 import sys
 import tempfile
 from django.conf import settings
+from django.core.management import call_command
 
 from celery import shared_task
 from celery.utils.log import get_task_logger
@@ -42,3 +43,23 @@ def dry_run_animation_import():
             cwd=settings.BASE_DIR,
             check=True,
         )
+
+@shared_task(
+    ignore_result=True,
+    soft_time_limit=5400,
+)
+def import_daily():
+    def try_except_call_command(command: str, **flags: Any):
+        try:
+            call_command(command, **flags)
+        except Exception:
+            logger.exception("Command %s failed", command)
+
+    commands_list = (
+        ("import_series", {"recent_days": 7}),
+        ("import_all_movies", {"recent_days": 7}),
+        ("reindex_search", {"types": "movie,person,studio"}),
+    )
+
+    for main, flag_cmd in commands_list:
+        try_except_call_command(main, **flag_cmd)
