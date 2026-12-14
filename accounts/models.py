@@ -58,6 +58,11 @@ class User(AbstractUser):
     )
     bd_date = models.DateField(null=True, blank=True, verbose_name=_("Date of birth"))
 
+    show_spoilers_by_default = models.BooleanField(
+        default=False,
+        verbose_name=_("Show spoilers by default"),
+    )
+
     def delete(self, using=None, keep_parents=False):
         self.is_deleted = True
         self.is_active = False

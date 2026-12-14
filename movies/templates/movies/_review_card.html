@@ -98,7 +98,7 @@
         </div>
     {% endif %}
     {% if review.contains_spoiler %}
-        <details class="review-comment-details">
+        <details class="review-comment-details"{% if request.user.is_authenticated and request.user.show_spoilers_by_default %} open{% endif %}>
             <summary>
                 <span class="review-comment-details-label review-comment-details-action-open">{% translate "Spoiler hidden" %}</span>
                 <span class="review-comment-details-label review-comment-details-action-close">{% translate "Review" %}</span>
