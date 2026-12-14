@@ -117,7 +117,16 @@
                 <div class="playlist-header-body">
                     <p class="page-kicker playlist-kicker">
                         {% translate "Playlist" %} ·
-                        <a class="playlist-owner" href="{% url 'profile' playlist.owner.username %}">@{{ playlist.owner.username }}</a>
+                        <a class="playlist-owner" href="{% url 'profile' playlist.owner.username %}">@{{ playlist.owner.username }}
+                            <img class="profile-playlist-author-avatar"
+                                         src="{% if playlist.owner.avatar_image %}{{ playlist.owner.avatar_image.url }}{% else %}{% static 'images/default_profile_img.png' %}{% endif %}"
+                                         data-fallback-src="{% static 'images/default_profile_img.png' %}"
+                                         onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
+                                         width="18"
+                                         height="18"
+                                         alt="">
+                                    <span>{{ playlist.owner_username }}</span>
+                        </a>
                     </p>
                     <div class="playlist-title-row">
                         <h1 class="playlist-title" data-playlist-name>{{ playlist.display_name }}</h1>
