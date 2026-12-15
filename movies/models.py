@@ -39,7 +39,7 @@ class Movie(TranslatableModel):
         wikidata_name = models.CharField(verbose_name=_("Movie Name"), max_length=500, blank=True),
         wikidata_description = models.TextField(verbose_name=_("Movie Description"), blank=True)
     )
-
+    runtime_minutes = models.PositiveSmallIntegerField(null=True, blank=True, verbose_name=_("Runtime (minutes)"))
     year = models.PositiveSmallIntegerField(verbose_name=_("Year of Release"), null=True, blank=True)
     type_of_work = models.ForeignKey(
         TypeOfWork, 
