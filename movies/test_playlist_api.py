@@ -39,6 +39,7 @@ class PlaylistAPITests(APITestCase):
         expected_response = {
             "id": self.playlist.external_id,
             "name": self.playlist.name,
+            "total_runtime": "0 min",
             "kind": self.playlist.kind,
             "owner": self.user.pk,
             "cover": None,
@@ -75,6 +76,7 @@ class PlaylistAPITests(APITestCase):
         expected_response = {
             "id": self.playlist.external_id,
             "name": "My private Playlist",
+            "total_runtime": "0 min",
             "kind": self.playlist.kind,
             "owner": self.user.pk,
             "cover": None,
