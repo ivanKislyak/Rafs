@@ -11,6 +11,7 @@ from .models import (
     WatchStatus, ReviewReply, Playlist, PlaylistItem, Movie, SavedPlaylist,
     PLAYLIST_NAME_MAX_LENGTH,
 )
+from .values import Runtime
 
 # Search Result Block
 def _read(target, field):
@@ -204,19 +205,28 @@ class WatchStatusSerializer(serializers.ModelSerializer):
 
 
 class ReviewReplySerializer(serializers.ModelSerializer):
+
     class Meta:
         model = ReviewReply
         fields = ['id', 'user', 'review', 'text', 'created_at']
         read_only_fields = ['id', 'user', 'created_at', 'review']
 
 class MovieSerializer(serializers.ModelSerializer):
-    # title = SerializerMethodField()
+    runtime = serializers.SerializerMethodField()
+    
     class Meta:
         model = Movie
-        fields = ['id', 'name', 'year', 'tmdb_popularity', 'cover_url', 'cover']
+        fields = ['id', 'name', 'runtime', 'year', 'tmdb_popularity', 'cover_url', 'cover']
+
+    def get_runtime(self, obj) -> str | None:
+        if obj.runtime_minutes is None:
+            return None
+        runtime_result = Runtime(obj.runtime_minutes)
+        return str(runtime_result)
 
 class PlaylistItemSerializer(serializers.ModelSerializer):
     movie = MovieSerializer(read_only=True)
+
     class Meta:
         model = PlaylistItem
         fields = ['id', 'position', 'added_at', 'movie']
@@ -225,11 +235,24 @@ class PlaylistSerializer(serializers.ModelSerializer):
     name = serializers.CharField(max_length=PLAYLIST_NAME_MAX_LENGTH)
     id = serializers.CharField(source='external_id', read_only=True)
     items = PlaylistItemSerializer(many=True, read_only=True)
+    total_runtime = serializers.SerializerMethodField()
+
     class Meta:
         model = Playlist
-        fields = ['id', 'name', 'kind', 'owner', 'cover', 'is_public', 'items']
+        fields = ['id', 'name', 'total_runtime', 'kind', 'owner', 'cover', 'is_public', 'items']
         read_only_fields = ['kind', 'owner']
 
+    def get_total_runtime(self, obj):
+        return str(
+            sum(
+                (
+                    Runtime(item.movie.runtime_minutes)
+                    for item in obj.items.all()
+                    if item.movie is not None and item.movie.runtime_minutes is not None
+                ),
+                Runtime(0),
+            )
+        )
 class PlaylistShortSerializer(serializers.ModelSerializer):
     id = serializers.CharField(source='external_id', read_only=True)
     movies_count = serializers.IntegerField(read_only=True)
