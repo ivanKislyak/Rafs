@@ -29,7 +29,7 @@ class TmdbType(models.TextChoices):
 class Movie(TranslatableModel):
     # Main data
     wikidata_id = models.CharField(verbose_name=_("ID on wikidata.org"), max_length=20, unique=True, null=True, blank=True)
-    imdb_id = models.CharField(verbose_name=_("ID on imdb.com"), max_length=20, null=True, blank=True, db_index=True)
+    imdb_id = models.CharField(verbose_name=_("ID on imdb.com"), max_length=20, null=True, blank=True, db_index=True, unique=True)
     # Empty for titles that were never matched to TMDB or whose sources disagree (see fill_collections).
     tmdb_id = models.PositiveIntegerField(verbose_name=_("ID on themoviedb.org"), null=True, blank=True)
     tmdb_type = models.CharField(verbose_name=_("TMDB record type"), max_length=5, choices=TmdbType.choices, blank=True)
