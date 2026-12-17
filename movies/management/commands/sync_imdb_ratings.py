@@ -1,11 +1,14 @@
 import gzip
 from pathlib import Path
+import shutil
 import tempfile
 import urllib.request
 
 from django.core.management.base import BaseCommand, CommandError
 
 from movies.services.imdb_ratings import DATASET_RATING_URL, sync_imdb_ratings
+
+DOWNLOAD_TIMEOUT = 60  # seconds without any data, not for the whole file
 
 
 class Command(BaseCommand):
@@ -27,7 +30,9 @@ class Command(BaseCommand):
         else:
             with tempfile.NamedTemporaryFile(suffix=".tsv.gz") as tmp_file:
                 self.stdout.write("Downloading a file...")
-                urllib.request.urlretrieve(DATASET_RATING_URL, tmp_file.name)
+                with urllib.request.urlopen(DATASET_RATING_URL, timeout=DOWNLOAD_TIMEOUT) as response:
+                    shutil.copyfileobj(response, tmp_file)
+                tmp_file.flush()
                 self._sync_from_path(path=Path(tmp_file.name), dry_run=dry_run)
     
     def _sync_from_path(self, path: Path, *, dry_run: bool):

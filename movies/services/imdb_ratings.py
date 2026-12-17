@@ -2,9 +2,11 @@ from collections import defaultdict
 import csv
 from decimal import Decimal
 
+from django.core.cache import cache
 from django.db import transaction
 
 from movies.models import Movie
+from movies.services.cache import TOP_MOVIES_KEY
 from movies.values import Rating
 
 DATASET_RATING_URL = "https://datasets.imdbws.com/title.ratings.tsv.gz"
@@ -61,6 +63,8 @@ def sync_imdb_ratings(file_obj, *, dry_run: bool = False) -> dict[str, int]:
             Movie.objects.bulk_update(
                 to_update, ["imdb_rating", "imdb_votes"], batch_size=1000
             )
+        # bulk_update sends no signals, so movies/cache_signals.py does not reset the top.
+        cache.delete(TOP_MOVIES_KEY)
 
     return {
         'examined': examined,
