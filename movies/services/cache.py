@@ -22,7 +22,7 @@ def top_movies(limit=10):
             Movie.objects
             .annotate(reviews_count=Count("reviews"), avg_rating=Avg("reviews__avg_rating"))
             .filter(reviews_count__gt=0, avg_rating__gte=8)
-            .order_by('-reviews_count', '-imdb_rating', F("avg_rating").desc(nulls_last=True), "name")
+            .order_by('-reviews_count', F("imdb_rating").desc(nulls_last=True), F("avg_rating").desc(nulls_last=True), "name")
             .values("id", "name", "reviews_count", "avg_rating")[:TOP_SIZE])
         for record in data:
             round_decimal_field(record, "avg_rating")
