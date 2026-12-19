@@ -496,6 +496,21 @@
   overflow-wrap: anywhere;
 }
 
+/* The whole card opens the movie: the title link's ::after is stretched over the card
+ * (the card is the nearest positioned ancestor). Buttons are lifted above it below. */
+.playlist-item-title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.playlist-item-remove,
+.playlist-item-handle {
+  position: relative;
+  z-index: 1;
+}
+
 .playlist-item-title:hover {
   color: var(--color-accent);
 }
