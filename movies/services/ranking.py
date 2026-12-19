@@ -6,6 +6,7 @@ from math import log10
 from decimal import Decimal
 
 DEFAULT_SITE_AVG = 7.5
+DEFAULT_TYPICAL_REVIEWS = 1.0
 
 def bayesian_score(
     rafs_count: int, rafs_avg: Decimal | float | None, 
@@ -70,7 +71,7 @@ def recalculate_rank_scores():
     ratings sync.
     """
     movies_with_reviews = Review.objects.values('movie').distinct().count()
-    typical_reviews = (Review.objects.count() / movies_with_reviews) if movies_with_reviews else 0.0 
+    typical_reviews = (Review.objects.count() / movies_with_reviews) if movies_with_reviews else DEFAULT_TYPICAL_REVIEWS
     site_avg = Review.objects.aggregate(all_avg=Avg('avg_rating')).get('all_avg')
     max_imdb_votes = Movie.objects.aggregate(max_imdb=Max('imdb_votes')).get('max_imdb')
     movies = Movie.objects.annotate(
@@ -80,7 +81,7 @@ def recalculate_rank_scores():
         )
 
     for movie in movies:
-        movie.score = bayesian_score(
+        movie.rank_score = bayesian_score(
             movie.reviews_qty, movie.rafs_avg,
             movie.imdb_votes, movie.imdb_rating,
             typical_reviews=typical_reviews,
