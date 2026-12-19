@@ -67,8 +67,14 @@ def recalculate_rank_scores():
     with its review count and average in a single query, and scores each one
     with bayesian_score.
 
+    Writes updated values with ``bulk_update`` (in batches of 1000), so model
+    signals are not triggered and caches are not invalidated.
+
     Intended to run as a batch job, for example after the nightly IMDb
     ratings sync.
+
+    Returns:
+        int: Number of movies updated.
     """
     movies_with_reviews = Review.objects.values('movie').distinct().count()
     typical_reviews = (Review.objects.count() / movies_with_reviews) if movies_with_reviews else DEFAULT_TYPICAL_REVIEWS
@@ -80,11 +86,20 @@ def recalculate_rank_scores():
             'imdb_votes', 'imdb_rating'
         )
 
+    to_update = []
     for movie in movies:
         movie.rank_score = bayesian_score(
-            movie.reviews_qty, movie.rafs_avg,
-            movie.imdb_votes, movie.imdb_rating,
+            rafs_count=movie.reviews_qty,
+            rafs_avg=movie.rafs_avg,
+            imdb_votes=movie.imdb_votes,
+            imdb_rating=movie.imdb_rating,
             typical_reviews=typical_reviews,
             site_avg=site_avg,
             max_imdb_votes=max_imdb_votes
         )
+        to_update.append(movie)
+    with transaction.atomic():
+        Movie.objects.bulk_update(
+            to_update, ['rank_score'], batch_size=1000
+        )
+    return len(to_update)
