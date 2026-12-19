@@ -12,7 +12,33 @@ def bayesian_score(
     imdb_votes: int | None, imdb_rating: Decimal | float | None, 
     *, typical_reviews: float, site_avg: float | None, 
     max_imdb_votes: int | None) -> float:
-    
+    """Compute a title's rank score as a weighted average of three opinions.
+
+    The score blends the RAFS review average, the IMDb rating and the site-wide
+    average. Each opinion is weighted by how much evidence stands behind it:
+    RAFS reviews count one each, IMDb votes are log-scaled relative to the most
+    voted title in the catalogue, and the site average always counts as one
+    imaginary review, so titles with little data stay close to it.
+
+    A missing rating means its source is ignored (weight 0) rather than
+    treated as a rating of 0. The result always lies between the lowest and
+    the highest of the averaged ratings.
+
+    Args:
+        rafs_count: Number of RAFS reviews for the title.
+        rafs_avg: Average RAFS review rating, or None if there is none.
+        imdb_votes: Number of IMDb votes, or None if unknown.
+        imdb_rating: IMDb rating, or None if unknown.
+        typical_reviews: Average number of reviews per reviewed title on the
+            site; the IMDb weight of the most voted title equals this value.
+        site_avg: Average rating of all RAFS reviews; DEFAULT_SITE_AVG is used
+            when there are no reviews yet.
+        max_imdb_votes: Highest IMDb vote count in the catalogue; IMDb is
+            ignored when it is None or 0.
+
+    Returns:
+        The rank score on the same 0–10 scale as the ratings.
+    """
     imdb_votes = imdb_votes if imdb_votes is not None else 0
     max_imdb_votes = max_imdb_votes if max_imdb_votes is not None else 0
 
@@ -33,6 +59,16 @@ def bayesian_score(
 
 
 def recalculate_rank_scores():
+    """Recalculate rank_score for every movie in the catalogue.
+
+    Computes the site-wide values once per run (typical reviews per reviewed
+    title, average review rating, highest IMDb vote count), loads every movie
+    with its review count and average in a single query, and scores each one
+    with bayesian_score.
+
+    Intended to run as a batch job, for example after the nightly IMDb
+    ratings sync.
+    """
     movies_with_reviews = Review.objects.values('movie').distinct().count()
     typical_reviews = (Review.objects.count() / movies_with_reviews) if movies_with_reviews else 0.0 
     site_avg = Review.objects.aggregate(all_avg=Avg('avg_rating')).get('all_avg')
