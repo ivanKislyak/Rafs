@@ -36,7 +36,7 @@ class Movie(TranslatableModel):
     tmdb_popularity = models.FloatField(default=0.0)
     imdb_rating = models.DecimalField(max_digits=3, decimal_places=1, null=True, blank=True)
     imdb_votes = models.PositiveIntegerField(null=True, blank=True)
-
+    rank_score = models.FloatField(null=True, db_index=True, editable=False, verbose_name=_("Movie Score"))
     translations = TranslatedFields(
         wikidata_name = models.CharField(verbose_name=_("Movie Name"), max_length=500, blank=True),
         wikidata_description = models.TextField(verbose_name=_("Movie Description"), blank=True)
