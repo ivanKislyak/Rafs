@@ -1,4 +1,5 @@
 from django.db import connection
+from django.test import skipUnlessDBFeature
 from django.test.utils import CaptureQueriesContext
 from django.urls import NoReverseMatch, reverse
 from rest_framework.test import APITestCase
@@ -150,6 +151,7 @@ class PlaylistOrderAPITests(RecordingMixin, APITestCase):
                          f"3 movies took {len(small_ctx)} queries, 20 movies took {len(big_ctx)}. "
                          "It looks like every movie is saved with its own save(). A single bulk_update fixes this.")
 
+    @skipUnlessDBFeature("has_select_for_update")  # SQLite has no SELECT ... FOR UPDATE
     def test_10_playlist_row_is_locked_first(self):
         """The playlist row is locked (FOR UPDATE) before the movies are read"""
         with CaptureQueriesContext(connection) as ctx:
