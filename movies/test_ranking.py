@@ -1,7 +1,9 @@
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
+from decimal import Decimal
+from django.contrib.auth import get_user_model
 
-from .services.ranking import DEFAULT_SITE_AVG, bayesian_score
-
+from .services.ranking import DEFAULT_SITE_AVG, bayesian_score, recalculate_rank_scores
+from movies.models import Movie, Review
 
 class BayesianScoreTests(SimpleTestCase):
     def test_full_data_matches_hand_calculation(self):
@@ -111,3 +113,95 @@ class BayesianScoreTests(SimpleTestCase):
             max_imdb_votes=0,
         )
         self.assertAlmostEqual(result, 7.0, places=2)
+
+class RecalculateRankTests(TestCase):
+    def setUp(self):
+        # Users
+        self.kind_user = get_user_model().objects.create_user(username="kind_user", email="kind_user@example.com")
+        self.evil_user = get_user_model().objects.create_user(username="evil_user", email="evil_user@example.com")
+        
+        # Movies
+        self.first_movie = Movie.objects.create(
+            name="first_movie",
+            imdb_votes=10_000,
+            imdb_rating=Decimal('8.7')
+        )
+        self.second_movie = Movie.objects.create(
+            name="second_movie",
+            imdb_votes=8_000,
+            imdb_rating=Decimal('6.7')
+        )
+        self.third_movie = Movie.objects.create(name="third_movie")
+        self.fourth_movie = Movie.objects.create(
+            name="fourth_movie",
+            imdb_votes=12_000,
+            imdb_rating=Decimal('7.6')
+        )
+        self.fifth_movie = Movie.objects.create(
+            name="fifth_movie",
+            imdb_votes=12_000,
+            imdb_rating=Decimal('4.0')
+        )
+        
+        # Reviews
+        self.kind_for_first_movie = Review.objects.create(
+            user=self.kind_user, 
+            movie=self.first_movie, 
+            rating=Decimal("8.9")
+        )
+        self.evil_for_first_movie = Review.objects.create(
+            user=self.evil_user, 
+            movie=self.first_movie, 
+            rating=Decimal("5.9")
+        )
+        self.evil_for_second_movie = Review.objects.create(
+            user=self.evil_user, 
+            movie=self.second_movie, 
+            rating=Decimal("4.0")
+        )
+
+        # Tools
+        self.titles = (
+            self.first_movie, self.second_movie, self.third_movie,
+            self.fourth_movie, self.fifth_movie
+        )
+    
+    def test_returns_the_number_of_updated_movies(self):
+        self.assertEqual(recalculate_rank_scores(), len(self.titles))
+
+    def test_all_movies_have_been_assigned_a_rank_score(self):
+        recalculate_rank_scores()
+        for title in self.titles:
+            title.refresh_from_db()
+            with self.subTest(title=title):
+                self.assertIsNotNone(title.rank_score)
+        
+    def test_a_mediocre_movie_gets_an_average_rating_on_the_site(self):
+        recalculate_rank_scores()
+        self.third_movie.refresh_from_db()
+        self.assertAlmostEqual(self.third_movie.rank_score, 6.27, places=2)
+
+    def test_IMDb_if_there_are_no_reviews_on_the_site(self):
+        Review.objects.all().delete() # we should delete all data
+        recalculate_rank_scores()
+        self.fourth_movie.refresh_from_db()
+        self.fifth_movie.refresh_from_db()
+        self.assertGreater(
+            self.fourth_movie.rank_score,
+            self.fifth_movie.rank_score)
+
+
+    def test_restarting_doesnt_change_anything(self):
+        # Step 1
+        recalculate_rank_scores()
+        rank_score_values = []
+        for title in self.titles:
+            title.refresh_from_db()
+            rank_score_values.append(title.rank_score)
+        
+        # Step 2
+        recalculate_rank_scores()
+        for title, value in zip(self.titles, rank_score_values):
+            title.refresh_from_db()
+            with self.subTest(title=title, value=value):
+                self.assertEqual(title.rank_score, value)
