@@ -23,13 +23,14 @@ class TestHomePageView(TestCase):
             username="home-reviewer",
             password="test-password",
         )
+        # The home top shows titles with an average of 8 and above.
         movie_ratings = (
-            ("Forrest Gump", 7.3, 1994),
+            ("Forrest Gump", 8.3, 1994),
             ("Great mile", 9, 1999),
             ("Scary movie 6", 10, 2026),
-            ("10 lives", 3, 2024),
-            ("Titan", 4.3, 2021),
-            ("One Piece", 7.8, 1997),
+            ("10 lives", 8, 2024),
+            ("Titan", 8.2, 2021),
+            ("One Piece", 8.8, 1997),
         )
 
         for name, rating, year in movie_ratings:
@@ -90,7 +91,7 @@ class HomeTopQueryBudgetTests(TestCase):
                 movie.set_current_language("en")
                 movie.wikidata_name = f"Wikidata movie {index}"
                 movie.save()
-            Review.objects.create(user=self.user, movie=movie, rating=5 + index % 5)
+            Review.objects.create(user=self.user, movie=movie, rating=8 + index % 3)  # the top needs 8+
 
     def measure(self):
         cache.clear()
@@ -115,5 +116,5 @@ class HomeTopQueryBudgetTests(TestCase):
         response = self.client.get(self.url)
         with QueryBudget(0):
             ratings = [movie.avg_rating for movie in response.context["top_movies"]]
-        self.assertEqual(ratings, [7.0, 6.0, 5.0])
+        self.assertEqual(ratings, [10.0, 9.0, 8.0])
 

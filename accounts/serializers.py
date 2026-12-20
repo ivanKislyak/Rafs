@@ -5,10 +5,7 @@ from django.db import DatabaseError, IntegrityError, transaction
 from django.utils.translation import gettext as _
 from PIL import Image
 from accounts.forms import AvatarUpdateForm
-from rest_framework.renderers import JSONRenderer
-import io
 from accounts.models import SearchHistory, User
-from rest_framework.parsers import JSONParser
 
 
 class SearchQueryField(serializers.CharField):

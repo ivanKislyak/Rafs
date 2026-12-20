@@ -1,4 +1,4 @@
-from django.urls import path, re_path, include
+from django.urls import path, include
 from django.views.generic import TemplateView
 from django.contrib import admin
 from django.conf import settings

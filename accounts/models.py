@@ -6,7 +6,6 @@ from django.utils.translation import gettext_lazy as _
 from movies.models import Movie
 from django.conf import settings
 from django.utils import timezone
-from django.conf import settings
 
 class Achievement(models.Model):
     name = models.CharField(max_length=50, verbose_name=_("Name"))

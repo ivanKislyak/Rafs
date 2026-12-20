@@ -36,7 +36,7 @@ from .forms import (
 from .models import (
     Movie, Review, ReviewReply,
     ReviewVote, WatchStatus,
-    GlobalSearchIndex, Playlist,
+    Playlist,
     PlaylistItem, KindChoice, SavedPlaylist,
     PLAYLISTS_PER_USER_LIMIT, PLAYLIST_NAME_MAX_LENGTH,
     )

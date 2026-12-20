@@ -28,10 +28,11 @@ class CacheTestCase(TestCase):
         self.bruce = Movie.objects.create(name="Bruce Almighty", year=2003)
         self.truman = Movie.objects.create(name="The Truman Show", year=1998)
         self.empty = Movie.objects.create(name="No Reviews", year=2000)
-        self.review(0, self.mask, "8.0")
-        self.review(1, self.mask, "6.0")
+        # The top only shows movies with an average of 8 and above.
+        self.review(0, self.mask, "9.0")
+        self.review(1, self.mask, "8.0")
         self.review(0, self.bruce, "9.0")
-        self.review(0, self.truman, "7.0")
+        self.review(0, self.truman, "8.5")
 
     def review(self, user_index, movie, rating):
         with self.captureOnCommitCallbacks(execute=True):
@@ -54,7 +55,7 @@ class TopMoviesTests(CacheTestCase):
         self.assertEqual([m["name"] for m in top], ["The Mask", "Bruce Almighty", "The Truman Show"],
                          "The Mask has 2 reviews, so it is first; the others have one each, so the higher average "
                          "(9.0) wins. A movie without reviews is not in the top.")
-        self.assertEqual(top[0], {"id": self.mask.pk, "name": "The Mask", "reviews_count": 2, "avg_rating": 7.0},
+        self.assertEqual(top[0], {"id": self.mask.pk, "name": "The Mask", "reviews_count": 2, "avg_rating": 8.5},
                          f"Item format: id, name, reviews_count, avg_rating (float). Got {top[0]!r}")
 
     def test_02_top_cached(self):
@@ -101,18 +102,28 @@ class TopMoviesTests(CacheTestCase):
         self.assertEqual(top_movies()[0]["name"], "The Mask (1994)",
                          "The cache stores the movie name, so editing the movie must reset the cache too.")
 
+    def test_13_top_needs_an_average_of_8(self):
+        """The top starts at an average of 8.0 inclusive: 8.0 is in, 7.9 is not"""
+        below = Movie.objects.create(name="Almost", year=2001)
+        edge = Movie.objects.create(name="Just enough", year=2002)
+        self.review(3, below, "7.9")
+        self.review(3, edge, "8.0")
+        names = [m["name"] for m in top_movies()]
+        self.assertIn("Just enough", names, "An average of exactly 8.0 belongs in the top: the bound is inclusive.")
+        self.assertNotIn("Almost", names, "An average of 7.9 is below the top's bound of 8.")
+
 
 class MovieStatsTests(CacheTestCase):
     def test_07_stats_values(self):
         """movie_stats: review count and average; without reviews – 0 and None"""
-        self.assertEqual(movie_stats(self.mask.pk), {"reviews_count": 2, "avg_rating": 7.0})
+        self.assertEqual(movie_stats(self.mask.pk), {"reviews_count": 2, "avg_rating": 8.5})
         self.assertEqual(movie_stats(self.empty.pk), {"reviews_count": 0, "avg_rating": None})
 
     def test_08_stats_cached_even_if_empty(self):
         """movie_stats: served from the cache – even for a movie without reviews"""
         movie_stats(self.mask.pk)
         value, n = self.queries(movie_stats, self.mask.pk)
-        self.assertEqual(value, {"reviews_count": 2, "avg_rating": 7.0}, "The cache returned something other than what was computed.")
+        self.assertEqual(value, {"reviews_count": 2, "avg_rating": 8.5}, "The cache returned something other than what was computed.")
         self.assertEqual(n, 0, f"The repeated call made {n} query(ies).")
         movie_stats(self.empty.pk)
         value, n = self.queries(movie_stats, self.empty.pk)

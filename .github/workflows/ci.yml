@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: rafs_ci
+          POSTGRES_PASSWORD: rafs_ci
+          POSTGRES_DB: rafs_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rafs_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Test-only values written here on purpose: no real secrets, no GitHub Secrets.
+    # config/settings.py reads the rest (CACHE_URL, CELERY_BROKER_URL, EMAIL_BACKEND, ...)
+    # with safe defaults, and the test runner uses LocMemCache and the locmem mail backend.
+    env:
+      SECRET_KEY: ci-only-insecure-secret-key
+      DJANGO_DEBUG: "False"
+      DB_ENGINE: postgres
+      DB_NAME: rafs_ci
+      DB_USER: rafs_ci
+      DB_PASSWORD: rafs_ci
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      # ruff is a CI tool only, so it is pinned here, not in requirements.txt.
+      - name: Install dependencies
+        run: pip install -r requirements.txt ruff==0.17.8
+
+      - name: Ruff (pyflakes rules)
+        run: ruff check --select F .
+
+      - name: Django checks
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+
+      - name: Tests on PostgreSQL
+        run: python manage.py test --noinput

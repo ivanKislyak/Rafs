@@ -1,4 +1,5 @@
 import json
+from datetime import date
 from html import escape
 from html.parser import HTMLParser
 from unittest.mock import patch, MagicMock
@@ -19,11 +20,10 @@ from django.utils import translation
 
 from notifications.models import Notification
 
-from .forms import ReviewForm
+from .forms import MovieFilterForm, ReviewForm
 from .models import GlobalSearchIndex, Movie, Review, ReviewReply, ReviewVote, WatchStatus
 from .movie_models import Country, Genre, Person, Studio, TypeOfWork
 from .serializers import SearchResultSerializer
-from .views import search_page
 from .services.wikidata import search_wikidata_media
 from .services.title_import import ImportResult
 from .services.search import TYPE_WEIGHTS
@@ -169,6 +169,50 @@ class ReviewFormTests(SimpleTestCase):
         self.assertIn("rating", form.fields)
         self.assertIn("text", form.fields)
         self.assertIn("contains_spoiler", form.fields)
+
+
+@patch("django.utils.timezone.localdate", return_value=date(2031, 1, 1))
+class MovieFilterFormYearTests(SimpleTestCase):
+    """The upper year bound is next year, counted from today's date when the form is created."""
+
+    def test_next_year_is_accepted(self, localdate: MagicMock):
+        form = MovieFilterForm({"year_from": "2032", "year_to": "2032"})
+
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_year_after_next_is_rejected(self, localdate: MagicMock):
+        form = MovieFilterForm({"year_from": "2033", "year_to": "2033"})
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("year_from", form.errors)
+        self.assertIn("year_to", form.errors)
+
+    def test_bound_follows_the_date(self, localdate: MagicMock):
+        self.assertTrue(MovieFilterForm({"year_to": "2032"}).is_valid())
+        localdate.return_value = date(2032, 1, 1)
+        self.assertTrue(MovieFilterForm({"year_to": "2033"}).is_valid())
+
+    def test_widgets_show_the_bound_and_the_current_year(self, localdate: MagicMock):
+        form = MovieFilterForm()
+
+        self.assertEqual(form.fields["year_from"].widget.attrs["max"], 2032)
+        self.assertEqual(form.fields["year_to"].widget.attrs["max"], 2032)
+        self.assertEqual(form.fields["year_to"].widget.attrs["placeholder"], "2031")
+        self.assertIn('max="2032"', str(form["year_to"]))
+        self.assertIn('placeholder="2031"', str(form["year_to"]))
+
+    def test_one_form_does_not_change_the_next(self, localdate: MagicMock):
+        MovieFilterForm()
+        form = MovieFilterForm({"year_to": "2032"})
+
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(len(form.fields["year_to"].validators), 2)  # min and max, not a max per earlier form
+
+    def test_year_to_cannot_be_earlier_than_year_from(self, localdate: MagicMock):
+        form = MovieFilterForm({"year_from": "2010", "year_to": "2000"})
+
+        self.assertFalse(form.is_valid())
+        self.assertEqual(list(form.errors), ["year_to"])
 
 
 class MovieDetailTranslationTests(TestCase):

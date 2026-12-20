@@ -261,28 +261,28 @@
   },
   "movies/wd_search_form.html": {
     "en": {
-      "with_year": "Search Wikidata – RAFS",
-      "without_year": "Search Wikidata – RAFS"
+      "with_year": "Add titles – RAFS",
+      "without_year": "Add titles – RAFS"
     },
     "ru": {
-      "with_year": "Поиск в Wikidata – RAFS",
-      "without_year": "Поиск в Wikidata – RAFS"
+      "with_year": "Добавление тайтлов – RAFS",
+      "without_year": "Добавление тайтлов – RAFS"
     },
     "uk": {
-      "with_year": "Пошук у Вікіданих – RAFS",
-      "without_year": "Пошук у Вікіданих – RAFS"
+      "with_year": "Додавання тайтлів – RAFS",
+      "without_year": "Додавання тайтлів – RAFS"
     },
     "kk": {
-      "with_year": "Уикидеректе іздеу – RAFS",
-      "without_year": "Уикидеректе іздеу – RAFS"
+      "with_year": "Тайтлдарды қосу – RAFS",
+      "without_year": "Тайтлдарды қосу – RAFS"
     },
     "es": {
-      "with_year": "Buscar en Wikidata – RAFS",
-      "without_year": "Buscar en Wikidata – RAFS"
+      "with_year": "Añadir títulos – RAFS",
+      "without_year": "Añadir títulos – RAFS"
     },
     "de": {
-      "with_year": "Wikidata durchsuchen – RAFS",
-      "without_year": "Wikidata durchsuchen – RAFS"
+      "with_year": "Titel hinzufügen – RAFS",
+      "without_year": "Titel hinzufügen – RAFS"
     }
   },
   "accounts/profile.html": {

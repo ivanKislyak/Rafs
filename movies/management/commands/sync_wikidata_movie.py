@@ -1,5 +1,5 @@
 import warnings
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import BaseCommand
 from movies.services.wikidata import fetch_movie_raw, parse_movie_data
 from movies.models import Movie
 

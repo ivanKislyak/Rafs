@@ -18,6 +18,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
+from django.db.models.signals import post_save
 from django.test import SimpleTestCase, TestCase, TransactionTestCase
 from django.urls import reverse
 
@@ -28,6 +29,7 @@ from movies.models import GlobalSearchIndex, Movie, Review, ReviewVote
 from movies.movie_models import Genre, Person, TypeOfWork
 from movies.services.animation_state import AnimationState, saved_config
 from movies.services.search_index import refresh_movie_documents
+from movies.signals import create_liked_titles_playlist
 from movies.test_import_anime import LANGUAGES, entity, statement
 
 
@@ -725,7 +727,13 @@ class AnimationJournalRemovalMigrationTests(TransactionTestCase):
             Translation.objects.create(master=movie, language_code=language, wikidata_name=title)
         genre = Genre.objects.create(wikidata_id="Q70002")
         movie.genres.add(genre)
-        user = get_user_model().objects.create_user(username="migration-owner", email="migration@example.com")
+        # A new user's signal creates a Liked Titles playlist, and at 0047 the playlist table does not exist yet.
+        User = get_user_model()
+        self.assertTrue(post_save.disconnect(sender=User, dispatch_uid="create_liked_titles_playlist"))
+        try:
+            user = User.objects.create_user(username="migration-owner", email="migration@example.com")
+        finally:
+            post_save.connect(create_liked_titles_playlist, sender=User, dispatch_uid="create_liked_titles_playlist")
         review = Review.objects.create(user_id=user.pk, movie=movie, rating=8, text="Keep review")
         Journal.objects.create(campaign="00000000-0000-0000-0000-000000000001", media_type="movie", tmdb_id=1,
                                wikidata_id=movie.wikidata_id, movie_id=movie.pk, outcome="created")
