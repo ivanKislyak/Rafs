@@ -1,0 +1,5 @@
+# CI runs `ruff check --select F .` (see .github/workflows/ci.yml).
+
+[lint.per-file-ignores]
+# Owner's study file (see CLAUDE.md): its unused import is left for the owner.
+"movies/services/cache.py" = ["F401"]

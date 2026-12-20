@@ -2,7 +2,6 @@ from rest_framework.test import APITestCase
 from django.test import TestCase
 from accounts.models import User
 from django.urls import reverse
-from urllib.parse import urlsplit, parse_qs
 from html.parser import HTMLParser
 from io import BytesIO
 from tempfile import TemporaryDirectory

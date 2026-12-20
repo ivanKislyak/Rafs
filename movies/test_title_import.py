@@ -9,7 +9,7 @@ from django.test import SimpleTestCase, TestCase
 
 from movies.management.commands.import_popular_movies import SPARQL, TMDB, WIKIDATA
 from movies.models import Movie
-from movies.movie_models import Genre, Person
+from movies.movie_models import Genre
 from movies.services import title_import
 from movies.services.title_import import POSTER_BASE, StaffImportError, WebAPI, import_qid, import_tmdb
 

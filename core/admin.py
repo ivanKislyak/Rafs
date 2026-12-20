@@ -1,7 +1,6 @@
 from django.contrib import admin
 from django.utils.translation import get_language
 from .models import HomepageCollection, HomepageCollectionItem
-from movies.models import GlobalSearchIndex
 from movies.movie_models import (
     TypeOfWork, Genre,
     Country, Studio,

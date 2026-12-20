@@ -1,24 +1,20 @@
 from rest_framework import generics, viewsets
-from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
-from rest_framework.decorators import action
 
 from django.urls import reverse
-from django.forms import model_to_dict
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-from django.db.models import BooleanField, Case, Count, Exists, IntegerField, OuterRef, Prefetch, Subquery, Value, When
+from django.db.models import Count, IntegerField, OuterRef, Prefetch, Subquery, Value
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.formats import get_format
 
 from movies.models import (
-    KindChoice, Playlist, PlaylistItem, Review, ReviewReply, SavedPlaylist, WatchStatus,
+    Review, ReviewReply, WatchStatus,
     PLAYLIST_NAME_MAX_LENGTH,
 )
 from movies.utils import url_template

@@ -81,7 +81,7 @@ class SaveCollectionTests(CleanCacheTestCase):
     def test_second_save_is_unchanged_and_staff_names_survive(self):
         data = self.data(PartData(movie_id=self.first.pk), PartData(tmdb_id=9, release_date=date(2005, 1, 1), titles={"en": "C"}))
         self.assertEqual(save_collection(data), "created")
-        collection = named(Collection.objects.get(), en="Edited by staff")
+        named(Collection.objects.get(), en="Edited by staff")
         cache.clear()
         self.assertEqual(save_collection(data), "unchanged")
         self.assertEqual(Collection.objects.get().safe_translation_getter("name", language_code="en"), "Edited by staff")

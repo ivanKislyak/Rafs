@@ -24,7 +24,6 @@ from .forms import MovieFilterForm, ReviewForm
 from .models import GlobalSearchIndex, Movie, Review, ReviewReply, ReviewVote, WatchStatus
 from .movie_models import Country, Genre, Person, Studio, TypeOfWork
 from .serializers import SearchResultSerializer
-from .views import search_page
 from .services.wikidata import search_wikidata_media
 from .services.title_import import ImportResult
 from .services.search import TYPE_WEIGHTS
