@@ -1,5 +1,6 @@
 from django import forms
-from django.core.validators import RegexValidator
+from django.core.validators import MaxValueValidator, RegexValidator
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from .models import Review as ReviewModel
@@ -35,13 +36,25 @@ class MovieFilterForm(forms.Form):
         attrs={"class": "filter-input", "placeholder": _("Enter a title...")}
     )
     year_from_widget = forms.NumberInput(attrs={"class": "filter-input", "placeholder": "1888", })
-    year_to_widget = forms.NumberInput(attrs={"class": "filter-input", "placeholder": "2026", })
+    year_to_widget = forms.NumberInput(attrs={"class": "filter-input", })
     min_rate_widget = forms.NumberInput(attrs={"class": "filter-input", "placeholder": "0-10", })
 
     query = forms.CharField(required=False, min_length=2, max_length=80, help_text=_("For example, Fight Club"), label=_("Movie title"), widget=main_widget)
     min_rating = forms.DecimalField(decimal_places=1, required=False, min_value=1.0, max_value=10.0, label=_("Minimum rating"), widget=min_rate_widget)
-    year_from = forms.IntegerField(required=False, min_value=1888, max_value=2026, label=_("Year from"), widget=year_from_widget)
-    year_to = forms.IntegerField(required=False, min_value=1888, max_value=2026, label=_("Year to"), widget=year_to_widget)
+    year_from = forms.IntegerField(required=False, min_value=1888, label=_("Year from"), widget=year_from_widget)
+    year_to = forms.IntegerField(required=False, min_value=1888, label=_("Year to"), widget=year_to_widget)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Counted for every form, not once at import: the nightly import brings titles up to 30 days ahead.
+        current_year = timezone.localdate().year
+        max_year = current_year + 1
+        for name in ("year_from", "year_to"):
+            field = self.fields[name]
+            field.max_value = max_year
+            field.validators.append(MaxValueValidator(max_year))
+            field.widget.attrs["max"] = max_year
+        self.fields["year_to"].widget.attrs["placeholder"] = str(current_year)
 
     def clean(self):
         cleaned_data = super().clean()
