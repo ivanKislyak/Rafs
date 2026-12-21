@@ -2,7 +2,7 @@ from django.test import SimpleTestCase, TestCase
 from decimal import Decimal
 from django.contrib.auth import get_user_model
 
-from .services.ranking import DEFAULT_SITE_AVG, bayesian_score, recalculate_rank_scores
+from .services.ranking import DEFAULT_SITE_AVG, MIN_IMDB_VOTES, bayesian_score, recalculate_rank_scores
 from movies.models import Movie, Review
 
 class BayesianScoreTests(SimpleTestCase):
@@ -16,7 +16,7 @@ class BayesianScoreTests(SimpleTestCase):
             site_avg=7.8,
             max_imdb_votes=3_000_000,
         )
-        self.assertAlmostEqual(result, 7.86, places=2)
+        self.assertAlmostEqual(result, 7.85, places=2)
 
     def test_empty_data_returns_default_site_avg(self):
         result = bayesian_score(
@@ -42,7 +42,7 @@ class BayesianScoreTests(SimpleTestCase):
                     site_avg=7.8,
                     max_imdb_votes=max_imdb_votes,
                 )
-                self.assertAlmostEqual(result, 7.9, places=2)
+                self.assertAlmostEqual(result, 7.87, places=2)
 
     def test_imdb_votes_without_rating_are_ignored(self):
         result = bayesian_score(
@@ -113,6 +113,75 @@ class BayesianScoreTests(SimpleTestCase):
             max_imdb_votes=0,
         )
         self.assertAlmostEqual(result, 7.0, places=2)
+    
+    def test_max_imdb_votes_less_than_MIN_IMDB_VOTES_return_zero_weight(self):
+        less_than_min_votes = MIN_IMDB_VOTES - 1
+        result = bayesian_score(
+            rafs_count=2,
+            rafs_avg=8.6,
+            imdb_votes=less_than_min_votes,
+            imdb_rating=7.8,
+            typical_reviews=2.5,
+            site_avg=7.0,
+            max_imdb_votes=less_than_min_votes,
+        )
+        self.assertAlmostEqual(result, 7.8, places=2)
+
+    def test_imdb_votes_less_than_MIN_IMDB_VOTES_return_zero_weight(self):
+        result = bayesian_score(
+            rafs_count=2,
+            rafs_avg=8.6,
+            imdb_votes=500,
+            imdb_rating=7.8,
+            typical_reviews=2.5,
+            site_avg=7.0,
+            max_imdb_votes=15_000,
+        )
+        self.assertAlmostEqual(result, 7.8, places=2)
+
+    def test_more_imdb_votes_more_weight(self):
+        less_votes = bayesian_score(
+            rafs_count=0,
+            rafs_avg=None,
+            imdb_votes=15_000,
+            imdb_rating=7.8,
+            typical_reviews=2.5,
+            site_avg=7.0,
+            max_imdb_votes=5_000_000,
+        )
+
+        more_votes = bayesian_score(
+            rafs_count=0,
+            rafs_avg=None,
+            imdb_votes=2_100_000,
+            imdb_rating=7.8,
+            typical_reviews=2.5,
+            site_avg=7.0,
+            max_imdb_votes=5_000_000,
+        ) 
+        self.assertGreater(more_votes, less_votes)
+
+    def test_more_imdb_votes_and_less_rating_better_than_movie_with_less_imdb_votes(self):
+        less_votes = bayesian_score(
+            rafs_count=0,
+            rafs_avg=None,
+            imdb_votes=15_000,
+            imdb_rating=9.5,
+            typical_reviews=2.5,
+            site_avg=7.0,
+            max_imdb_votes=5_000_000,
+        )
+
+        more_votes = bayesian_score(
+            rafs_count=0,
+            rafs_avg=None,
+            imdb_votes=2_100_000,
+            imdb_rating=9.2,
+            typical_reviews=2.5,
+            site_avg=7.0,
+            max_imdb_votes=5_000_000,
+        ) 
+        self.assertGreater(more_votes, less_votes)
 
 class RecalculateRankTests(TestCase):
     def setUp(self):
