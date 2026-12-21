@@ -7,6 +7,8 @@ from decimal import Decimal
 
 DEFAULT_SITE_AVG = 7.5
 DEFAULT_TYPICAL_REVIEWS = 1.0
+MIN_IMDB_VOTES = 1000
+PRIOR_WEIGHT = 2
 
 def bayesian_score(
     rafs_count: int, rafs_avg: Decimal | float | None, 
@@ -18,8 +20,8 @@ def bayesian_score(
     The score blends the RAFS review average, the IMDb rating and the site-wide
     average. Each opinion is weighted by how much evidence stands behind it:
     RAFS reviews count one each, IMDb votes are log-scaled relative to the most
-    voted title in the catalogue, and the site average always counts as one
-    imaginary review, so titles with little data stay close to it.
+    voted title in the catalogue, and since the site-wide average is always given 
+    double the weight, search terms with a small amount of data remain close to that value.
 
     A missing rating means its source is ignored (weight 0) rather than
     treated as a rating of 0. The result always lies between the lowest and
@@ -42,8 +44,18 @@ def bayesian_score(
     """
     imdb_votes = imdb_votes if imdb_votes is not None else 0
     max_imdb_votes = max_imdb_votes if max_imdb_votes is not None else 0
-
-    imdb_popularity_share = (log10(1 + imdb_votes) / log10(1 + max_imdb_votes)) if max_imdb_votes > 0 else 0
+    denominator = log10(1 + max_imdb_votes) - log10(MIN_IMDB_VOTES)
+    if denominator <= 0:
+        imdb_popularity_share = 0
+    else:
+        imdb_popularity_share = (
+            (
+                log10(1 + imdb_votes) - log10(MIN_IMDB_VOTES)
+                if imdb_votes >= MIN_IMDB_VOTES 
+                else 0
+            )
+            / denominator
+        )
     imdb_weight = (typical_reviews * imdb_popularity_share) if imdb_rating is not None else 0
     rafs_weight = rafs_count if rafs_avg is not None else 0
     
@@ -52,9 +64,9 @@ def bayesian_score(
     site_avg = float(site_avg) if site_avg is not None else DEFAULT_SITE_AVG
 
     score = (
-        rafs_weight * rafs_avg + imdb_weight * imdb_rating + 1 * site_avg
+        rafs_weight * rafs_avg + imdb_weight * imdb_rating + PRIOR_WEIGHT * site_avg
     ) / (
-        rafs_weight + imdb_weight + 1
+        rafs_weight + imdb_weight + PRIOR_WEIGHT
     )
     return score
 
