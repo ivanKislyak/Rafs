@@ -30,6 +30,7 @@ class RegistrationEmailTests(TestCase):
             "username": "new_user",
             "password1": "strongpassword123", 
             "password2": "strongpassword123",
+            "privacy_consent": "on",
         }
 
         url = reverse('accounts:register')

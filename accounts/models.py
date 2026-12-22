@@ -61,6 +61,11 @@ class User(AbstractUser):
         default=False,
         verbose_name=_("Show spoilers by default"),
     )
+    # Set at sign-up (accounts.forms.RegisterUserForm). Empty for users who joined before consent was asked.
+    privacy_accepted_at = models.DateTimeField(null=True, blank=True, verbose_name=_("Privacy policy accepted at"))
+    privacy_policy_version = models.CharField(
+        max_length=20, null=True, blank=True, verbose_name=_("Privacy policy version"),
+    )
 
     def delete(self, using=None, keep_parents=False):
         self.is_deleted = True

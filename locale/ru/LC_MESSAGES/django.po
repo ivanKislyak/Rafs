@@ -2535,3 +2535,248 @@ msgstr "Показать все (%(total)s)"
 #: .\movies\models.py
 msgid "fill_universes does not change a universe whose source is Manual or that is hidden."
 msgstr "fill_universes не меняет вселенную с источником «Вручную» или скрытую."
+
+#: core/templates/core/privacy.html
+msgid "Privacy policy"
+msgstr "Политика конфиденциальности"
+
+#: core/templates/core/privacy.html
+msgid "What personal data RAFS collects, why, who can see it, which cookies the site uses and how to get, correct or delete your data."
+msgstr "Какие личные данные собирает RAFS и зачем, кто их видит, какие куки использует сайт и как получить, исправить или удалить свои данные."
+
+#: core/templates/core/privacy.html
+msgid "This page explains what personal data RAFS collects, why, who can see it and how to get, correct or delete it. It describes only what the site actually does."
+msgstr "Здесь рассказано, какие личные данные собирает RAFS, зачем, кто их видит и как их получить, исправить или удалить. Мы описываем только то, что сайт действительно делает."
+
+#: core/templates/core/privacy.html
+#, python-format
+msgid "Version %(version)s, %(date)s"
+msgstr "Редакция %(version)s от %(date)s"
+
+#: core/templates/core/privacy.html
+msgid "Who is responsible for your data"
+msgstr "Кто отвечает за ваши данные"
+
+#: core/templates/core/privacy.html
+#, python-format
+msgid "RAFS is a non-commercial project. Your data is processed by Ivan Kislyak, Astana, Kazakhstan. For any question about your data, write to <a href=\"mailto:%(email)s\">%(email)s</a>."
+msgstr "RAFS – некоммерческий проект. Оператор ваших данных – Иван Кисляк, Астана, Казахстан. По любым вопросам о ваших данных пишите на <a href=\"mailto:%(email)s\">%(email)s</a>."
+
+#: core/templates/core/privacy.html
+msgid "What data we collect and why"
+msgstr "Какие данные мы собираем и зачем"
+
+#: core/templates/core/privacy.html
+msgid "<strong>Profile.</strong> Only if you fill them in: a display name, “About me”, an avatar, your sex and date of birth. You can change or clear them in the profile settings at any time."
+msgstr "<strong>Профиль.</strong> Только если вы их заполните: отображаемое имя, «О себе», аватар, пол и дата рождения. Их можно изменить или очистить в настройках профиля в любой момент."
+
+#: core/templates/core/privacy.html
+msgid "<strong>Activity on the site.</strong> Reviews, ratings, replies, votes on reviews, watch statuses, playlists and saved playlists, achievements, Frames and notifications. This is what the site is made of: without it, these features do not work."
+msgstr "<strong>Действия на сайте.</strong> Рецензии, оценки, ответы, голоса за рецензии, статусы просмотра, плейлисты и сохранённые плейлисты, достижения, Кадры и уведомления. Из этого и состоит сайт: без этих данных эти функции не работают."
+
+#: core/templates/core/privacy.html
+msgid "<strong>Search history.</strong> If you are signed in, your search queries are saved so you can repeat them quickly. You can delete them in the search box."
+msgstr "<strong>История поиска.</strong> Если вы вошли в аккаунт, поисковые запросы сохраняются, чтобы их можно было быстро повторить. Удалить их можно в окне поиска."
+
+#: core/templates/core/privacy.html
+msgid "<strong>Technical data.</strong> Your IP address, to limit how often requests can be sent (for example, sign-ups, reviews and feedback) and to protect sign-in from password guessing. After a failed sign-in we keep the IP address, the username entered and the browser identification (User-Agent)."
+msgstr "<strong>Технические данные.</strong> IP-адрес – чтобы ограничивать частоту запросов (например, регистраций, рецензий и сообщений обратной связи) и защищать вход от подбора пароля. После неудачной попытки входа мы сохраняем IP-адрес, введённое имя пользователя и данные о браузере (User-Agent)."
+
+#: core/templates/core/privacy.html
+msgid "What other people can see"
+msgstr "Что видят другие люди"
+
+#: core/templates/core/privacy.html
+msgid "Anyone, even without an account, can see your username, display name, avatar, “About me”, level, Frames, the date you joined, achievements, watch statuses, public playlists, and your reviews, ratings and replies. Votes on reviews are shown only as totals."
+msgstr "Любой человек, даже без аккаунта, видит ваше имя пользователя, отображаемое имя, аватар, «О себе», уровень, Кадры, дату регистрации, достижения, статусы просмотра, публичные плейлисты, а также ваши рецензии, оценки и ответы. Голоса за рецензии показываются только общим числом."
+
+#: core/templates/core/privacy.html
+msgid "Other users cannot see your email address, sex, date of birth, private playlists, search history or feedback messages. The site administration can see them when it is needed to run the site."
+msgstr "Другие пользователи не видят ваш адрес почты, пол, дату рождения, приватные плейлисты, историю поиска и сообщения обратной связи. Администрация сайта видит их, когда это нужно для работы сайта."
+
+#: core/templates/core/privacy.html
+msgid "Cookies and browser storage"
+msgstr "Куки и хранилище браузера"
+
+#: core/templates/core/privacy.html
+msgid "RAFS has no analytics, advertising or tracking cookies. It uses only what the site needs to work:"
+msgstr "На RAFS нет аналитических, рекламных и отслеживающих куки. Используется только то, что нужно для работы сайта:"
+
+#: core/templates/core/privacy.html
+msgid "What it is for"
+msgstr "Зачем"
+
+#: core/templates/core/privacy.html
+msgid "How long it is kept"
+msgstr "Сколько хранится"
+
+#: core/templates/core/privacy.html
+msgid "Keeps you signed in"
+msgstr "Сохраняет вход в аккаунт"
+
+#: core/templates/core/privacy.html
+msgid "1 year, renewed on every visit"
+msgstr "1 год, продлевается при каждом визите"
+
+#: core/templates/core/privacy.html
+msgid "Protects forms from requests forged by other sites"
+msgstr "Защищает формы от поддельных запросов с других сайтов"
+
+#: core/templates/core/privacy.html
+msgid "1 year"
+msgstr "1 год"
+
+#: core/templates/core/privacy.html
+msgid "Remembers the language you chose"
+msgstr "Запоминает выбранный язык"
+
+#: core/templates/core/privacy.html
+msgid "Until you close the browser"
+msgstr "Пока вы не закроете браузер"
+
+#: core/templates/core/privacy.html
+msgid "Shows a one-time message after an action"
+msgstr "Показывает разовое сообщение после действия"
+
+#: core/templates/core/privacy.html
+msgid "Until the message is shown"
+msgstr "Пока сообщение не будет показано"
+
+#: core/templates/core/privacy.html
+msgid "Remembers the light or dark theme. Stored in the browser (localStorage) and never sent to the server"
+msgstr "Запоминает светлую или тёмную тему. Хранится в браузере (localStorage) и не отправляется на сервер"
+
+#: core/templates/core/privacy.html
+msgid "Until you clear the browser data"
+msgstr "Пока вы не очистите данные браузера"
+
+#: core/templates/core/privacy.html
+msgid "Who receives your data"
+msgstr "Кому передаются данные"
+
+#: core/templates/core/privacy.html
+msgid "Posters and styles are loaded from our own server, so TMDB and other services do not receive your IP address. Film data comes from TMDB and Wikidata, and we send them nothing about you. The site does not send your data anywhere else."
+msgstr "Постеры и стили загружаются с нашего сервера, поэтому TMDB и другие сервисы не получают ваш IP-адрес. Данные о фильмах приходят из TMDB и Wikidata, и мы не передаём им ничего о вас. Больше сайт никуда ваши данные не отправляет."
+
+#: core/templates/core/privacy.html
+msgid "Where and how long data is kept"
+msgstr "Где и сколько хранятся данные"
+
+#: core/templates/core/privacy.html
+msgid "Account, profile, publications and activity – until the account is deleted."
+msgstr "Аккаунт, профиль, публикации и действия на сайте – пока аккаунт не удалён."
+
+#: core/templates/core/privacy.html
+msgid "Search history – until you delete it."
+msgstr "История поиска – пока вы её не удалите."
+
+#: core/templates/core/privacy.html
+msgid "Read notifications – 90 days, then they are deleted automatically."
+msgstr "Прочитанные уведомления – 90 дней, затем удаляются автоматически."
+
+#: core/templates/core/privacy.html
+msgid "Feedback messages – until the administration deletes them."
+msgstr "Сообщения обратной связи – пока их не удалит администрация."
+
+#: core/templates/core/privacy.html
+msgid "Request counters by IP address – no more than 24 hours."
+msgstr "Счётчики запросов по IP-адресу – не дольше 24 часов."
+
+#: core/templates/core/privacy.html
+msgid "How to get, correct or delete your data"
+msgstr "Как получить, исправить или удалить свои данные"
+
+#: core/templates/core/privacy.html
+msgid "You can see and change most of your data yourself on your profile and in the profile settings: display name, username, “About me”, avatar, sex, date of birth and email address."
+msgstr "Большую часть данных вы можете посмотреть и изменить сами в профиле и в настройках профиля: отображаемое имя, имя пользователя, «О себе», аватар, пол, дату рождения и адрес почты."
+
+#: core/templates/core/privacy.html
+msgid "You can withdraw your consent to data processing at any time by writing to the same address. An account cannot work without this data, so withdrawing consent means deleting the account."
+msgstr "Отозвать согласие на обработку данных можно в любой момент, написав на тот же адрес. Без этих данных аккаунт работать не может, поэтому отзыв согласия означает удаление аккаунта."
+
+#: core/templates/core/privacy.html
+msgid "Changes to this policy"
+msgstr "Изменения политики"
+
+#: core/templates/core/privacy.html
+msgid "A new version of the policy is published on this page with a new number and date. At sign-up we record which version you accepted."
+msgstr "Новая редакция политики публикуется на этой странице с новым номером и датой. При регистрации мы записываем, какую редакцию вы приняли."
+
+#: accounts/forms.py
+msgid "To create an account, agree to the processing of your personal data"
+msgstr "Чтобы создать аккаунт, дайте согласие на обработку персональных данных"
+
+#: accounts/models.py
+msgid "Privacy policy accepted at"
+msgstr "Политика конфиденциальности принята"
+
+#: accounts/models.py
+msgid "Privacy policy version"
+msgstr "Редакция политики конфиденциальности"
+
+#: core/templates/core/privacy.html
+msgid "The site is for people aged 16 and over."
+msgstr "Сайт предназначен для людей от 16 лет."
+
+#: core/templates/core/privacy.html
+msgid "<strong>Account.</strong> When you sign up: a username, an email address and a password. The password is stored only as a hash, a one-way transformation, so nobody can read it. We also record when you joined and when you accepted this policy, and which version. This is needed to create your account and let you sign in. If you reset your password, a link is sent to the email address of your account."
+msgstr "<strong>Аккаунт.</strong> При регистрации: имя пользователя, адрес почты и пароль. Пароль хранится только в виде хеша – необратимого преобразования, поэтому прочитать его не может никто. Ещё мы записываем дату регистрации, а также когда вы приняли эту политику и какую её редакцию. Это нужно, чтобы создать аккаунт и чтобы вы могли входить на сайт. Если вы восстанавливаете пароль, ссылка для этого приходит на адрес почты вашего аккаунта."
+
+#: core/templates/core/privacy.html
+msgid "Data is kept in the database and files on the RAFS server in Astana, Kazakhstan."
+msgstr "Данные хранятся в базе данных и файлах на сервере RAFS в Астане, Казахстан."
+
+#: core/templates/core/privacy.html
+#, python-format
+msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
+msgstr "Чтобы получить копию своих данных, исправить то, что нельзя изменить самому, или удалить аккаунт и данные, напишите на <a href=\"mailto:%(email)s\">%(email)s</a> с адреса почты вашего аккаунта. Мы отвечаем в течение 15 рабочих дней."
+
+#: accounts/templates/accounts/register.html
+#, python-format
+msgid "I agree to the processing of my personal data, including its transfer outside Kazakhstan, as described in the <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">privacy policy</a>"
+msgstr "Даю согласие на обработку моих персональных данных, в том числе на их передачу за пределы Казахстана, как описано в <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">политике конфиденциальности</a>"
+
+#: core/templates/core/privacy.html
+msgid "Failed sign-in records – until 15 minutes have passed since the last failed attempt. After that, they are deleted the next time anyone signs in, fails to sign in or signs out on the site."
+msgstr "Записи о неудачных попытках входа – пока не пройдут 15 минут с последней неудачной попытки. После этого они удаляются, когда кто-либо на сайте в следующий раз входит, неудачно пытается войти или выходит из аккаунта."
+
+#: core/templates/core/privacy.html
+msgid "<strong>Server logs.</strong> The web server and the application record each request: the page address (including a search query in it), the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days, the application log for 30 days."
+msgstr "<strong>Журналы сервера.</strong> Веб-сервер и приложение записывают каждый запрос: адрес страницы (вместе с поисковым запросом, если он в адресе), страницу, с которой вы пришли (Referer), данные браузера (User-Agent) и время. Вашего IP-адреса в этих журналах нет. Журнал веб-сервера хранится 14 дней, журнал приложения – 30 дней."
+
+#: core/templates/core/privacy.html
+msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server for 30 days. The 7 most recent copies are always kept, even if they are older. Data deleted from the site stays in backups until the copies that contain it are deleted, normally within 30 days."
+msgstr "<strong>Резервные копии.</strong> Каждый день мы делаем резервную копию базы данных и загруженных файлов и храним её на том же сервере 30 дней. Последние 7 копий сохраняются всегда, даже если они старше. Данные, удалённые с сайта, остаются в резервных копиях, пока не удалятся копии, в которых они есть, – обычно в течение 30 дней."
+
+#: core/templates/core/privacy.html
+msgid "Deleting an account removes it for good together with the avatar, reviews, ratings, replies, votes, watch statuses, playlists and their covers, achievements, search history, notifications and feedback messages. Replies of other people under your reviews are deleted with the reviews. In backups the data stays longer, normally up to 30 days, until those backups are deleted."
+msgstr "Удаление аккаунта стирает его насовсем вместе с аватаром, рецензиями, оценками, ответами, голосами, статусами просмотра, плейлистами и их обложками, достижениями, историей поиска, уведомлениями и сообщениями обратной связи. Ответы других людей под вашими рецензиями удаляются вместе с рецензиями. В резервных копиях данные остаются дольше – обычно до 30 дней, пока эти копии не удалятся."
+
+#: feedback/templates/feedback/feedback.html
+#, python-format
+msgid "By sending a message, you agree to the processing of your email address and message, including outside Kazakhstan, as described in the <a href=\"%(privacy_url)s\">privacy policy</a>."
+msgstr "Отправляя сообщение, вы соглашаетесь на обработку вашего адреса почты и текста сообщения, в том числе за пределами Казахстана, как описано в <a href=\"%(privacy_url)s\">политике конфиденциальности</a>."
+
+#: core/templates/core/privacy.html
+#, python-format
+msgid "<strong>Feedback.</strong> Your message and the page it was sent from. If you are signed in, the message is linked to your account and saved with its email address; if not, we save the email address you enter. The message comes to us by email at %(email)s. We use it to answer you and to fix problems."
+msgstr "<strong>Обратная связь.</strong> Ваше сообщение и страница, с которой оно отправлено. Если вы вошли в аккаунт, сообщение связывается с ним и сохраняется вместе с адресом почты аккаунта; если нет – мы сохраняем адрес почты, который вы укажете. Сообщение приходит нам письмом на %(email)s. Это нужно, чтобы ответить вам и исправить проблему."
+
+#: core/templates/core/privacy.html
+#, python-format
+msgid "<strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers the site and protects it from attacks. Cloudflare sees your IP address and the requests your browser sends. Cloudflare also receives emails sent to %(email)s and forwards them to the operator's Gmail mailbox."
+msgstr "<strong>Cloudflare.</strong> Весь трафик к rafs.app проходит через Cloudflare, который доставляет сайт и защищает его от атак. Cloudflare видит ваш IP-адрес и запросы, которые отправляет браузер. Ещё Cloudflare принимает письма на адрес %(email)s и пересылает их в почтовый ящик оператора в Gmail."
+
+#: core/templates/core/privacy.html
+#, python-format
+msgid "<strong>Resend.</strong> Emails go through the Resend service: password reset links to the address of your account, and feedback messages to %(email)s – the message and its type, the page, your email address and, if you are signed in, your username."
+msgstr "<strong>Resend.</strong> Письма отправляются через сервис Resend: ссылки для восстановления пароля – на адрес вашего аккаунта, сообщения обратной связи – на %(email)s: текст и тип сообщения, страница, ваш адрес почты и, если вы вошли в аккаунт, имя пользователя."
+
+#: core/templates/core/privacy.html
+#, python-format
+msgid "<strong>Google (Gmail).</strong> Emails sent to %(email)s, including feedback messages from the site, arrive in the operator's Gmail mailbox, and Google stores them. This is the only way Google gets your data: the site has no Google Analytics or other Google services."
+msgstr "<strong>Google (Gmail).</strong> Письма на адрес %(email)s, в том числе сообщения обратной связи с сайта, попадают в почтовый ящик оператора в Gmail, и Google их хранит. Только так Google и получает ваши данные: Google Analytics и других сервисов Google на сайте нет."
+
+#: core/templates/core/privacy.html
+msgid "Cloudflare, Resend and Google are foreign companies, so your data may be processed outside Kazakhstan. By signing up or sending a feedback message, you agree to this as well."
+msgstr "Cloudflare, Resend и Google – иностранные компании, поэтому ваши данные могут обрабатываться за пределами Казахстана. Регистрируясь или отправляя сообщение обратной связи, вы соглашаетесь и с этим."

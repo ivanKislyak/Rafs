@@ -3,9 +3,7 @@
   place-items: center;
   min-height: calc(100vh - 110px);
   padding: 32px 12px 48px;
-  background:
-    radial-gradient(circle at 50% 0%, rgb(219 57 47 / 10%), transparent 34%),
-    var(--color-bg);
+  background: radial-gradient(circle at 50% 0%, rgb(219 57 47 / 10%), transparent 34%), var(--color-bg);
 }
 
 .register-form {
@@ -123,6 +121,45 @@
   background-color: rgb(219 57 47 / 10%);
   color: #ff9b8e;
   font-size: 0.88rem;
+}
+
+/* The card stays dark in both themes, so the consent row uses the card's colours. */
+.register-form-consent {
+  display: grid;
+  gap: 7px;
+}
+
+.register-form-consent-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  color: #d6d8dc;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.register-form-consent-row input[type="checkbox"] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--rafs-red-action);
+  cursor: pointer;
+}
+
+.register-form-consent-row input[type="checkbox"]:focus-visible {
+  outline: 3px solid var(--rafs-red-soft);
+  outline-offset: 2px;
+}
+
+.register-form-consent-row a {
+  color: var(--rafs-red-soft);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.register-form-consent-row a:hover {
+  color: #ffffff;
 }
 
 .register-form-submit {

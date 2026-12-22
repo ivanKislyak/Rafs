@@ -2547,3 +2547,307 @@ msgstr "Показати всі (%(total)s)"
 #: .\movies\models.py
 msgid "fill_universes does not change a universe whose source is Manual or that is hidden."
 msgstr "fill_universes не змінює всесвіт із джерелом «Вручну» або прихований."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Privacy policy"
+msgstr "Політика конфіденційності"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "What personal data RAFS collects, why, who can see it, which cookies the site uses and how to get, correct or delete your data."
+msgstr "Які особисті дані збирає RAFS і навіщо, хто їх бачить, які куки використовує сайт і як отримати, виправити або видалити свої дані."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "This page explains what personal data RAFS collects, why, who can see it and how to get, correct or delete it. It describes only what the site actually does."
+msgstr "Тут пояснено, які особисті дані збирає RAFS, навіщо, хто їх бачить і як їх отримати, виправити або видалити. Ми описуємо лише те, що сайт справді робить."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "Version %(version)s, %(date)s"
+msgstr "Редакція %(version)s від %(date)s"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Who is responsible for your data"
+msgstr "Хто відповідає за ваші дані"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "RAFS is a non-commercial project. Your data is processed by Ivan Kislyak, Astana, Kazakhstan. For any question about your data, write to <a href=\"mailto:%(email)s\">%(email)s</a>."
+msgstr "RAFS – некомерційний проєкт. Ваші дані обробляє Іван Кисляк, Астана, Казахстан. З будь-яких питань щодо ваших даних пишіть на <a href=\"mailto:%(email)s\">%(email)s</a>."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "What data we collect and why"
+msgstr "Які дані ми збираємо і навіщо"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Profile.</strong> Only if you fill them in: a display name, “About me”, an avatar, your sex and date of birth. You can change or clear them in the profile settings at any time."
+msgstr "<strong>Профіль.</strong> Лише якщо ви їх заповните: ім’я для показу, «Про себе», аватар, стать і дата народження. Їх можна змінити або очистити в налаштуваннях профілю будь-коли."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Activity on the site.</strong> Reviews, ratings, replies, votes on reviews, watch statuses, playlists and saved playlists, achievements, Frames and notifications. This is what the site is made of: without it, these features do not work."
+msgstr "<strong>Дії на сайті.</strong> Рецензії, оцінки, відповіді, голоси за рецензії, статуси перегляду, плейлісти та збережені плейлісти, досягнення, Кадри та сповіщення. Із цього й складається сайт: без цих даних ці функції не працюють."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Search history.</strong> If you are signed in, your search queries are saved so you can repeat them quickly. You can delete them in the search box."
+msgstr "<strong>Історія пошуку.</strong> Якщо ви увійшли в обліковий запис, пошукові запити зберігаються, щоб їх можна було швидко повторити. Видалити їх можна у вікні пошуку."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Technical data.</strong> Your IP address, to limit how often requests can be sent (for example, sign-ups, reviews and feedback) and to protect sign-in from password guessing. After a failed sign-in we keep the IP address, the username entered and the browser identification (User-Agent)."
+msgstr "<strong>Технічні дані.</strong> IP-адреса – щоб обмежувати частоту запитів (наприклад, реєстрацій, рецензій і повідомлень зворотного зв’язку) та захищати вхід від підбору пароля. Після невдалої спроби входу ми зберігаємо IP-адресу, введене ім’я користувача і дані про браузер (User-Agent)."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "What other people can see"
+msgstr "Що бачать інші люди"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Anyone, even without an account, can see your username, display name, avatar, “About me”, level, Frames, the date you joined, achievements, watch statuses, public playlists, and your reviews, ratings and replies. Votes on reviews are shown only as totals."
+msgstr "Будь-хто, навіть без облікового запису, бачить ваше ім’я користувача, ім’я для показу, аватар, «Про себе», рівень, Кадри, дату реєстрації, досягнення, статуси перегляду, публічні плейлісти, а також ваші рецензії, оцінки й відповіді. Голоси за рецензії показуються лише загальною кількістю."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Other users cannot see your email address, sex, date of birth, private playlists, search history or feedback messages. The site administration can see them when it is needed to run the site."
+msgstr "Інші користувачі не бачать вашу адресу пошти, стать, дату народження, приватні плейлісти, історію пошуку та повідомлення зворотного зв’язку. Адміністрація сайту бачить їх, коли це потрібно для роботи сайту."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Cookies and browser storage"
+msgstr "Куки та сховище браузера"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "RAFS has no analytics, advertising or tracking cookies. It uses only what the site needs to work:"
+msgstr "На RAFS немає аналітичних, рекламних і відстежувальних куки. Використовується лише те, що потрібно для роботи сайту:"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "What it is for"
+msgstr "Навіщо"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "How long it is kept"
+msgstr "Скільки зберігається"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Keeps you signed in"
+msgstr "Зберігає вхід в обліковий запис"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "1 year, renewed on every visit"
+msgstr "1 рік, подовжується з кожним візитом"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Protects forms from requests forged by other sites"
+msgstr "Захищає форми від підроблених запитів з інших сайтів"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "1 year"
+msgstr "1 рік"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Remembers the language you chose"
+msgstr "Запам’ятовує вибрану мову"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Until you close the browser"
+msgstr "Доки ви не закриєте браузер"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Shows a one-time message after an action"
+msgstr "Показує одноразове повідомлення після дії"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Until the message is shown"
+msgstr "Доки повідомлення не буде показано"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Remembers the light or dark theme. Stored in the browser (localStorage) and never sent to the server"
+msgstr "Запам’ятовує світлу або темну тему. Зберігається в браузері (localStorage) і не надсилається на сервер"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Until you clear the browser data"
+msgstr "Доки ви не очистите дані браузера"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Who receives your data"
+msgstr "Кому передаються дані"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Posters and styles are loaded from our own server, so TMDB and other services do not receive your IP address. Film data comes from TMDB and Wikidata, and we send them nothing about you. The site does not send your data anywhere else."
+msgstr "Постери та стилі завантажуються з нашого сервера, тому TMDB та інші сервіси не отримують вашу IP-адресу. Дані про фільми надходять із TMDB і Wikidata, і ми не передаємо їм нічого про вас. Більше сайт нікуди ваші дані не надсилає."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Where and how long data is kept"
+msgstr "Де і скільки зберігаються дані"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Account, profile, publications and activity – until the account is deleted."
+msgstr "Обліковий запис, профіль, публікації та дії на сайті – доки обліковий запис не видалено."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Search history – until you delete it."
+msgstr "Історія пошуку – доки ви її не видалите."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Read notifications – 90 days, then they are deleted automatically."
+msgstr "Прочитані сповіщення – 90 днів, потім видаляються автоматично."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Feedback messages – until the administration deletes them."
+msgstr "Повідомлення зворотного зв’язку – доки їх не видалить адміністрація."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Request counters by IP address – no more than 24 hours."
+msgstr "Лічильники запитів за IP-адресою – не довше 24 годин."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "How to get, correct or delete your data"
+msgstr "Як отримати, виправити або видалити свої дані"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "You can see and change most of your data yourself on your profile and in the profile settings: display name, username, “About me”, avatar, sex, date of birth and email address."
+msgstr "Більшість даних ви можете переглянути й змінити самі в профілі та в налаштуваннях профілю: ім’я для показу, ім’я користувача, «Про себе», аватар, стать, дату народження й адресу пошти."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "You can withdraw your consent to data processing at any time by writing to the same address. An account cannot work without this data, so withdrawing consent means deleting the account."
+msgstr "Відкликати згоду на обробку даних можна будь-коли, написавши на ту саму адресу. Без цих даних обліковий запис працювати не може, тому відкликання згоди означає видалення облікового запису."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Changes to this policy"
+msgstr "Зміни політики"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "A new version of the policy is published on this page with a new number and date. At sign-up we record which version you accepted."
+msgstr "Нова редакція політики публікується на цій сторінці з новим номером і датою. Під час реєстрації ми записуємо, яку редакцію ви прийняли."
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/forms.py
+msgid "To create an account, agree to the processing of your personal data"
+msgstr "Щоб створити обліковий запис, дайте згоду на обробку персональних даних"
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/models.py
+msgid "Privacy policy accepted at"
+msgstr "Політику конфіденційності прийнято"
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/models.py
+msgid "Privacy policy version"
+msgstr "Редакція політики конфіденційності"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "The site is for people aged 16 and over."
+msgstr "Сайт призначений для людей від 16 років."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Account.</strong> When you sign up: a username, an email address and a password. The password is stored only as a hash, a one-way transformation, so nobody can read it. We also record when you joined and when you accepted this policy, and which version. This is needed to create your account and let you sign in. If you reset your password, a link is sent to the email address of your account."
+msgstr "<strong>Обліковий запис.</strong> Під час реєстрації: ім’я користувача, адреса пошти й пароль. Пароль зберігається лише у вигляді хешу – незворотного перетворення, тож прочитати його не може ніхто. Ще ми записуємо дату реєстрації, а також коли ви прийняли цю політику і яку її редакцію. Це потрібно, щоб створити обліковий запис і щоб ви могли входити на сайт. Якщо ви відновлюєте пароль, посилання для цього надходить на адресу пошти вашого облікового запису."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Data is kept in the database and files on the RAFS server in Astana, Kazakhstan."
+msgstr "Дані зберігаються в базі даних і файлах на сервері RAFS в Астані, Казахстан."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
+msgstr "Щоб отримати копію своїх даних, виправити те, що не можна змінити самому, або видалити обліковий запис і дані, напишіть на <a href=\"mailto:%(email)s\">%(email)s</a> з адреси пошти вашого облікового запису. Ми відповідаємо протягом 15 робочих днів."
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/templates/accounts/register.html
+#, python-format
+msgid "I agree to the processing of my personal data, including its transfer outside Kazakhstan, as described in the <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">privacy policy</a>"
+msgstr "Я погоджуюся на обробку моїх персональних даних, зокрема на їх передачу за межі Казахстану, як описано в <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">політиці конфіденційності</a>"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Failed sign-in records – until 15 minutes have passed since the last failed attempt. After that, they are deleted the next time anyone signs in, fails to sign in or signs out on the site."
+msgstr "Записи про невдалі спроби входу – доки не минуть 15 хвилин з останньої невдалої спроби. Після цього вони видаляються, коли будь-хто на сайті наступного разу входить, невдало намагається увійти або виходить з облікового запису."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Server logs.</strong> The web server and the application record each request: the page address (including a search query in it), the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days, the application log for 30 days."
+msgstr "<strong>Журнали сервера.</strong> Вебсервер і застосунок записують кожен запит: адресу сторінки (разом із пошуковим запитом, якщо він в адресі), сторінку, з якої ви прийшли (Referer), дані браузера (User-Agent) і час. Вашої IP-адреси в цих журналах немає. Журнал вебсервера зберігається 14 днів, журнал застосунку – 30 днів."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server for 30 days. The 7 most recent copies are always kept, even if they are older. Data deleted from the site stays in backups until the copies that contain it are deleted, normally within 30 days."
+msgstr "<strong>Резервні копії.</strong> Щодня ми робимо резервну копію бази даних і завантажених файлів і зберігаємо її на тому самому сервері 30 днів. Останні 7 копій зберігаються завжди, навіть якщо вони старші. Дані, видалені із сайту, залишаються в резервних копіях, доки не буде видалено копії, у яких вони є, – зазвичай протягом 30 днів."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Deleting an account removes it for good together with the avatar, reviews, ratings, replies, votes, watch statuses, playlists and their covers, achievements, search history, notifications and feedback messages. Replies of other people under your reviews are deleted with the reviews. In backups the data stays longer, normally up to 30 days, until those backups are deleted."
+msgstr "Видалення облікового запису стирає його назавжди разом з аватаром, рецензіями, оцінками, відповідями, голосами, статусами перегляду, плейлістами та їхніми обкладинками, досягненнями, історією пошуку, сповіщеннями й повідомленнями зворотного зв’язку. Відповіді інших людей під вашими рецензіями видаляються разом із рецензіями. У резервних копіях дані залишаються довше – зазвичай до 30 днів, доки ці копії не буде видалено."
+
+# DRAFT: to be checked by a native speaker.
+#: feedback/templates/feedback/feedback.html
+#, python-format
+msgid "By sending a message, you agree to the processing of your email address and message, including outside Kazakhstan, as described in the <a href=\"%(privacy_url)s\">privacy policy</a>."
+msgstr "Надсилаючи повідомлення, ви погоджуєтеся на обробку вашої адреси пошти й тексту повідомлення, зокрема за межами Казахстану, як описано в <a href=\"%(privacy_url)s\">політиці конфіденційності</a>."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "<strong>Feedback.</strong> Your message and the page it was sent from. If you are signed in, the message is linked to your account and saved with its email address; if not, we save the email address you enter. The message comes to us by email at %(email)s. We use it to answer you and to fix problems."
+msgstr "<strong>Зворотний зв’язок.</strong> Ваше повідомлення і сторінка, з якої його надіслано. Якщо ви увійшли в обліковий запис, повідомлення пов’язується з ним і зберігається разом з адресою пошти облікового запису; якщо ні – ми зберігаємо адресу пошти, яку ви вкажете. Повідомлення надходить нам листом на %(email)s. Це потрібно, щоб відповісти вам і виправити проблему."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "<strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers the site and protects it from attacks. Cloudflare sees your IP address and the requests your browser sends. Cloudflare also receives emails sent to %(email)s and forwards them to the operator's Gmail mailbox."
+msgstr "<strong>Cloudflare.</strong> Увесь трафік до rafs.app проходить через Cloudflare, який доставляє сайт і захищає його від атак. Cloudflare бачить вашу IP-адресу і запити, які надсилає браузер. Також Cloudflare приймає листи на адресу %(email)s і пересилає їх у поштову скриньку оператора в Gmail."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "<strong>Resend.</strong> Emails go through the Resend service: password reset links to the address of your account, and feedback messages to %(email)s – the message and its type, the page, your email address and, if you are signed in, your username."
+msgstr "<strong>Resend.</strong> Листи надсилаються через сервіс Resend: посилання для відновлення пароля – на адресу вашого облікового запису, повідомлення зворотного зв’язку – на %(email)s: текст і тип повідомлення, сторінка, ваша адреса пошти та, якщо ви увійшли в обліковий запис, ім’я користувача."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "<strong>Google (Gmail).</strong> Emails sent to %(email)s, including feedback messages from the site, arrive in the operator's Gmail mailbox, and Google stores them. This is the only way Google gets your data: the site has no Google Analytics or other Google services."
+msgstr "<strong>Google (Gmail).</strong> Листи на адресу %(email)s, зокрема повідомлення зворотного зв’язку із сайту, потрапляють у поштову скриньку оператора в Gmail, і Google їх зберігає. Лише так Google і отримує ваші дані: Google Analytics та інших сервісів Google на сайті немає."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Cloudflare, Resend and Google are foreign companies, so your data may be processed outside Kazakhstan. By signing up or sending a feedback message, you agree to this as well."
+msgstr "Cloudflare, Resend і Google – іноземні компанії, тому ваші дані можуть оброблятися за межами Казахстану. Реєструючись або надсилаючи повідомлення зворотного зв’язку, ви погоджуєтеся і з цим."

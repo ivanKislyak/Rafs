@@ -229,7 +229,8 @@ class PublicSEOTests(TestCase):
         ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         locations = [node.text for node in root.findall("s:url/s:loc", ns)]
         expected = {PUBLIC_ORIGIN + reverse(name) for name in
-                    ("core:home", "core:about", "movies:catalog", "movies:show_reviews", "core:community_guidelines")}
+                    ("core:home", "core:about", "movies:catalog", "movies:show_reviews", "core:community_guidelines",
+                     "core:privacy")}
         expected.update(PUBLIC_ORIGIN + reverse("movies:detail", args=[pk]) for pk in Movie.objects.values_list("pk", flat=True))
         self.assertEqual(set(locations), expected)
         self.assertEqual(len(locations), len(expected))

@@ -83,6 +83,7 @@
 .catalog-category-footer,
 .about-site-footer,
 .community-guidelines-footer,
+.privacy-footer,
 .bottom-related-info {
   color: var(--color-text);
   text-decoration: none;
@@ -91,6 +92,7 @@
 .catalog-category-footer:hover,
 .about-site-footer:hover,
 .community-guidelines-footer:hover,
+.privacy-footer:hover,
 .bottom-related-info:hover {
   color: var(--color-accent);
 }

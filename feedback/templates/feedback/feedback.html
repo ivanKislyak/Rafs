@@ -33,6 +33,14 @@
                                inputmode="email"
                                aria-describedby="feedback-email-hint feedback-email-error">
                         <p class="feedback-hint" id="feedback-email-hint">{% translate "We will reply to this address" %}</p>
+                        <p class="feedback-hint feedback-privacy">
+                            {% url 'core:privacy' as privacy_url %}
+                            {% blocktranslate trimmed %}
+                                By sending a message, you agree to the processing of your email address and message,
+                                including outside Kazakhstan, as described in the
+                                <a href="{{ privacy_url }}">privacy policy</a>.
+                            {% endblocktranslate %}
+                        </p>
                         <p class="feedback-error" id="feedback-email-error" data-field-error="email" hidden></p>
                     </div>
                 {% endif %}
