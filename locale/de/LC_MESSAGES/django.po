@@ -2696,11 +2696,6 @@ msgstr "Wer deine Daten erhält"
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers the site and protects it from attacks. Cloudflare sees your IP address and the requests your browser sends."
-msgstr "<strong>Cloudflare.</strong> Der gesamte Datenverkehr zu rafs.app läuft über Cloudflare, das die Website ausliefert und vor Angriffen schützt. Cloudflare sieht deine IP-Adresse und die Anfragen, die dein Browser sendet."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
 msgid "Posters and styles are loaded from our own server, so TMDB and other services do not receive your IP address. Film data comes from TMDB and Wikidata, and we send them nothing about you. The site does not send your data anywhere else."
 msgstr "Poster und Stylesheets werden von unserem eigenen Server geladen, daher erhalten TMDB und andere Dienste deine IP-Adresse nicht. Filmdaten stammen von TMDB und Wikidata, und wir senden ihnen nichts über dich. Die Website sendet deine Daten sonst nirgendwohin."
 
@@ -2728,11 +2723,6 @@ msgstr "Gelesene Benachrichtigungen – 90 Tage, danach werden sie automatisch g
 #: core/templates/core/privacy.html
 msgid "Feedback messages – until the administration deletes them."
 msgstr "Feedback-Nachrichten – bis die Administration sie löscht."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "Failed sign-in records – they are deleted after the 15-minute lockout period has passed."
-msgstr "Einträge zu fehlgeschlagenen Anmeldungen – sie werden gelöscht, wenn die 15-minütige Sperrfrist abgelaufen ist."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
@@ -2780,12 +2770,6 @@ msgid "Privacy policy version"
 msgstr "Fassung der Datenschutzerklärung"
 
 # DRAFT: to be checked by a native speaker.
-#: accounts/templates/accounts/register.html
-#, python-format
-msgid "I agree to the processing of my personal data as described in the <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">privacy policy</a>"
-msgstr "Ich willige in die Verarbeitung meiner personenbezogenen Daten ein, wie in der <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">Datenschutzerklärung</a> beschrieben"
-
-# DRAFT: to be checked by a native speaker.
 #: feedback/templates/feedback/feedback.html
 #, python-format
 msgid "We use your address and message only to answer you. See the <a href=\"%(privacy_url)s\">privacy policy</a>."
@@ -2813,21 +2797,43 @@ msgstr "Die Daten werden in der Datenbank und in Dateien auf dem RAFS-Server in 
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Server logs.</strong> The web server and the application record each request: the page address (including a search query in it), the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days. The application log has no fixed period: old entries are removed only when it reaches its size limit."
-msgstr "<strong>Serverprotokolle.</strong> Der Webserver und die Anwendung protokollieren jede Anfrage: die Seitenadresse (einschließlich einer darin enthaltenen Suchanfrage), die Seite, von der du kommst (Referer), die Browserkennung (User-Agent) und die Uhrzeit. Deine IP-Adresse steht nicht in diesen Protokollen. Das Webserver-Protokoll wird 14 Tage aufbewahrt. Das Anwendungsprotokoll hat keine feste Frist: Alte Einträge werden erst gelöscht, wenn es seine Größengrenze erreicht."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server. Old backups are not deleted automatically yet, so data deleted from the site stays in earlier backups until those backups are deleted."
-msgstr "<strong>Sicherungskopien.</strong> Jeden Tag erstellen wir eine Sicherungskopie der Datenbank und der hochgeladenen Dateien und bewahren sie auf demselben Server auf. Alte Sicherungen werden derzeit nicht automatisch gelöscht, daher bleiben von der Website gelöschte Daten in früheren Sicherungen, bis diese gelöscht werden."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
 #, python-format
 msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
 msgstr "Um eine Kopie deiner Daten zu erhalten, zu berichtigen, was du nicht selbst ändern kannst, oder dein Konto und deine Daten zu löschen, schreib von der E-Mail-Adresse deines Kontos an <a href=\"mailto:%(email)s\">%(email)s</a>. Wir antworten innerhalb von 15 Arbeitstagen."
 
 # DRAFT: to be checked by a native speaker.
+#: accounts/templates/accounts/register.html
+#, python-format
+msgid "I agree to the processing of my personal data, including its transfer outside Kazakhstan, as described in the <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">privacy policy</a>"
+msgstr "Ich willige in die Verarbeitung meiner personenbezogenen Daten ein, einschließlich ihrer Übermittlung außerhalb Kasachstans, wie in der <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">Datenschutzerklärung</a> beschrieben"
+
+# DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "Deleting an account removes it for good together with the avatar, reviews, ratings, replies, votes, watch statuses, playlists and their covers, achievements, search history, notifications and feedback messages. Replies of other people under your reviews are deleted with the reviews. Copies in backups disappear later, together with the old backups."
-msgstr "Beim Löschen eines Kontos wird es endgültig entfernt, zusammen mit Avatar, Rezensionen, Bewertungen, Antworten, Stimmen, Wiedergabestatus, Wiedergabelisten und ihren Covern, Erfolgen, Suchverlauf, Benachrichtigungen und Feedback-Nachrichten. Antworten anderer Personen unter deinen Rezensionen werden mit den Rezensionen gelöscht. Kopien in Sicherungen verschwinden später, zusammen mit den alten Sicherungen."
+#, python-format
+msgid "<strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers the site and protects it from attacks. Cloudflare sees your IP address and the requests your browser sends. Cloudflare also receives emails sent to %(email)s and forwards them to the operator's mailbox."
+msgstr "<strong>Cloudflare.</strong> Der gesamte Datenverkehr zu rafs.app läuft über Cloudflare, das die Website ausliefert und vor Angriffen schützt. Cloudflare sieht deine IP-Adresse und die Anfragen, die dein Browser sendet. Außerdem nimmt Cloudflare E-Mails an %(email)s entgegen und leitet sie an das Postfach des Verantwortlichen weiter."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Cloudflare and Resend are foreign companies, so your data may be processed outside Kazakhstan. By signing up, you agree to this as well."
+msgstr "Cloudflare und Resend sind ausländische Unternehmen, daher können deine Daten außerhalb Kasachstans verarbeitet werden. Mit der Registrierung stimmst du auch dem zu."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Failed sign-in records – until 15 minutes have passed since the last failed attempt. After that, they are deleted the next time anyone signs in, fails to sign in or signs out on the site."
+msgstr "Einträge zu fehlgeschlagenen Anmeldungen – bis 15 Minuten seit dem letzten fehlgeschlagenen Versuch vergangen sind. Danach werden sie gelöscht, sobald sich das nächste Mal irgendjemand auf der Website anmeldet, erfolglos anzumelden versucht oder abmeldet."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Server logs.</strong> The web server and the application record each request: the page address (including a search query in it), the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days, the application log for 30 days."
+msgstr "<strong>Serverprotokolle.</strong> Der Webserver und die Anwendung protokollieren jede Anfrage: die Seitenadresse (einschließlich einer darin enthaltenen Suchanfrage), die Seite, von der du kommst (Referer), die Browserkennung (User-Agent) und die Uhrzeit. Deine IP-Adresse steht nicht in diesen Protokollen. Das Webserver-Protokoll wird 14 Tage aufbewahrt, das Anwendungsprotokoll 30 Tage."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server for 30 days. The 7 most recent copies are always kept, even if they are older. Data deleted from the site stays in backups until the copies that contain it are deleted, normally within 30 days."
+msgstr "<strong>Sicherungskopien.</strong> Jeden Tag erstellen wir eine Sicherungskopie der Datenbank und der hochgeladenen Dateien und bewahren sie 30 Tage auf demselben Server auf. Die 7 neuesten Kopien werden immer behalten, auch wenn sie älter sind. Von der Website gelöschte Daten bleiben in Sicherungen, bis die Kopien, die sie enthalten, gelöscht werden, in der Regel innerhalb von 30 Tagen."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Deleting an account removes it for good together with the avatar, reviews, ratings, replies, votes, watch statuses, playlists and their covers, achievements, search history, notifications and feedback messages. Replies of other people under your reviews are deleted with the reviews. In backups the data stays longer, normally up to 30 days, until those backups are deleted."
+msgstr "Beim Löschen eines Kontos wird es endgültig entfernt, zusammen mit Avatar, Rezensionen, Bewertungen, Antworten, Stimmen, Wiedergabestatus, Wiedergabelisten und ihren Covern, Erfolgen, Suchverlauf, Benachrichtigungen und Feedback-Nachrichten. Antworten anderer Personen unter deinen Rezensionen werden mit den Rezensionen gelöscht. In Sicherungen bleiben die Daten länger, in der Regel bis zu 30 Tage, bis diese Sicherungen gelöscht werden."

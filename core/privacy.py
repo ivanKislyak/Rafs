@@ -8,4 +8,4 @@ from datetime import date
 
 POLICY_VERSION = "1.0"
 POLICY_DATE = date(2026, 12, 22)
-CONTACT_EMAIL = "kisliak.ivan.s@gmail.com"
+CONTACT_EMAIL = "hello@rafs.app"

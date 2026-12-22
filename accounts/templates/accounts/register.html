@@ -26,7 +26,8 @@
                             <label for="{{ field.id_for_label }}">
                                 {% url 'core:privacy' as privacy_url %}
                                 {% blocktranslate trimmed %}
-                                    I agree to the processing of my personal data as described in the
+                                    I agree to the processing of my personal data, including its transfer outside
+                                    Kazakhstan, as described in the
                                     <a href="{{ privacy_url }}" target="_blank" rel="noopener">privacy policy</a>
                                 {% endblocktranslate %}
                             </label>

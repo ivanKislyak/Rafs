@@ -76,8 +76,10 @@ class PrivacyPageTests(TestCase):
         russian = self.get("ru")
         for text in ("Сайт предназначен для людей от 16 лет.", "на сервере RAFS в Астане, Казахстан",
                      "Журнал веб-сервера хранится 14 дней", "Вашего IP-адреса в этих журналах нет",
-                     "Старые копии пока не удаляются автоматически", "в течение 15 рабочих дней",
-                     "исчезают вместе со старыми копиями", "ссылки для восстановления пароля"):
+                     "журнал приложения – 30 дней", "храним её на том же сервере 30 дней",
+                     "Последние 7 копий сохраняются всегда", "в течение 15 рабочих дней",
+                     "обычно до 30 дней, пока эти копии не удалятся", "ссылки для восстановления пароля",
+                     "могут обрабатываться за пределами Казахстана", "принимает письма на адрес hello@rafs.app"):
             self.assertIn(text, russian)
         # The page promises password reset by email and deletion on request: both must exist.
         self.assertEqual(reverse("password_reset"), "/accounts/password_reset/")
@@ -97,6 +99,11 @@ class PrivacyPageTests(TestCase):
         self.assertEqual(settings.LANGUAGE_COOKIE_NAME, "django_language")
         self.assertIsNone(settings.LANGUAGE_COOKIE_AGE)  # a browser-session cookie
         self.assertEqual(settings.AXES_COOLOFF_TIME, timedelta(minutes=15))
+        # Expired failed sign-ins are deleted by the database handler on the next sign-in, failure or sign-out,
+        # not by a timer (that would be AXES_USE_ATTEMPT_EXPIRATION): the page says exactly this.
+        self.assertEqual(settings.AXES_HANDLER, "axes.handlers.database.AxesDatabaseHandler")
+        self.assertFalse(settings.AXES_USE_ATTEMPT_EXPIRATION)
+        self.assertEqual(CONTACT_EMAIL, settings.FEEDBACK_EMAIL)
         self.assertEqual(inspect.signature(cleanup_read_notifications).parameters["days"].default, 90)
         theme_js = finders.find("js/theme.js")
         with open(theme_js, encoding="utf-8") as stream:
@@ -121,6 +128,8 @@ class SignUpConsentTests(TestCase):
         html = self.client.get(self.URL).content.decode()
         self.assertInHTML('<input type="checkbox" name="privacy_consent" id="id_privacy_consent" required>', html)
         self.assertIn(f'href="{reverse("core:privacy")}"', html)
+        russian = self.client.get(self.URL, HTTP_ACCEPT_LANGUAGE="ru").content.decode()
+        self.assertIn("в том числе на их передачу за пределы Казахстана", russian)
 
     def test_sign_up_without_consent_is_refused_on_the_server(self):
         for payload in (self.payload(), self.payload(privacy_consent="")):

@@ -164,10 +164,11 @@
             <h2 id="privacy-recipients">{% translate "Who receives your data" %}</h2>
             <ul>
                 <li>
-                    {% blocktranslate trimmed %}
+                    {% blocktranslate trimmed with email=contact_email %}
                         <strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers
                         the site and protects it from attacks. Cloudflare sees your IP address and the requests your
-                        browser sends.
+                        browser sends. Cloudflare also receives emails sent to {{ email }} and forwards them to the
+                        operator's mailbox.
                     {% endblocktranslate %}
                 </li>
                 <li>
@@ -178,6 +179,12 @@
                     {% endblocktranslate %}
                 </li>
             </ul>
+            <p>
+                {% blocktranslate trimmed %}
+                    Cloudflare and Resend are foreign companies, so your data may be processed outside Kazakhstan. By
+                    signing up, you agree to this as well.
+                {% endblocktranslate %}
+            </p>
             <p>
                 {% blocktranslate trimmed %}
                     Posters and styles are loaded from our own server, so TMDB and other services do not receive your
@@ -204,7 +211,9 @@
                 <li>{% translate "Feedback messages – until the administration deletes them." %}</li>
                 <li>
                     {% blocktranslate trimmed %}
-                        Failed sign-in records – they are deleted after the 15-minute lockout period has passed.
+                        Failed sign-in records – until 15 minutes have passed since the last failed attempt. After
+                        that, they are deleted the next time anyone signs in, fails to sign in or signs out on the
+                        site.
                     {% endblocktranslate %}
                 </li>
                 <li>{% translate "Request counters by IP address – no more than 24 hours." %}</li>
@@ -214,15 +223,15 @@
                     <strong>Server logs.</strong> The web server and the application record each request: the page
                     address (including a search query in it), the page you came from (Referer), the browser
                     identification (User-Agent) and the time. Your IP address is not in these logs. The web server
-                    log is kept for 14 days. The application log has no fixed period: old entries are removed only
-                    when it reaches its size limit.
+                    log is kept for 14 days, the application log for 30 days.
                 {% endblocktranslate %}
             </p>
             <p>
                 {% blocktranslate trimmed %}
                     <strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files
-                    and keep it on the same server. Old backups are not deleted automatically yet, so data deleted from
-                    the site stays in earlier backups until those backups are deleted.
+                    and keep it on the same server for 30 days. The 7 most recent copies are always kept, even if they
+                    are older. Data deleted from the site stays in backups until the copies that contain it are
+                    deleted, normally within 30 days.
                 {% endblocktranslate %}
             </p>
         </section>
@@ -245,8 +254,8 @@
                 {% blocktranslate trimmed %}
                     Deleting an account removes it for good together with the avatar, reviews, ratings, replies,
                     votes, watch statuses, playlists and their covers, achievements, search history, notifications
-                    and feedback messages. Replies of other people under your reviews are deleted with the reviews. Copies in
-                    backups disappear later, together with the old backups.
+                    and feedback messages. Replies of other people under your reviews are deleted with the reviews.
+                    In backups the data stays longer, normally up to 30 days, until those backups are deleted.
                 {% endblocktranslate %}
             </p>
             <p>

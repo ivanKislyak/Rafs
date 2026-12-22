@@ -2702,11 +2702,6 @@ msgstr "Кому передаються дані"
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers the site and protects it from attacks. Cloudflare sees your IP address and the requests your browser sends."
-msgstr "<strong>Cloudflare.</strong> Увесь трафік до rafs.app проходить через Cloudflare, який доставляє сайт і захищає його від атак. Cloudflare бачить вашу IP-адресу і запити, які надсилає браузер."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
 msgid "Posters and styles are loaded from our own server, so TMDB and other services do not receive your IP address. Film data comes from TMDB and Wikidata, and we send them nothing about you. The site does not send your data anywhere else."
 msgstr "Постери та стилі завантажуються з нашого сервера, тому TMDB та інші сервіси не отримують вашу IP-адресу. Дані про фільми надходять із TMDB і Wikidata, і ми не передаємо їм нічого про вас. Більше сайт нікуди ваші дані не надсилає."
 
@@ -2734,11 +2729,6 @@ msgstr "Прочитані сповіщення – 90 днів, потім ви
 #: core/templates/core/privacy.html
 msgid "Feedback messages – until the administration deletes them."
 msgstr "Повідомлення зворотного зв’язку – доки їх не видалить адміністрація."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "Failed sign-in records – they are deleted after the 15-minute lockout period has passed."
-msgstr "Записи про невдалі спроби входу – видаляються, коли минуть 15 хвилин блокування."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
@@ -2786,12 +2776,6 @@ msgid "Privacy policy version"
 msgstr "Редакція політики конфіденційності"
 
 # DRAFT: to be checked by a native speaker.
-#: accounts/templates/accounts/register.html
-#, python-format
-msgid "I agree to the processing of my personal data as described in the <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">privacy policy</a>"
-msgstr "Я погоджуюся на обробку моїх персональних даних, як описано в <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">політиці конфіденційності</a>"
-
-# DRAFT: to be checked by a native speaker.
 #: feedback/templates/feedback/feedback.html
 #, python-format
 msgid "We use your address and message only to answer you. See the <a href=\"%(privacy_url)s\">privacy policy</a>."
@@ -2819,21 +2803,43 @@ msgstr "Дані зберігаються в базі даних і файлах
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Server logs.</strong> The web server and the application record each request: the page address (including a search query in it), the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days. The application log has no fixed period: old entries are removed only when it reaches its size limit."
-msgstr "<strong>Журнали сервера.</strong> Вебсервер і застосунок записують кожен запит: адресу сторінки (разом із пошуковим запитом, якщо він в адресі), сторінку, з якої ви прийшли (Referer), дані браузера (User-Agent) і час. Вашої IP-адреси в цих журналах немає. Журнал вебсервера зберігається 14 днів. Журнал застосунку не має фіксованого строку: старі записи видаляються, лише коли він досягає граничного розміру."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server. Old backups are not deleted automatically yet, so data deleted from the site stays in earlier backups until those backups are deleted."
-msgstr "<strong>Резервні копії.</strong> Щодня ми робимо резервну копію бази даних і завантажених файлів і зберігаємо її на тому самому сервері. Старі копії поки не видаляються автоматично, тому дані, видалені із сайту, залишаються в раніших копіях, доки ці копії не буде видалено."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
 #, python-format
 msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
 msgstr "Щоб отримати копію своїх даних, виправити те, що не можна змінити самому, або видалити обліковий запис і дані, напишіть на <a href=\"mailto:%(email)s\">%(email)s</a> з адреси пошти вашого облікового запису. Ми відповідаємо протягом 15 робочих днів."
 
 # DRAFT: to be checked by a native speaker.
+#: accounts/templates/accounts/register.html
+#, python-format
+msgid "I agree to the processing of my personal data, including its transfer outside Kazakhstan, as described in the <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">privacy policy</a>"
+msgstr "Я погоджуюся на обробку моїх персональних даних, зокрема на їх передачу за межі Казахстану, як описано в <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">політиці конфіденційності</a>"
+
+# DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "Deleting an account removes it for good together with the avatar, reviews, ratings, replies, votes, watch statuses, playlists and their covers, achievements, search history, notifications and feedback messages. Replies of other people under your reviews are deleted with the reviews. Copies in backups disappear later, together with the old backups."
-msgstr "Видалення облікового запису стирає його назавжди разом з аватаром, рецензіями, оцінками, відповідями, голосами, статусами перегляду, плейлістами та їхніми обкладинками, досягненнями, історією пошуку, сповіщеннями й повідомленнями зворотного зв’язку. Відповіді інших людей під вашими рецензіями видаляються разом із рецензіями. Копії в резервних копіях зникають пізніше, разом зі старими резервними копіями."
+#, python-format
+msgid "<strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers the site and protects it from attacks. Cloudflare sees your IP address and the requests your browser sends. Cloudflare also receives emails sent to %(email)s and forwards them to the operator's mailbox."
+msgstr "<strong>Cloudflare.</strong> Увесь трафік до rafs.app проходить через Cloudflare, який доставляє сайт і захищає його від атак. Cloudflare бачить вашу IP-адресу і запити, які надсилає браузер. Також Cloudflare приймає листи на адресу %(email)s і пересилає їх у поштову скриньку оператора."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Cloudflare and Resend are foreign companies, so your data may be processed outside Kazakhstan. By signing up, you agree to this as well."
+msgstr "Cloudflare і Resend – іноземні компанії, тому ваші дані можуть оброблятися за межами Казахстану. Реєструючись, ви погоджуєтеся і з цим."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Failed sign-in records – until 15 minutes have passed since the last failed attempt. After that, they are deleted the next time anyone signs in, fails to sign in or signs out on the site."
+msgstr "Записи про невдалі спроби входу – доки не минуть 15 хвилин з останньої невдалої спроби. Після цього вони видаляються, коли будь-хто на сайті наступного разу входить, невдало намагається увійти або виходить з облікового запису."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Server logs.</strong> The web server and the application record each request: the page address (including a search query in it), the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days, the application log for 30 days."
+msgstr "<strong>Журнали сервера.</strong> Вебсервер і застосунок записують кожен запит: адресу сторінки (разом із пошуковим запитом, якщо він в адресі), сторінку, з якої ви прийшли (Referer), дані браузера (User-Agent) і час. Вашої IP-адреси в цих журналах немає. Журнал вебсервера зберігається 14 днів, журнал застосунку – 30 днів."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server for 30 days. The 7 most recent copies are always kept, even if they are older. Data deleted from the site stays in backups until the copies that contain it are deleted, normally within 30 days."
+msgstr "<strong>Резервні копії.</strong> Щодня ми робимо резервну копію бази даних і завантажених файлів і зберігаємо її на тому самому сервері 30 днів. Останні 7 копій зберігаються завжди, навіть якщо вони старші. Дані, видалені із сайту, залишаються в резервних копіях, доки не буде видалено копії, у яких вони є, – зазвичай протягом 30 днів."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Deleting an account removes it for good together with the avatar, reviews, ratings, replies, votes, watch statuses, playlists and their covers, achievements, search history, notifications and feedback messages. Replies of other people under your reviews are deleted with the reviews. In backups the data stays longer, normally up to 30 days, until those backups are deleted."
+msgstr "Видалення облікового запису стирає його назавжди разом з аватаром, рецензіями, оцінками, відповідями, голосами, статусами перегляду, плейлістами та їхніми обкладинками, досягненнями, історією пошуку, сповіщеннями й повідомленнями зворотного зв’язку. Відповіді інших людей під вашими рецензіями видаляються разом із рецензіями. У резервних копіях дані залишаються довше – зазвичай до 30 днів, доки ці копії не буде видалено."
