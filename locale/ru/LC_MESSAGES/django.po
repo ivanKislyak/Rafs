@@ -2567,10 +2567,6 @@ msgid "What data we collect and why"
 msgstr "Какие данные мы собираем и зачем"
 
 #: core/templates/core/privacy.html
-msgid "<strong>Account.</strong> When you sign up: a username, an email address and a password. The password is stored only as a hash, a one-way transformation, so nobody can read it. We also record when you joined and when you accepted this policy, and which version. This is needed to create your account and let you sign in."
-msgstr "<strong>Аккаунт.</strong> При регистрации: имя пользователя, адрес почты и пароль. Пароль хранится только в виде хеша – необратимого преобразования, поэтому прочитать его не может никто. Ещё мы записываем дату регистрации, а также когда вы приняли эту политику и какую её редакцию. Это нужно, чтобы создать аккаунт и чтобы вы могли входить на сайт."
-
-#: core/templates/core/privacy.html
 msgid "<strong>Profile.</strong> Only if you fill them in: a display name, “About me”, an avatar, your sex and date of birth. You can change or clear them in the profile settings at any time."
 msgstr "<strong>Профиль.</strong> Только если вы их заполните: отображаемое имя, «О себе», аватар, пол и дата рождения. Их можно изменить или очистить в настройках профиля в любой момент."
 
@@ -2667,20 +2663,12 @@ msgid "<strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloud
 msgstr "<strong>Cloudflare.</strong> Весь трафик к rafs.app проходит через Cloudflare, который доставляет сайт и защищает его от атак. Cloudflare видит ваш IP-адрес и запросы, которые отправляет браузер."
 
 #: core/templates/core/privacy.html
-msgid "<strong>Resend.</strong> Feedback messages reach us by email through the Resend service: the message, the page, and your username or email address."
-msgstr "<strong>Resend.</strong> Сообщения обратной связи приходят нам на почту через сервис Resend: текст, страница и ваше имя пользователя или адрес почты."
-
-#: core/templates/core/privacy.html
 msgid "Posters and styles are loaded from our own server, so TMDB and other services do not receive your IP address. Film data comes from TMDB and Wikidata, and we send them nothing about you. The site does not send your data anywhere else."
 msgstr "Постеры и стили загружаются с нашего сервера, поэтому TMDB и другие сервисы не получают ваш IP-адрес. Данные о фильмах приходят из TMDB и Wikidata, и мы не передаём им ничего о вас. Больше сайт никуда ваши данные не отправляет."
 
 #: core/templates/core/privacy.html
 msgid "Where and how long data is kept"
 msgstr "Где и сколько хранятся данные"
-
-#: core/templates/core/privacy.html
-msgid "Data is kept in the database and files on the RAFS server."
-msgstr "Данные хранятся в базе данных и файлах на сервере RAFS."
 
 #: core/templates/core/privacy.html
 msgid "Account, profile, publications and activity – until the account is deleted."
@@ -2715,11 +2703,6 @@ msgid "You can see and change most of your data yourself on your profile and in 
 msgstr "Большую часть данных вы можете посмотреть и изменить сами в профиле и в настройках профиля: отображаемое имя, имя пользователя, «О себе», аватар, пол, дату рождения и адрес почты."
 
 #: core/templates/core/privacy.html
-#, python-format
-msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account."
-msgstr "Чтобы получить копию своих данных, исправить то, что нельзя изменить самому, или удалить аккаунт и данные, напишите на <a href=\"mailto:%(email)s\">%(email)s</a> с адреса почты вашего аккаунта."
-
-#: core/templates/core/privacy.html
 msgid "You can withdraw your consent to data processing at any time by writing to the same address. An account cannot work without this data, so withdrawing consent means deleting the account."
 msgstr "Отозвать согласие на обработку данных можно в любой момент, написав на тот же адрес. Без этих данных аккаунт работать не может, поэтому отзыв согласия означает удаление аккаунта."
 
@@ -2752,3 +2735,36 @@ msgstr "Даю согласие на обработку моих персона�
 #, python-format
 msgid "We use your address and message only to answer you. See the <a href=\"%(privacy_url)s\">privacy policy</a>."
 msgstr "Адрес и сообщение мы используем только для ответа вам. Подробнее – в <a href=\"%(privacy_url)s\">политике конфиденциальности</a>."
+
+#: core/templates/core/privacy.html
+msgid "The site is for people aged 16 and over."
+msgstr "Сайт предназначен для людей от 16 лет."
+
+#: core/templates/core/privacy.html
+msgid "<strong>Account.</strong> When you sign up: a username, an email address and a password. The password is stored only as a hash, a one-way transformation, so nobody can read it. We also record when you joined and when you accepted this policy, and which version. This is needed to create your account and let you sign in. If you reset your password, a link is sent to the email address of your account."
+msgstr "<strong>Аккаунт.</strong> При регистрации: имя пользователя, адрес почты и пароль. Пароль хранится только в виде хеша – необратимого преобразования, поэтому прочитать его не может никто. Ещё мы записываем дату регистрации, а также когда вы приняли эту политику и какую её редакцию. Это нужно, чтобы создать аккаунт и чтобы вы могли входить на сайт. Если вы восстанавливаете пароль, ссылка для этого приходит на адрес почты вашего аккаунта."
+
+#: core/templates/core/privacy.html
+msgid "<strong>Resend.</strong> Emails go through the Resend service: password reset links to the address of your account, and feedback messages to us (the message, the page, and your username or email address)."
+msgstr "<strong>Resend.</strong> Письма отправляются через сервис Resend: ссылки для восстановления пароля – на адрес вашего аккаунта, сообщения обратной связи – нам (текст, страница и ваше имя пользователя или адрес почты)."
+
+#: core/templates/core/privacy.html
+msgid "Data is kept in the database and files on the RAFS server in Astana, Kazakhstan."
+msgstr "Данные хранятся в базе данных и файлах на сервере RAFS в Астане, Казахстан."
+
+#: core/templates/core/privacy.html
+msgid "<strong>Server logs.</strong> The web server and the application record each request: the page address (including a search query in it), the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days. The application log has no fixed period: old entries are removed only when it reaches its size limit."
+msgstr "<strong>Журналы сервера.</strong> Веб-сервер и приложение записывают каждый запрос: адрес страницы (вместе с поисковым запросом, если он в адресе), страницу, с которой вы пришли (Referer), данные браузера (User-Agent) и время. Вашего IP-адреса в этих журналах нет. Журнал веб-сервера хранится 14 дней. У журнала приложения нет фиксированного срока: старые записи удаляются, только когда он достигает предельного размера."
+
+#: core/templates/core/privacy.html
+msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server. Old backups are not deleted automatically yet, so data deleted from the site stays in earlier backups until those backups are deleted."
+msgstr "<strong>Резервные копии.</strong> Каждый день мы делаем резервную копию базы данных и загруженных файлов и храним её на том же сервере. Старые копии пока не удаляются автоматически, поэтому данные, удалённые с сайта, остаются в более ранних копиях, пока эти копии не будут удалены."
+
+#: core/templates/core/privacy.html
+#, python-format
+msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
+msgstr "Чтобы получить копию своих данных, исправить то, что нельзя изменить самому, или удалить аккаунт и данные, напишите на <a href=\"mailto:%(email)s\">%(email)s</a> с адреса почты вашего аккаунта. Мы отвечаем в течение 15 рабочих дней."
+
+#: core/templates/core/privacy.html
+msgid "Deleting an account removes it for good together with the avatar, reviews, ratings, replies, votes, watch statuses, playlists and their covers, achievements, search history, notifications and feedback messages. Replies of other people under your reviews are deleted with the reviews. Copies in backups disappear later, together with the old backups."
+msgstr "Удаление аккаунта стирает его насовсем вместе с аватаром, рецензиями, оценками, ответами, голосами, статусами просмотра, плейлистами и их обложками, достижениями, историей поиска, уведомлениями и сообщениями обратной связи. Ответы других людей под вашими рецензиями удаляются вместе с рецензиями. В резервных копиях эти данные остаются дольше и исчезают вместе со старыми копиями."

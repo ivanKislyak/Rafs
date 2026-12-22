@@ -45,6 +45,7 @@
                     For any question about your data, write to <a href="mailto:{{ email }}">{{ email }}</a>.
                 {% endblocktranslate %}
             </p>
+            <p>{% translate "The site is for people aged 16 and over." %}</p>
         </section>
         <section aria-labelledby="privacy-data">
             <h2 id="privacy-data">{% translate "What data we collect and why" %}</h2>
@@ -54,7 +55,8 @@
                         <strong>Account.</strong> When you sign up: a username, an email address and a password. The
                         password is stored only as a hash, a one-way transformation, so nobody can read it. We also record
                         when you joined and when you accepted this policy, and which version. This is needed to create
-                        your account and let you sign in.
+                        your account and let you sign in. If you reset your password, a link is sent to the email
+                        address of your account.
                     {% endblocktranslate %}
                 </li>
                 <li>
@@ -170,8 +172,9 @@
                 </li>
                 <li>
                     {% blocktranslate trimmed %}
-                        <strong>Resend.</strong> Feedback messages reach us by email through the Resend service: the
-                        message, the page, and your username or email address.
+                        <strong>Resend.</strong> Emails go through the Resend service: password reset links to the
+                        address of your account, and feedback messages to us (the message, the page, and your username
+                        or email address).
                     {% endblocktranslate %}
                 </li>
             </ul>
@@ -187,7 +190,7 @@
             <h2 id="privacy-storage">{% translate "Where and how long data is kept" %}</h2>
             <p>
                 {% blocktranslate trimmed %}
-                    Data is kept in the database and files on the RAFS server.
+                    Data is kept in the database and files on the RAFS server in Astana, Kazakhstan.
                 {% endblocktranslate %}
             </p>
             <ul>
@@ -206,6 +209,22 @@
                 </li>
                 <li>{% translate "Request counters by IP address – no more than 24 hours." %}</li>
             </ul>
+            <p>
+                {% blocktranslate trimmed %}
+                    <strong>Server logs.</strong> The web server and the application record each request: the page
+                    address (including a search query in it), the page you came from (Referer), the browser
+                    identification (User-Agent) and the time. Your IP address is not in these logs. The web server
+                    log is kept for 14 days. The application log has no fixed period: old entries are removed only
+                    when it reaches its size limit.
+                {% endblocktranslate %}
+            </p>
+            <p>
+                {% blocktranslate trimmed %}
+                    <strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files
+                    and keep it on the same server. Old backups are not deleted automatically yet, so data deleted from
+                    the site stays in earlier backups until those backups are deleted.
+                {% endblocktranslate %}
+            </p>
         </section>
         <section aria-labelledby="privacy-rights">
             <h2 id="privacy-rights">{% translate "How to get, correct or delete your data" %}</h2>
@@ -219,7 +238,15 @@
                 {% blocktranslate trimmed with email=contact_email %}
                     To get a copy of your data, to correct what you cannot change yourself or to delete your account
                     and data, write to <a href="mailto:{{ email }}">{{ email }}</a> from the email address of your
-                    account.
+                    account. We answer within 15 working days.
+                {% endblocktranslate %}
+            </p>
+            <p>
+                {% blocktranslate trimmed %}
+                    Deleting an account removes it for good together with the avatar, reviews, ratings, replies,
+                    votes, watch statuses, playlists and their covers, achievements, search history, notifications
+                    and feedback messages. Replies of other people under your reviews are deleted with the reviews. Copies in
+                    backups disappear later, together with the old backups.
                 {% endblocktranslate %}
             </p>
             <p>

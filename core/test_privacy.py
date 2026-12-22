@@ -6,6 +6,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.core.cache import cache
+from django.core.management import get_commands
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -70,6 +71,17 @@ class PrivacyPageTests(TestCase):
                             "Changes to this policy"):
                 self.assertNotEqual(translation.gettext(heading), heading)
                 self.assertIn(translation.gettext(heading), russian)
+
+    def test_age_storage_logs_backups_and_answer_time_are_stated(self):
+        russian = self.get("ru")
+        for text in ("Сайт предназначен для людей от 16 лет.", "на сервере RAFS в Астане, Казахстан",
+                     "Журнал веб-сервера хранится 14 дней", "Вашего IP-адреса в этих журналах нет",
+                     "Старые копии пока не удаляются автоматически", "в течение 15 рабочих дней",
+                     "исчезают вместе со старыми копиями", "ссылки для восстановления пароля"):
+            self.assertIn(text, russian)
+        # The page promises password reset by email and deletion on request: both must exist.
+        self.assertEqual(reverse("password_reset"), "/accounts/password_reset/")
+        self.assertIn("erase_user", get_commands())
 
     def test_footer_links_to_the_policy(self):
         html = self.client.get(reverse("core:home")).content.decode()

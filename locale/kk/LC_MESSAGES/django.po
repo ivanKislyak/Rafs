@@ -2581,11 +2581,6 @@ msgstr "Біз қандай деректерді не үшін жинаймыз"
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Account.</strong> When you sign up: a username, an email address and a password. The password is stored only as a hash, a one-way transformation, so nobody can read it. We also record when you joined and when you accepted this policy, and which version. This is needed to create your account and let you sign in."
-msgstr "<strong>Аккаунт.</strong> Тіркелу кезінде: пайдаланушы аты, пошта мекенжайы және құпиясөз. Құпиясөз тек хеш түрінде – қайтымсыз түрлендіру ретінде сақталады, сондықтан оны ешкім оқи алмайды. Сондай-ақ тіркелген күніңізді, осы саясатты қашан қабылдағаныңызды және оның қай редакциясын қабылдағаныңызды жазып аламыз. Бұл аккаунт ашу және сайтқа кіруіңіз үшін қажет."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
 msgid "<strong>Profile.</strong> Only if you fill them in: a display name, “About me”, an avatar, your sex and date of birth. You can change or clear them in the profile settings at any time."
 msgstr "<strong>Профиль.</strong> Тек өзіңіз толтырсаңыз: көрсетілетін есім, «Өзім туралы», аватар, жынысы және туған күні. Оларды профиль баптауларында кез келген уақытта өзгертуге немесе тазартуға болады."
 
@@ -2706,11 +2701,6 @@ msgstr "<strong>Cloudflare.</strong> rafs.app сайтына барлық тра
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Resend.</strong> Feedback messages reach us by email through the Resend service: the message, the page, and your username or email address."
-msgstr "<strong>Resend.</strong> Кері байланыс хабарламалары бізге Resend қызметі арқылы поштаға келеді: мәтін, бет және пайдаланушы атыңыз немесе пошта мекенжайыңыз."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
 msgid "Posters and styles are loaded from our own server, so TMDB and other services do not receive your IP address. Film data comes from TMDB and Wikidata, and we send them nothing about you. The site does not send your data anywhere else."
 msgstr "Постерлер мен стильдер біздің серверден жүктеледі, сондықтан TMDB және басқа қызметтер IP мекенжайыңызды алмайды. Фильмдер туралы деректер TMDB мен Wikidata-дан келеді, ал біз оларға сіз туралы ештеңе бермейміз. Сайт деректеріңізді басқа ешқайда жібермейді."
 
@@ -2718,11 +2708,6 @@ msgstr "Постерлер мен стильдер біздің серверде
 #: core/templates/core/privacy.html
 msgid "Where and how long data is kept"
 msgstr "Деректер қайда және қанша сақталады"
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "Data is kept in the database and files on the RAFS server."
-msgstr "Деректер RAFS серверіндегі дерекқорда және файлдарда сақталады."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
@@ -2766,12 +2751,6 @@ msgstr "Деректердің көбін профильде және профи
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-#, python-format
-msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account."
-msgstr "Деректеріңіздің көшірмесін алу, өзіңіз өзгерте алмайтын нәрсені түзету немесе аккаунт пен деректерді жою үшін аккаунтыңыздың пошта мекенжайынан <a href=\"mailto:%(email)s\">%(email)s</a> мекенжайына жазыңыз."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
 msgid "You can withdraw your consent to data processing at any time by writing to the same address. An account cannot work without this data, so withdrawing consent means deleting the account."
 msgstr "Деректерді өңдеуге берілген келісімді кез келген уақытта сол мекенжайға жазып кері қайтарып алуға болады. Аккаунт бұл деректерсіз жұмыс істей алмайды, сондықтан келісімді кері қайтару аккаунтты жоюды білдіреді."
 
@@ -2811,3 +2790,44 @@ msgstr "<a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">Құпи�
 #, python-format
 msgid "We use your address and message only to answer you. See the <a href=\"%(privacy_url)s\">privacy policy</a>."
 msgstr "Мекенжай мен хабарламаны тек сізге жауап беру үшін қолданамыз. Толығырақ – <a href=\"%(privacy_url)s\">құпиялылық саясатында</a>."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "The site is for people aged 16 and over."
+msgstr "Сайт 16 жастан асқан адамдарға арналған."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Account.</strong> When you sign up: a username, an email address and a password. The password is stored only as a hash, a one-way transformation, so nobody can read it. We also record when you joined and when you accepted this policy, and which version. This is needed to create your account and let you sign in. If you reset your password, a link is sent to the email address of your account."
+msgstr "<strong>Аккаунт.</strong> Тіркелу кезінде: пайдаланушы аты, пошта мекенжайы және құпиясөз. Құпиясөз тек хеш түрінде – қайтымсыз түрлендіру ретінде сақталады, сондықтан оны ешкім оқи алмайды. Сондай-ақ тіркелген күніңізді, осы саясатты қашан қабылдағаныңызды және оның қай редакциясын қабылдағаныңызды жазып аламыз. Бұл аккаунт ашу және сайтқа кіруіңіз үшін қажет. Құпиясөзді қалпына келтірсеңіз, ол үшін сілтеме аккаунтыңыздың пошта мекенжайына жіберіледі."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Resend.</strong> Emails go through the Resend service: password reset links to the address of your account, and feedback messages to us (the message, the page, and your username or email address)."
+msgstr "<strong>Resend.</strong> Хаттар Resend қызметі арқылы жіберіледі: құпиясөзді қалпына келтіру сілтемелері – аккаунтыңыздың мекенжайына, кері байланыс хабарламалары – бізге (мәтін, бет және пайдаланушы атыңыз немесе пошта мекенжайыңыз)."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Data is kept in the database and files on the RAFS server in Astana, Kazakhstan."
+msgstr "Деректер Астанадағы (Қазақстан) RAFS серверіндегі дерекқорда және файлдарда сақталады."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Server logs.</strong> The web server and the application record each request: the page address (including a search query in it), the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days. The application log has no fixed period: old entries are removed only when it reaches its size limit."
+msgstr "<strong>Сервер журналдары.</strong> Веб-сервер мен қолданба әр сұрауды жазып алады: бет мекенжайын (егер мекенжайда болса, іздеу сұрауымен бірге), сіз келген бетті (Referer), браузер деректерін (User-Agent) және уақытты. Бұл журналдарда IP мекенжайыңыз жоқ. Веб-сервер журналы 14 күн сақталады. Қолданба журналының белгіленген мерзімі жоқ: ескі жазбалар ол шекті көлемге жеткенде ғана жойылады."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server. Old backups are not deleted automatically yet, so data deleted from the site stays in earlier backups until those backups are deleted."
+msgstr "<strong>Сақтық көшірмелер.</strong> Біз күн сайын дерекқор мен жүктелген файлдардың сақтық көшірмесін жасап, оны сол серверде сақтаймыз. Ескі көшірмелер әзірге автоматты түрде жойылмайды, сондықтан сайттан жойылған деректер сол көшірмелер жойылғанша ертеректегі көшірмелерде қала береді."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
+msgstr "Деректеріңіздің көшірмесін алу, өзіңіз өзгерте алмайтын нәрсені түзету немесе аккаунт пен деректерді жою үшін аккаунтыңыздың пошта мекенжайынан <a href=\"mailto:%(email)s\">%(email)s</a> мекенжайына жазыңыз. Біз 15 жұмыс күні ішінде жауап береміз."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Deleting an account removes it for good together with the avatar, reviews, ratings, replies, votes, watch statuses, playlists and their covers, achievements, search history, notifications and feedback messages. Replies of other people under your reviews are deleted with the reviews. Copies in backups disappear later, together with the old backups."
+msgstr "Аккаунтты жою оны аватармен, рецензиялармен, бағалармен, жауаптармен, дауыстармен, көру мәртебелерімен, плейлисттермен және олардың мұқабаларымен, жетістіктермен, іздеу тарихымен, хабарландырулармен және кері байланыс хабарламаларымен бірге біржола өшіреді. Рецензияларыңыздың астындағы басқа адамдардың жауаптары рецензиялармен бірге жойылады. Сақтық көшірмелердегі көшірмелер кейінірек, ескі сақтық көшірмелермен бірге жойылады."

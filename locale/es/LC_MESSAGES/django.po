@@ -2584,11 +2584,6 @@ msgstr "Qué datos recogemos y para qué"
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Account.</strong> When you sign up: a username, an email address and a password. The password is stored only as a hash, a one-way transformation, so nobody can read it. We also record when you joined and when you accepted this policy, and which version. This is needed to create your account and let you sign in."
-msgstr "<strong>Cuenta.</strong> Al registrarte: un nombre de usuario, una dirección de correo y una contraseña. La contraseña se guarda solo como hash, una transformación irreversible, así que nadie puede leerla. También registramos cuándo te uniste, cuándo aceptaste esta política y qué versión. Esto es necesario para crear tu cuenta y que puedas iniciar sesión."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
 msgid "<strong>Profile.</strong> Only if you fill them in: a display name, “About me”, an avatar, your sex and date of birth. You can change or clear them in the profile settings at any time."
 msgstr "<strong>Perfil.</strong> Solo si los rellenas: un nombre visible, «Sobre mí», un avatar, tu sexo y tu fecha de nacimiento. Puedes cambiarlos o borrarlos en la configuración del perfil en cualquier momento."
 
@@ -2709,11 +2704,6 @@ msgstr "<strong>Cloudflare.</strong> Todo el tráfico hacia rafs.app pasa por Cl
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Resend.</strong> Feedback messages reach us by email through the Resend service: the message, the page, and your username or email address."
-msgstr "<strong>Resend.</strong> Los mensajes de contacto nos llegan por correo a través del servicio Resend: el mensaje, la página y tu nombre de usuario o dirección de correo."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
 msgid "Posters and styles are loaded from our own server, so TMDB and other services do not receive your IP address. Film data comes from TMDB and Wikidata, and we send them nothing about you. The site does not send your data anywhere else."
 msgstr "Los pósteres y los estilos se cargan desde nuestro propio servidor, así que TMDB y otros servicios no reciben tu dirección IP. Los datos de películas vienen de TMDB y Wikidata, y no les enviamos nada sobre ti. El sitio no envía tus datos a ningún otro lugar."
 
@@ -2721,11 +2711,6 @@ msgstr "Los pósteres y los estilos se cargan desde nuestro propio servidor, as�
 #: core/templates/core/privacy.html
 msgid "Where and how long data is kept"
 msgstr "Dónde y cuánto tiempo se guardan los datos"
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "Data is kept in the database and files on the RAFS server."
-msgstr "Los datos se guardan en la base de datos y en archivos del servidor de RAFS."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
@@ -2769,12 +2754,6 @@ msgstr "Puedes ver y cambiar tú mismo la mayoría de tus datos en tu perfil y e
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-#, python-format
-msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account."
-msgstr "Para obtener una copia de tus datos, corregir lo que no puedas cambiar tú mismo o eliminar tu cuenta y tus datos, escribe a <a href=\"mailto:%(email)s\">%(email)s</a> desde la dirección de correo de tu cuenta."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
 msgid "You can withdraw your consent to data processing at any time by writing to the same address. An account cannot work without this data, so withdrawing consent means deleting the account."
 msgstr "Puedes retirar tu consentimiento al tratamiento de datos en cualquier momento escribiendo a la misma dirección. Una cuenta no puede funcionar sin estos datos, así que retirar el consentimiento significa eliminar la cuenta."
 
@@ -2814,3 +2793,44 @@ msgstr "Acepto el tratamiento de mis datos personales tal como se describe en la
 #, python-format
 msgid "We use your address and message only to answer you. See the <a href=\"%(privacy_url)s\">privacy policy</a>."
 msgstr "Usamos tu dirección y tu mensaje solo para responderte. Consulta la <a href=\"%(privacy_url)s\">política de privacidad</a>."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "The site is for people aged 16 and over."
+msgstr "El sitio está dirigido a personas a partir de 16 años."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Account.</strong> When you sign up: a username, an email address and a password. The password is stored only as a hash, a one-way transformation, so nobody can read it. We also record when you joined and when you accepted this policy, and which version. This is needed to create your account and let you sign in. If you reset your password, a link is sent to the email address of your account."
+msgstr "<strong>Cuenta.</strong> Al registrarte: un nombre de usuario, una dirección de correo y una contraseña. La contraseña se guarda solo como hash, una transformación irreversible, así que nadie puede leerla. También registramos cuándo te uniste, cuándo aceptaste esta política y qué versión. Esto es necesario para crear tu cuenta y que puedas iniciar sesión. Si restableces la contraseña, el enlace se envía a la dirección de correo de tu cuenta."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Resend.</strong> Emails go through the Resend service: password reset links to the address of your account, and feedback messages to us (the message, the page, and your username or email address)."
+msgstr "<strong>Resend.</strong> Los correos se envían a través del servicio Resend: los enlaces para restablecer la contraseña, a la dirección de tu cuenta, y los mensajes de contacto, a nosotros (el mensaje, la página y tu nombre de usuario o dirección de correo)."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Data is kept in the database and files on the RAFS server in Astana, Kazakhstan."
+msgstr "Los datos se guardan en la base de datos y en archivos del servidor de RAFS en Astaná, Kazajistán."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Server logs.</strong> The web server and the application record each request: the page address (including a search query in it), the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days. The application log has no fixed period: old entries are removed only when it reaches its size limit."
+msgstr "<strong>Registros del servidor.</strong> El servidor web y la aplicación registran cada solicitud: la dirección de la página (incluida la búsqueda si está en ella), la página de la que vienes (Referer), la identificación del navegador (User-Agent) y la hora. Tu dirección IP no figura en estos registros. El registro del servidor web se guarda 14 días. El registro de la aplicación no tiene un plazo fijo: las entradas antiguas solo se eliminan cuando alcanza su tamaño máximo."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server. Old backups are not deleted automatically yet, so data deleted from the site stays in earlier backups until those backups are deleted."
+msgstr "<strong>Copias de seguridad.</strong> Cada día hacemos una copia de seguridad de la base de datos y de los archivos subidos y la guardamos en el mismo servidor. Por ahora las copias antiguas no se eliminan automáticamente, así que los datos eliminados del sitio siguen en las copias anteriores hasta que esas copias se eliminen."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
+msgstr "Para obtener una copia de tus datos, corregir lo que no puedas cambiar tú mismo o eliminar tu cuenta y tus datos, escribe a <a href=\"mailto:%(email)s\">%(email)s</a> desde la dirección de correo de tu cuenta. Respondemos en un plazo de 15 días hábiles."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Deleting an account removes it for good together with the avatar, reviews, ratings, replies, votes, watch statuses, playlists and their covers, achievements, search history, notifications and feedback messages. Replies of other people under your reviews are deleted with the reviews. Copies in backups disappear later, together with the old backups."
+msgstr "Eliminar una cuenta la borra definitivamente junto con el avatar, las reseñas, las valoraciones, las respuestas, los votos, los estados de visualización, las listas y sus portadas, los logros, el historial de búsqueda, las notificaciones y los mensajes de contacto. Las respuestas de otras personas a tus reseñas se eliminan con las reseñas. Las copias en las copias de seguridad desaparecen más tarde, junto con las copias de seguridad antiguas."

@@ -2587,11 +2587,6 @@ msgstr "Які дані ми збираємо і навіщо"
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Account.</strong> When you sign up: a username, an email address and a password. The password is stored only as a hash, a one-way transformation, so nobody can read it. We also record when you joined and when you accepted this policy, and which version. This is needed to create your account and let you sign in."
-msgstr "<strong>Обліковий запис.</strong> Під час реєстрації: ім’я користувача, адреса пошти й пароль. Пароль зберігається лише у вигляді хешу – незворотного перетворення, тож прочитати його не може ніхто. Ще ми записуємо дату реєстрації, а також коли ви прийняли цю політику і яку її редакцію. Це потрібно, щоб створити обліковий запис і щоб ви могли входити на сайт."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
 msgid "<strong>Profile.</strong> Only if you fill them in: a display name, “About me”, an avatar, your sex and date of birth. You can change or clear them in the profile settings at any time."
 msgstr "<strong>Профіль.</strong> Лише якщо ви їх заповните: ім’я для показу, «Про себе», аватар, стать і дата народження. Їх можна змінити або очистити в налаштуваннях профілю будь-коли."
 
@@ -2712,11 +2707,6 @@ msgstr "<strong>Cloudflare.</strong> Увесь трафік до rafs.app пр�
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Resend.</strong> Feedback messages reach us by email through the Resend service: the message, the page, and your username or email address."
-msgstr "<strong>Resend.</strong> Повідомлення зворотного зв’язку надходять нам на пошту через сервіс Resend: текст, сторінка і ваше ім’я користувача або адреса пошти."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
 msgid "Posters and styles are loaded from our own server, so TMDB and other services do not receive your IP address. Film data comes from TMDB and Wikidata, and we send them nothing about you. The site does not send your data anywhere else."
 msgstr "Постери та стилі завантажуються з нашого сервера, тому TMDB та інші сервіси не отримують вашу IP-адресу. Дані про фільми надходять із TMDB і Wikidata, і ми не передаємо їм нічого про вас. Більше сайт нікуди ваші дані не надсилає."
 
@@ -2724,11 +2714,6 @@ msgstr "Постери та стилі завантажуються з нашо�
 #: core/templates/core/privacy.html
 msgid "Where and how long data is kept"
 msgstr "Де і скільки зберігаються дані"
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "Data is kept in the database and files on the RAFS server."
-msgstr "Дані зберігаються в базі даних і файлах на сервері RAFS."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
@@ -2772,12 +2757,6 @@ msgstr "Більшість даних ви можете переглянути �
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-#, python-format
-msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account."
-msgstr "Щоб отримати копію своїх даних, виправити те, що не можна змінити самому, або видалити обліковий запис і дані, напишіть на <a href=\"mailto:%(email)s\">%(email)s</a> з адреси пошти вашого облікового запису."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
 msgid "You can withdraw your consent to data processing at any time by writing to the same address. An account cannot work without this data, so withdrawing consent means deleting the account."
 msgstr "Відкликати згоду на обробку даних можна будь-коли, написавши на ту саму адресу. Без цих даних обліковий запис працювати не може, тому відкликання згоди означає видалення облікового запису."
 
@@ -2817,3 +2796,44 @@ msgstr "Я погоджуюся на обробку моїх персональ�
 #, python-format
 msgid "We use your address and message only to answer you. See the <a href=\"%(privacy_url)s\">privacy policy</a>."
 msgstr "Адресу й повідомлення ми використовуємо лише для відповіді вам. Докладніше – у <a href=\"%(privacy_url)s\">політиці конфіденційності</a>."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "The site is for people aged 16 and over."
+msgstr "Сайт призначений для людей від 16 років."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Account.</strong> When you sign up: a username, an email address and a password. The password is stored only as a hash, a one-way transformation, so nobody can read it. We also record when you joined and when you accepted this policy, and which version. This is needed to create your account and let you sign in. If you reset your password, a link is sent to the email address of your account."
+msgstr "<strong>Обліковий запис.</strong> Під час реєстрації: ім’я користувача, адреса пошти й пароль. Пароль зберігається лише у вигляді хешу – незворотного перетворення, тож прочитати його не може ніхто. Ще ми записуємо дату реєстрації, а також коли ви прийняли цю політику і яку її редакцію. Це потрібно, щоб створити обліковий запис і щоб ви могли входити на сайт. Якщо ви відновлюєте пароль, посилання для цього надходить на адресу пошти вашого облікового запису."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Resend.</strong> Emails go through the Resend service: password reset links to the address of your account, and feedback messages to us (the message, the page, and your username or email address)."
+msgstr "<strong>Resend.</strong> Листи надсилаються через сервіс Resend: посилання для відновлення пароля – на адресу вашого облікового запису, повідомлення зворотного зв’язку – нам (текст, сторінка і ваше ім’я користувача або адреса пошти)."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Data is kept in the database and files on the RAFS server in Astana, Kazakhstan."
+msgstr "Дані зберігаються в базі даних і файлах на сервері RAFS в Астані, Казахстан."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Server logs.</strong> The web server and the application record each request: the page address (including a search query in it), the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days. The application log has no fixed period: old entries are removed only when it reaches its size limit."
+msgstr "<strong>Журнали сервера.</strong> Вебсервер і застосунок записують кожен запит: адресу сторінки (разом із пошуковим запитом, якщо він в адресі), сторінку, з якої ви прийшли (Referer), дані браузера (User-Agent) і час. Вашої IP-адреси в цих журналах немає. Журнал вебсервера зберігається 14 днів. Журнал застосунку не має фіксованого строку: старі записи видаляються, лише коли він досягає граничного розміру."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server. Old backups are not deleted automatically yet, so data deleted from the site stays in earlier backups until those backups are deleted."
+msgstr "<strong>Резервні копії.</strong> Щодня ми робимо резервну копію бази даних і завантажених файлів і зберігаємо її на тому самому сервері. Старі копії поки не видаляються автоматично, тому дані, видалені із сайту, залишаються в раніших копіях, доки ці копії не буде видалено."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
+msgstr "Щоб отримати копію своїх даних, виправити те, що не можна змінити самому, або видалити обліковий запис і дані, напишіть на <a href=\"mailto:%(email)s\">%(email)s</a> з адреси пошти вашого облікового запису. Ми відповідаємо протягом 15 робочих днів."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Deleting an account removes it for good together with the avatar, reviews, ratings, replies, votes, watch statuses, playlists and their covers, achievements, search history, notifications and feedback messages. Replies of other people under your reviews are deleted with the reviews. Copies in backups disappear later, together with the old backups."
+msgstr "Видалення облікового запису стирає його назавжди разом з аватаром, рецензіями, оцінками, відповідями, голосами, статусами перегляду, плейлістами та їхніми обкладинками, досягненнями, історією пошуку, сповіщеннями й повідомленнями зворотного зв’язку. Відповіді інших людей під вашими рецензіями видаляються разом із рецензіями. Копії в резервних копіях зникають пізніше, разом зі старими резервними копіями."
