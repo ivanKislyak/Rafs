@@ -5,6 +5,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.staticfiles import finders
+from django.core import mail
 from django.core.cache import cache
 from django.core.management import get_commands
 from django.test import TestCase
@@ -13,6 +14,8 @@ from django.utils import timezone, translation
 
 from accounts.models import User
 from core.privacy import CONTACT_EMAIL, POLICY_VERSION
+from feedback.models import Feedback
+from feedback.tasks import send_feedback_email
 from notifications.tasks import cleanup_read_notifications
 
 BOOTSTRAP = "vendor/bootstrap-5.0.2/bootstrap.min.css"
@@ -26,7 +29,7 @@ class NoTrackingTests(TestCase):
 
     def test_pages_load_no_analytics_or_cdn(self):
         for name in ("core:home", "core:about", "core:community_guidelines", "movies:catalog",
-                     "accounts:register", "login", "feedback:page"):
+                     "accounts:register", "login", "feedback:page", "core:privacy"):
             with self.subTest(page=name):
                 html = self.client.get(reverse(name)).content.decode()
                 for marker in THIRD_PARTY:
@@ -79,7 +82,11 @@ class PrivacyPageTests(TestCase):
                      "журнал приложения – 30 дней", "храним её на том же сервере 30 дней",
                      "Последние 7 копий сохраняются всегда", "в течение 15 рабочих дней",
                      "обычно до 30 дней, пока эти копии не удалятся", "ссылки для восстановления пароля",
-                     "могут обрабатываться за пределами Казахстана", "принимает письма на адрес hello@rafs.app"):
+                     "могут обрабатываться за пределами Казахстана", "принимает письма на адрес hello@rafs.app",
+                     "Cloudflare, Resend и Google – иностранные компании",
+                     "попадают в почтовый ящик оператора в Gmail, и Google их хранит",
+                     "Google Analytics и других сервисов Google на сайте нет",
+                     "Сообщение приходит нам письмом на hello@rafs.app"):
             self.assertIn(text, russian)
         # The page promises password reset by email and deletion on request: both must exist.
         self.assertEqual(reverse("password_reset"), "/accounts/password_reset/")
@@ -168,6 +175,20 @@ class FeedbackPrivacyNoteTests(TestCase):
         html = self.client.get(reverse("feedback:page")).content.decode()
         self.assertIn('class="feedback-hint feedback-privacy"', html)
         self.assertIn(f'<a href="{reverse("core:privacy")}">privacy policy</a>', html)
+        self.assertNotIn('type="checkbox"', html)  # sending the message is the consent, no separate box
+        russian = self.client.get(reverse("feedback:page"), HTTP_ACCEPT_LANGUAGE="ru").content.decode()
+        self.assertIn("Отправляя сообщение, вы соглашаетесь на обработку вашего адреса почты и текста сообщения, "
+                      "в том числе за пределами Казахстана", russian)
+
+    def test_feedback_is_emailed_to_the_address_the_policy_names(self):
+        """/privacy/: feedback reaches CONTACT_EMAIL with the message, page, email and, if signed in, username."""
+        user = User.objects.create_user(username="member", email="member@example.com", password="strongpassword123")
+        feedback = Feedback.objects.create(user=user, email=user.email, message="Broken poster", page_url="/movies/")
+        send_feedback_email(feedback.pk)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [CONTACT_EMAIL])
+        for text in ("Broken poster", "/movies/", "member", "member@example.com"):
+            self.assertIn(text, mail.outbox[0].body)
 
     def test_signed_in_user_has_no_email_field_and_no_note(self):
         user = User.objects.create_user(username="member", email="member@example.com", password="strongpassword123")

@@ -2596,11 +2596,6 @@ msgstr "<strong>Іздеу тарихы.</strong> Аккаунтқа кірге�
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Feedback.</strong> Your message and the page it was sent from. If you are signed in, the message is linked to your account; if not, we save the email address you enter. We use it to answer you and to fix problems."
-msgstr "<strong>Кері байланыс.</strong> Хабарламаңыз және ол жіберілген бет. Аккаунтқа кірген болсаңыз, хабарлама соған байланыстырылады; кірмеген болсаңыз, сіз көрсеткен пошта мекенжайын сақтаймыз. Бұл сізге жауап беру және мәселені түзету үшін қажет."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
 msgid "<strong>Technical data.</strong> Your IP address, to limit how often requests can be sent (for example, sign-ups, reviews and feedback) and to protect sign-in from password guessing. After a failed sign-in we keep the IP address, the username entered and the browser identification (User-Agent)."
 msgstr "<strong>Техникалық деректер.</strong> IP мекенжайы – сұрау жиілігін шектеу (мысалы, тіркелу, рецензия және кері байланыс хабарламалары) және кіруді құпиясөзді таңдап табудан қорғау үшін. Сәтсіз кіру әрекетінен кейін IP мекенжайын, енгізілген пайдаланушы атын және браузер туралы деректерді (User-Agent) сақтаймыз."
 
@@ -2770,12 +2765,6 @@ msgid "Privacy policy version"
 msgstr "Құпиялылық саясатының редакциясы"
 
 # DRAFT: to be checked by a native speaker.
-#: feedback/templates/feedback/feedback.html
-#, python-format
-msgid "We use your address and message only to answer you. See the <a href=\"%(privacy_url)s\">privacy policy</a>."
-msgstr "Мекенжай мен хабарламаны тек сізге жауап беру үшін қолданамыз. Толығырақ – <a href=\"%(privacy_url)s\">құпиялылық саясатында</a>."
-
-# DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
 msgid "The site is for people aged 16 and over."
 msgstr "Сайт 16 жастан асқан адамдарға арналған."
@@ -2784,11 +2773,6 @@ msgstr "Сайт 16 жастан асқан адамдарға арналған.
 #: core/templates/core/privacy.html
 msgid "<strong>Account.</strong> When you sign up: a username, an email address and a password. The password is stored only as a hash, a one-way transformation, so nobody can read it. We also record when you joined and when you accepted this policy, and which version. This is needed to create your account and let you sign in. If you reset your password, a link is sent to the email address of your account."
 msgstr "<strong>Аккаунт.</strong> Тіркелу кезінде: пайдаланушы аты, пошта мекенжайы және құпиясөз. Құпиясөз тек хеш түрінде – қайтымсыз түрлендіру ретінде сақталады, сондықтан оны ешкім оқи алмайды. Сондай-ақ тіркелген күніңізді, осы саясатты қашан қабылдағаныңызды және оның қай редакциясын қабылдағаныңызды жазып аламыз. Бұл аккаунт ашу және сайтқа кіруіңіз үшін қажет. Құпиясөзді қалпына келтірсеңіз, ол үшін сілтеме аккаунтыңыздың пошта мекенжайына жіберіледі."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "<strong>Resend.</strong> Emails go through the Resend service: password reset links to the address of your account, and feedback messages to us (the message, the page, and your username or email address)."
-msgstr "<strong>Resend.</strong> Хаттар Resend қызметі арқылы жіберіледі: құпиясөзді қалпына келтіру сілтемелері – аккаунтыңыздың мекенжайына, кері байланыс хабарламалары – бізге (мәтін, бет және пайдаланушы атыңыз немесе пошта мекенжайыңыз)."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
@@ -2809,17 +2793,6 @@ msgstr "<a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">Құпи�
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-#, python-format
-msgid "<strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers the site and protects it from attacks. Cloudflare sees your IP address and the requests your browser sends. Cloudflare also receives emails sent to %(email)s and forwards them to the operator's mailbox."
-msgstr "<strong>Cloudflare.</strong> rafs.app сайтына барлық трафик Cloudflare арқылы өтеді: ол сайтты жеткізеді және оны шабуылдардан қорғайды. Cloudflare сіздің IP мекенжайыңызды және браузер жіберетін сұрауларды көреді. Сондай-ақ Cloudflare %(email)s мекенжайына келген хаттарды қабылдап, оларды оператордың пошта жәшігіне жібереді."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "Cloudflare and Resend are foreign companies, so your data may be processed outside Kazakhstan. By signing up, you agree to this as well."
-msgstr "Cloudflare және Resend – шетелдік компаниялар, сондықтан деректеріңіз Қазақстаннан тыс жерде өңделуі мүмкін. Тіркеле отырып, сіз бұған да келісесіз."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
 msgid "Failed sign-in records – until 15 minutes have passed since the last failed attempt. After that, they are deleted the next time anyone signs in, fails to sign in or signs out on the site."
 msgstr "Сәтсіз кіру әрекеттері туралы жазбалар – соңғы сәтсіз әрекеттен кейін 15 минут өткенге дейін. Одан кейін олар сайтта кез келген адам келесі жолы кіргенде, кіре алмағанда немесе аккаунттан шыққанда жойылады."
 
@@ -2837,3 +2810,38 @@ msgstr "<strong>Сақтық көшірмелер.</strong> Біз күн сай
 #: core/templates/core/privacy.html
 msgid "Deleting an account removes it for good together with the avatar, reviews, ratings, replies, votes, watch statuses, playlists and their covers, achievements, search history, notifications and feedback messages. Replies of other people under your reviews are deleted with the reviews. In backups the data stays longer, normally up to 30 days, until those backups are deleted."
 msgstr "Аккаунтты жою оны аватармен, рецензиялармен, бағалармен, жауаптармен, дауыстармен, көру мәртебелерімен, плейлисттермен және олардың мұқабаларымен, жетістіктермен, іздеу тарихымен, хабарландырулармен және кері байланыс хабарламаларымен бірге біржола өшіреді. Рецензияларыңыздың астындағы басқа адамдардың жауаптары рецензиялармен бірге жойылады. Сақтық көшірмелерде деректер ұзағырақ қалады – әдетте сол көшірмелер жойылғанша 30 күнге дейін."
+
+# DRAFT: to be checked by a native speaker.
+#: feedback/templates/feedback/feedback.html
+#, python-format
+msgid "By sending a message, you agree to the processing of your email address and message, including outside Kazakhstan, as described in the <a href=\"%(privacy_url)s\">privacy policy</a>."
+msgstr "Хабарлама жібере отырып, сіз пошта мекенжайыңыз бен хабарлама мәтінін, соның ішінде Қазақстаннан тыс жерде, <a href=\"%(privacy_url)s\">құпиялылық саясатында</a> сипатталғандай өңдеуге келісесіз."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "<strong>Feedback.</strong> Your message and the page it was sent from. If you are signed in, the message is linked to your account and saved with its email address; if not, we save the email address you enter. The message comes to us by email at %(email)s. We use it to answer you and to fix problems."
+msgstr "<strong>Кері байланыс.</strong> Хабарламаңыз және ол жіберілген бет. Аккаунтқа кірген болсаңыз, хабарлама соған байланыстырылып, аккаунттың пошта мекенжайымен бірге сақталады; кірмеген болсаңыз, сіз көрсеткен пошта мекенжайын сақтаймыз. Хабарлама бізге %(email)s мекенжайына хат болып келеді. Бұл сізге жауап беру және мәселені түзету үшін қажет."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "<strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers the site and protects it from attacks. Cloudflare sees your IP address and the requests your browser sends. Cloudflare also receives emails sent to %(email)s and forwards them to the operator's Gmail mailbox."
+msgstr "<strong>Cloudflare.</strong> rafs.app сайтына барлық трафик Cloudflare арқылы өтеді: ол сайтты жеткізеді және оны шабуылдардан қорғайды. Cloudflare сіздің IP мекенжайыңызды және браузер жіберетін сұрауларды көреді. Сондай-ақ Cloudflare %(email)s мекенжайына келген хаттарды қабылдап, оларды оператордың Gmail-дегі пошта жәшігіне жібереді."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "<strong>Resend.</strong> Emails go through the Resend service: password reset links to the address of your account, and feedback messages to %(email)s – the message and its type, the page, your email address and, if you are signed in, your username."
+msgstr "<strong>Resend.</strong> Хаттар Resend қызметі арқылы жіберіледі: құпиясөзді қалпына келтіру сілтемелері – аккаунтыңыздың мекенжайына, кері байланыс хабарламалары – %(email)s мекенжайына: хабарлама мәтіні мен түрі, бет, пошта мекенжайыңыз және аккаунтқа кірген болсаңыз, пайдаланушы атыңыз."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "<strong>Google (Gmail).</strong> Emails sent to %(email)s, including feedback messages from the site, arrive in the operator's Gmail mailbox, and Google stores them. This is the only way Google gets your data: the site has no Google Analytics or other Google services."
+msgstr "<strong>Google (Gmail).</strong> %(email)s мекенжайына келген хаттар, соның ішінде сайттан жіберілген кері байланыс хабарламалары, оператордың Gmail-дегі пошта жәшігіне түседі және Google оларды сақтайды. Google деректеріңізді тек осылай алады: сайтта Google Analytics және Google-дың басқа қызметтері жоқ."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Cloudflare, Resend and Google are foreign companies, so your data may be processed outside Kazakhstan. By signing up or sending a feedback message, you agree to this as well."
+msgstr "Cloudflare, Resend және Google – шетелдік компаниялар, сондықтан деректеріңіз Қазақстаннан тыс жерде өңделуі мүмкін. Тіркеле отырып немесе кері байланыс хабарламасын жібере отырып, сіз бұған да келісесіз."

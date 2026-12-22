@@ -79,10 +79,11 @@
                     {% endblocktranslate %}
                 </li>
                 <li>
-                    {% blocktranslate trimmed %}
+                    {% blocktranslate trimmed with email=contact_email %}
                         <strong>Feedback.</strong> Your message and the page it was sent from. If you are signed in,
-                        the message is linked to your account; if not, we save the email address you enter. We use it
-                        to answer you and to fix problems.
+                        the message is linked to your account and saved with its email address; if not, we save the
+                        email address you enter. The message comes to us by email at {{ email }}. We use it to answer
+                        you and to fix problems.
                     {% endblocktranslate %}
                 </li>
                 <li>
@@ -168,21 +169,28 @@
                         <strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers
                         the site and protects it from attacks. Cloudflare sees your IP address and the requests your
                         browser sends. Cloudflare also receives emails sent to {{ email }} and forwards them to the
-                        operator's mailbox.
+                        operator's Gmail mailbox.
                     {% endblocktranslate %}
                 </li>
                 <li>
-                    {% blocktranslate trimmed %}
+                    {% blocktranslate trimmed with email=contact_email %}
                         <strong>Resend.</strong> Emails go through the Resend service: password reset links to the
-                        address of your account, and feedback messages to us (the message, the page, and your username
-                        or email address).
+                        address of your account, and feedback messages to {{ email }} – the message and its type, the
+                        page, your email address and, if you are signed in, your username.
+                    {% endblocktranslate %}
+                </li>
+                <li>
+                    {% blocktranslate trimmed with email=contact_email %}
+                        <strong>Google (Gmail).</strong> Emails sent to {{ email }}, including feedback messages from
+                        the site, arrive in the operator's Gmail mailbox, and Google stores them. This is the only way
+                        Google gets your data: the site has no Google Analytics or other Google services.
                     {% endblocktranslate %}
                 </li>
             </ul>
             <p>
                 {% blocktranslate trimmed %}
-                    Cloudflare and Resend are foreign companies, so your data may be processed outside Kazakhstan. By
-                    signing up, you agree to this as well.
+                    Cloudflare, Resend and Google are foreign companies, so your data may be processed outside
+                    Kazakhstan. By signing up or sending a feedback message, you agree to this as well.
                 {% endblocktranslate %}
             </p>
             <p>

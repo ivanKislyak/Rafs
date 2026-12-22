@@ -2596,11 +2596,6 @@ msgstr "<strong>Suchverlauf.</strong> Wenn du angemeldet bist, werden deine Such
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Feedback.</strong> Your message and the page it was sent from. If you are signed in, the message is linked to your account; if not, we save the email address you enter. We use it to answer you and to fix problems."
-msgstr "<strong>Feedback.</strong> Deine Nachricht und die Seite, von der sie gesendet wurde. Wenn du angemeldet bist, wird die Nachricht deinem Konto zugeordnet; wenn nicht, speichern wir die E-Mail-Adresse, die du angibst. Wir nutzen sie, um dir zu antworten und Probleme zu beheben."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
 msgid "<strong>Technical data.</strong> Your IP address, to limit how often requests can be sent (for example, sign-ups, reviews and feedback) and to protect sign-in from password guessing. After a failed sign-in we keep the IP address, the username entered and the browser identification (User-Agent)."
 msgstr "<strong>Technische Daten.</strong> Deine IP-Adresse, um zu begrenzen, wie oft Anfragen gesendet werden können (zum Beispiel Registrierungen, Rezensionen und Feedback), und um die Anmeldung vor dem Erraten von Passwörtern zu schützen. Nach einer fehlgeschlagenen Anmeldung speichern wir die IP-Adresse, den eingegebenen Benutzernamen und die Browserkennung (User-Agent)."
 
@@ -2770,12 +2765,6 @@ msgid "Privacy policy version"
 msgstr "Fassung der Datenschutzerklärung"
 
 # DRAFT: to be checked by a native speaker.
-#: feedback/templates/feedback/feedback.html
-#, python-format
-msgid "We use your address and message only to answer you. See the <a href=\"%(privacy_url)s\">privacy policy</a>."
-msgstr "Wir verwenden deine Adresse und Nachricht nur, um dir zu antworten. Siehe <a href=\"%(privacy_url)s\">Datenschutzerklärung</a>."
-
-# DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
 msgid "The site is for people aged 16 and over."
 msgstr "Die Website richtet sich an Personen ab 16 Jahren."
@@ -2784,11 +2773,6 @@ msgstr "Die Website richtet sich an Personen ab 16 Jahren."
 #: core/templates/core/privacy.html
 msgid "<strong>Account.</strong> When you sign up: a username, an email address and a password. The password is stored only as a hash, a one-way transformation, so nobody can read it. We also record when you joined and when you accepted this policy, and which version. This is needed to create your account and let you sign in. If you reset your password, a link is sent to the email address of your account."
 msgstr "<strong>Konto.</strong> Bei der Registrierung: ein Benutzername, eine E-Mail-Adresse und ein Passwort. Das Passwort wird nur als Hash gespeichert, also nicht umkehrbar umgewandelt, sodass niemand es lesen kann. Außerdem speichern wir, wann du dich registriert hast, wann du diese Datenschutzerklärung akzeptiert hast und welche Fassung. Das ist nötig, um dein Konto anzulegen und dich anmelden zu lassen. Wenn du dein Passwort zurücksetzt, wird der Link dafür an die E-Mail-Adresse deines Kontos gesendet."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "<strong>Resend.</strong> Emails go through the Resend service: password reset links to the address of your account, and feedback messages to us (the message, the page, and your username or email address)."
-msgstr "<strong>Resend.</strong> E-Mails werden über den Dienst Resend verschickt: Links zum Zurücksetzen des Passworts an die Adresse deines Kontos und Feedback-Nachrichten an uns (die Nachricht, die Seite und dein Benutzername oder deine E-Mail-Adresse)."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
@@ -2809,17 +2793,6 @@ msgstr "Ich willige in die Verarbeitung meiner personenbezogenen Daten ein, eins
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-#, python-format
-msgid "<strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers the site and protects it from attacks. Cloudflare sees your IP address and the requests your browser sends. Cloudflare also receives emails sent to %(email)s and forwards them to the operator's mailbox."
-msgstr "<strong>Cloudflare.</strong> Der gesamte Datenverkehr zu rafs.app läuft über Cloudflare, das die Website ausliefert und vor Angriffen schützt. Cloudflare sieht deine IP-Adresse und die Anfragen, die dein Browser sendet. Außerdem nimmt Cloudflare E-Mails an %(email)s entgegen und leitet sie an das Postfach des Verantwortlichen weiter."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "Cloudflare and Resend are foreign companies, so your data may be processed outside Kazakhstan. By signing up, you agree to this as well."
-msgstr "Cloudflare und Resend sind ausländische Unternehmen, daher können deine Daten außerhalb Kasachstans verarbeitet werden. Mit der Registrierung stimmst du auch dem zu."
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
 msgid "Failed sign-in records – until 15 minutes have passed since the last failed attempt. After that, they are deleted the next time anyone signs in, fails to sign in or signs out on the site."
 msgstr "Einträge zu fehlgeschlagenen Anmeldungen – bis 15 Minuten seit dem letzten fehlgeschlagenen Versuch vergangen sind. Danach werden sie gelöscht, sobald sich das nächste Mal irgendjemand auf der Website anmeldet, erfolglos anzumelden versucht oder abmeldet."
 
@@ -2837,3 +2810,38 @@ msgstr "<strong>Sicherungskopien.</strong> Jeden Tag erstellen wir eine Sicherun
 #: core/templates/core/privacy.html
 msgid "Deleting an account removes it for good together with the avatar, reviews, ratings, replies, votes, watch statuses, playlists and their covers, achievements, search history, notifications and feedback messages. Replies of other people under your reviews are deleted with the reviews. In backups the data stays longer, normally up to 30 days, until those backups are deleted."
 msgstr "Beim Löschen eines Kontos wird es endgültig entfernt, zusammen mit Avatar, Rezensionen, Bewertungen, Antworten, Stimmen, Wiedergabestatus, Wiedergabelisten und ihren Covern, Erfolgen, Suchverlauf, Benachrichtigungen und Feedback-Nachrichten. Antworten anderer Personen unter deinen Rezensionen werden mit den Rezensionen gelöscht. In Sicherungen bleiben die Daten länger, in der Regel bis zu 30 Tage, bis diese Sicherungen gelöscht werden."
+
+# DRAFT: to be checked by a native speaker.
+#: feedback/templates/feedback/feedback.html
+#, python-format
+msgid "By sending a message, you agree to the processing of your email address and message, including outside Kazakhstan, as described in the <a href=\"%(privacy_url)s\">privacy policy</a>."
+msgstr "Mit dem Senden einer Nachricht stimmst du der Verarbeitung deiner E-Mail-Adresse und Nachricht zu, auch außerhalb Kasachstans, wie in der <a href=\"%(privacy_url)s\">Datenschutzerklärung</a> beschrieben."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "<strong>Feedback.</strong> Your message and the page it was sent from. If you are signed in, the message is linked to your account and saved with its email address; if not, we save the email address you enter. The message comes to us by email at %(email)s. We use it to answer you and to fix problems."
+msgstr "<strong>Feedback.</strong> Deine Nachricht und die Seite, von der sie gesendet wurde. Wenn du angemeldet bist, wird die Nachricht deinem Konto zugeordnet und mit dessen E-Mail-Adresse gespeichert; wenn nicht, speichern wir die E-Mail-Adresse, die du angibst. Die Nachricht erreicht uns per E-Mail an %(email)s. Wir nutzen sie, um dir zu antworten und Probleme zu beheben."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "<strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers the site and protects it from attacks. Cloudflare sees your IP address and the requests your browser sends. Cloudflare also receives emails sent to %(email)s and forwards them to the operator's Gmail mailbox."
+msgstr "<strong>Cloudflare.</strong> Der gesamte Datenverkehr zu rafs.app läuft über Cloudflare, das die Website ausliefert und vor Angriffen schützt. Cloudflare sieht deine IP-Adresse und die Anfragen, die dein Browser sendet. Außerdem nimmt Cloudflare E-Mails an %(email)s entgegen und leitet sie an das Gmail-Postfach des Verantwortlichen weiter."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "<strong>Resend.</strong> Emails go through the Resend service: password reset links to the address of your account, and feedback messages to %(email)s – the message and its type, the page, your email address and, if you are signed in, your username."
+msgstr "<strong>Resend.</strong> E-Mails werden über den Dienst Resend verschickt: Links zum Zurücksetzen des Passworts an die Adresse deines Kontos und Feedback-Nachrichten an %(email)s – die Nachricht und ihre Art, die Seite, deine E-Mail-Adresse und, wenn du angemeldet bist, dein Benutzername."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "<strong>Google (Gmail).</strong> Emails sent to %(email)s, including feedback messages from the site, arrive in the operator's Gmail mailbox, and Google stores them. This is the only way Google gets your data: the site has no Google Analytics or other Google services."
+msgstr "<strong>Google (Gmail).</strong> E-Mails an %(email)s, auch Feedback-Nachrichten von der Website, landen im Gmail-Postfach des Verantwortlichen, und Google speichert sie. Nur so erhält Google deine Daten: Die Website hat kein Google Analytics und keine anderen Google-Dienste."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Cloudflare, Resend and Google are foreign companies, so your data may be processed outside Kazakhstan. By signing up or sending a feedback message, you agree to this as well."
+msgstr "Cloudflare, Resend und Google sind ausländische Unternehmen, daher können deine Daten außerhalb Kasachstans verarbeitet werden. Mit der Registrierung oder dem Senden einer Feedback-Nachricht stimmst du auch dem zu."
