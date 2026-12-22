@@ -1,4 +1,5 @@
 from django.urls import path, include
+from .privacy import CONTACT_EMAIL, POLICY_DATE, POLICY_VERSION
 from .views import HomePageView
 from django.views.generic import TemplateView
 
@@ -12,5 +13,13 @@ urlpatterns = [
         "community-guidelines/",
         TemplateView.as_view(template_name="core/community_guidelines.html"),
         name="community_guidelines",
+    ),
+    path(
+        "privacy/",
+        TemplateView.as_view(
+            template_name="core/privacy.html",
+            extra_context={"policy_version": POLICY_VERSION, "policy_date": POLICY_DATE, "contact_email": CONTACT_EMAIL},
+        ),
+        name="privacy",
     ),
 ]

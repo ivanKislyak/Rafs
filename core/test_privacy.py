@@ -1,9 +1,17 @@
 """Privacy: no third-party trackers or CDNs, the /privacy/ page, consent at sign-up."""
 
+import inspect
+from datetime import timedelta
+
+from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import translation
+
+from core.privacy import CONTACT_EMAIL, POLICY_VERSION
+from notifications.tasks import cleanup_read_notifications
 
 BOOTSTRAP = "vendor/bootstrap-5.0.2/bootstrap.min.css"
 THIRD_PARTY = ("googletagmanager", "google-analytics", "gtag(", "dataLayer", "cdn.jsdelivr.net")
@@ -27,3 +35,59 @@ class NoTrackingTests(TestCase):
         # ManifestStaticFilesStorage follows the sourceMappingURL: collectstatic fails without the map.
         self.assertIsNotNone(finders.find(BOOTSTRAP))
         self.assertIsNotNone(finders.find(BOOTSTRAP + ".map"))
+
+
+class PrivacyPageTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+
+    def get(self, language: str) -> str:
+        response = self.client.get(reverse("core:privacy"), HTTP_ACCEPT_LANGUAGE=language)
+        self.assertEqual(response.status_code, 200)
+        return response.content.decode()
+
+    def test_page_opens_in_every_language_with_operator_contact_and_version(self):
+        for language, _name in settings.LANGUAGES:
+            with self.subTest(language=language):
+                html = self.get(language)
+                self.assertIn(f'href="mailto:{CONTACT_EMAIL}"', html)
+                self.assertIn(POLICY_VERSION, html)
+                self.assertIn('rel="canonical" href="https://rafs.app/privacy/"', html)
+                for name in ("sessionid", "csrftoken", "django_language", "messages", "rafs-theme"):
+                    self.assertIn(f"<code>{name}</code>", html)
+
+    def test_english_and_russian_texts_are_complete(self):
+        english, russian = self.get("en"), self.get("ru")
+        self.assertIn("Ivan Kislyak, Astana, Kazakhstan", english)
+        self.assertIn("Иван Кисляк, Астана, Казахстан", russian)
+        with translation.override("ru"):
+            # Every heading of the page is translated, not left in English.
+            for heading in ("Who is responsible for your data", "What data we collect and why",
+                            "What other people can see", "Cookies and browser storage", "Who receives your data",
+                            "Where and how long data is kept", "How to get, correct or delete your data",
+                            "Changes to this policy"):
+                self.assertNotEqual(translation.gettext(heading), heading)
+                self.assertIn(translation.gettext(heading), russian)
+
+    def test_footer_links_to_the_policy(self):
+        html = self.client.get(reverse("core:home")).content.decode()
+        self.assertIn(f'href="{reverse("core:privacy")}"', html)
+
+    def test_terms_on_the_page_match_the_code(self):
+        """The page states these lifetimes and names: change the page together with the settings."""
+        self.assertEqual(settings.SESSION_COOKIE_NAME, "sessionid")
+        self.assertEqual(settings.SESSION_COOKIE_AGE, 365 * 24 * 3600)
+        self.assertTrue(settings.SESSION_SAVE_EVERY_REQUEST)
+        self.assertEqual(settings.CSRF_COOKIE_NAME, "csrftoken")
+        self.assertEqual(settings.CSRF_COOKIE_AGE, 31449600)  # 52 weeks
+        self.assertEqual(settings.LANGUAGE_COOKIE_NAME, "django_language")
+        self.assertIsNone(settings.LANGUAGE_COOKIE_AGE)  # a browser-session cookie
+        self.assertEqual(settings.AXES_COOLOFF_TIME, timedelta(minutes=15))
+        self.assertEqual(inspect.signature(cleanup_read_notifications).parameters["days"].default, 90)
+        theme_js = finders.find("js/theme.js")
+        with open(theme_js, encoding="utf-8") as stream:
+            self.assertIn('const storageKey = "rafs-theme"', stream.read())
+        longest = {"min": 60, "hour": 3600, "day": 86400}
+        windows = [longest[rate.split("/")[1]] for rate in settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"].values()]
+        self.assertLessEqual(max(windows), 24 * 3600)

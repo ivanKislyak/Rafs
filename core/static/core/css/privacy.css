@@ -1,0 +1,141 @@
+/* The privacy policy: the reading column of the community guidelines, plus lists and a table. */
+.privacy-policy {
+  width: min(76ch, calc(100% - 40px));
+  margin: 0 auto;
+  padding: clamp(32px, 5vw, 64px) 0 72px;
+  color: var(--color-text);
+  overflow-wrap: break-word;
+}
+
+.privacy-policy-header {
+  margin-bottom: 40px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.privacy-policy h1 {
+  margin: 0 0 20px;
+  /* Smaller on phones: "конфиденциальности" or "Datenschutzerklärung" must fit on one line. */
+  font-size: clamp(1.6rem, 7vw, 3rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.privacy-policy-intro {
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+}
+
+.privacy-policy section + section {
+  margin-top: 32px;
+}
+
+.privacy-policy h2 {
+  margin: 0 0 14px;
+  font-size: clamp(1.25rem, 3vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.privacy-policy p {
+  margin: 0 0 16px;
+  line-height: 1.75;
+}
+
+.privacy-policy p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 520px) {
+  .privacy-policy {
+    width: calc(100% - 28px);
+    padding-bottom: 48px;
+  }
+
+  .privacy-policy-header {
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+  }
+}
+
+.privacy-policy-edition {
+  margin-top: 12px;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+
+.privacy-policy ul {
+  margin: 0 0 16px;
+  padding-left: 1.25em;
+  line-height: 1.75;
+}
+
+.privacy-policy li + li {
+  margin-top: 8px;
+}
+
+.privacy-policy a {
+  color: var(--color-accent);
+}
+
+.privacy-policy-table-wrap {
+  overflow-x: auto;
+}
+
+.privacy-policy-table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.5;
+}
+
+.privacy-policy-table th,
+.privacy-policy-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.privacy-policy-table th {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.privacy-policy-table code {
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+/* Phones: each row becomes a small card, and the lifetime gets its column name as a label. */
+@media (max-width: 520px) {
+  .privacy-policy-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .privacy-policy-table tr {
+    display: grid;
+    gap: 4px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .privacy-policy-table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .privacy-policy-table td[data-label] {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+
+  .privacy-policy-table td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+  }
+}

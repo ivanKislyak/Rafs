@@ -2544,3 +2544,246 @@ msgstr "Mostrar todo (%(total)s)"
 #: .\movies\models.py
 msgid "fill_universes does not change a universe whose source is Manual or that is hidden."
 msgstr "fill_universes no cambia un universo con origen Manual ni uno oculto."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Privacy policy"
+msgstr "Política de privacidad"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "What personal data RAFS collects, why, who can see it, which cookies the site uses and how to get, correct or delete your data."
+msgstr "Qué datos personales recoge RAFS y para qué, quién puede verlos, qué cookies usa el sitio y cómo obtener, corregir o eliminar tus datos."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "This page explains what personal data RAFS collects, why, who can see it and how to get, correct or delete it. It describes only what the site actually does."
+msgstr "Esta página explica qué datos personales recoge RAFS, para qué, quién puede verlos y cómo obtenerlos, corregirlos o eliminarlos. Solo describe lo que el sitio hace realmente."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "Version %(version)s, %(date)s"
+msgstr "Versión %(version)s, %(date)s"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Who is responsible for your data"
+msgstr "Quién es responsable de tus datos"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "RAFS is a non-commercial project. Your data is processed by Ivan Kislyak, Astana, Kazakhstan. For any question about your data, write to <a href=\"mailto:%(email)s\">%(email)s</a>."
+msgstr "RAFS es un proyecto sin ánimo de lucro. El responsable del tratamiento de tus datos es Ivan Kislyak, Astaná, Kazajistán. Para cualquier pregunta sobre tus datos, escribe a <a href=\"mailto:%(email)s\">%(email)s</a>."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "What data we collect and why"
+msgstr "Qué datos recogemos y para qué"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Account.</strong> When you sign up: a username, an email address and a password. The password is stored only as a hash, a one-way transformation, so nobody can read it. We also record when you joined and when you accepted this policy, and which version. This is needed to create your account and let you sign in."
+msgstr "<strong>Cuenta.</strong> Al registrarte: un nombre de usuario, una dirección de correo y una contraseña. La contraseña se guarda solo como hash, una transformación irreversible, así que nadie puede leerla. También registramos cuándo te uniste, cuándo aceptaste esta política y qué versión. Esto es necesario para crear tu cuenta y que puedas iniciar sesión."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Profile.</strong> Only if you fill them in: a display name, “About me”, an avatar, your sex and date of birth. You can change or clear them in the profile settings at any time."
+msgstr "<strong>Perfil.</strong> Solo si los rellenas: un nombre visible, «Sobre mí», un avatar, tu sexo y tu fecha de nacimiento. Puedes cambiarlos o borrarlos en la configuración del perfil en cualquier momento."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Activity on the site.</strong> Reviews, ratings, replies, votes on reviews, watch statuses, playlists and saved playlists, achievements, Frames and notifications. This is what the site is made of: without it, these features do not work."
+msgstr "<strong>Actividad en el sitio.</strong> Reseñas, valoraciones, respuestas, votos a reseñas, estados de visualización, listas de reproducción y listas guardadas, logros, Fotogramas y notificaciones. De esto está hecho el sitio: sin estos datos, estas funciones no funcionan."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Search history.</strong> If you are signed in, your search queries are saved so you can repeat them quickly. You can delete them in the search box."
+msgstr "<strong>Historial de búsqueda.</strong> Si has iniciado sesión, tus búsquedas se guardan para que puedas repetirlas rápidamente. Puedes eliminarlas en el cuadro de búsqueda."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Feedback.</strong> Your message and the page it was sent from. If you are signed in, the message is linked to your account; if not, we save the email address you enter. We use it to answer you and to fix problems."
+msgstr "<strong>Contacto.</strong> Tu mensaje y la página desde la que se envió. Si has iniciado sesión, el mensaje se vincula a tu cuenta; si no, guardamos la dirección de correo que indiques. Lo usamos para responderte y corregir problemas."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Technical data.</strong> Your IP address, to limit how often requests can be sent (for example, sign-ups, reviews and feedback) and to protect sign-in from password guessing. After a failed sign-in we keep the IP address, the username entered and the browser identification (User-Agent)."
+msgstr "<strong>Datos técnicos.</strong> Tu dirección IP, para limitar la frecuencia de las solicitudes (por ejemplo, registros, reseñas y mensajes de contacto) y para proteger el inicio de sesión frente a intentos de adivinar contraseñas. Tras un inicio de sesión fallido guardamos la dirección IP, el nombre de usuario introducido y la identificación del navegador (User-Agent)."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "What other people can see"
+msgstr "Qué pueden ver otras personas"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Anyone, even without an account, can see your username, display name, avatar, “About me”, level, Frames, the date you joined, achievements, watch statuses, public playlists, and your reviews, ratings and replies. Votes on reviews are shown only as totals."
+msgstr "Cualquiera, incluso sin cuenta, puede ver tu nombre de usuario, nombre visible, avatar, «Sobre mí», nivel, Fotogramas, la fecha en que te uniste, logros, estados de visualización, listas públicas y tus reseñas, valoraciones y respuestas. Los votos a reseñas solo se muestran como totales."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Other users cannot see your email address, sex, date of birth, private playlists, search history or feedback messages. The site administration can see them when it is needed to run the site."
+msgstr "Otros usuarios no pueden ver tu dirección de correo, sexo, fecha de nacimiento, listas privadas, historial de búsqueda ni mensajes de contacto. La administración del sitio puede verlos cuando es necesario para que el sitio funcione."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Cookies and browser storage"
+msgstr "Cookies y almacenamiento del navegador"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "RAFS has no analytics, advertising or tracking cookies. It uses only what the site needs to work:"
+msgstr "RAFS no usa cookies de analítica, publicidad ni seguimiento. Solo usa lo que el sitio necesita para funcionar:"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "What it is for"
+msgstr "Para qué sirve"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "How long it is kept"
+msgstr "Cuánto dura"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Keeps you signed in"
+msgstr "Mantiene tu sesión iniciada"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "1 year, renewed on every visit"
+msgstr "1 año, se renueva en cada visita"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Protects forms from requests forged by other sites"
+msgstr "Protege los formularios de solicitudes falsificadas por otros sitios"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "1 year"
+msgstr "1 año"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Remembers the language you chose"
+msgstr "Recuerda el idioma que elegiste"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Until you close the browser"
+msgstr "Hasta que cierres el navegador"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Shows a one-time message after an action"
+msgstr "Muestra un mensaje único tras una acción"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Until the message is shown"
+msgstr "Hasta que se muestra el mensaje"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Remembers the light or dark theme. Stored in the browser (localStorage) and never sent to the server"
+msgstr "Recuerda el tema claro u oscuro. Se guarda en el navegador (localStorage) y nunca se envía al servidor"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Until you clear the browser data"
+msgstr "Hasta que borres los datos del navegador"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Who receives your data"
+msgstr "Quién recibe tus datos"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers the site and protects it from attacks. Cloudflare sees your IP address and the requests your browser sends."
+msgstr "<strong>Cloudflare.</strong> Todo el tráfico hacia rafs.app pasa por Cloudflare, que entrega el sitio y lo protege de ataques. Cloudflare ve tu dirección IP y las solicitudes que envía tu navegador."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "<strong>Resend.</strong> Feedback messages reach us by email through the Resend service: the message, the page, and your username or email address."
+msgstr "<strong>Resend.</strong> Los mensajes de contacto nos llegan por correo a través del servicio Resend: el mensaje, la página y tu nombre de usuario o dirección de correo."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Posters and styles are loaded from our own server, so TMDB and other services do not receive your IP address. Film data comes from TMDB and Wikidata, and we send them nothing about you. The site does not send your data anywhere else."
+msgstr "Los pósteres y los estilos se cargan desde nuestro propio servidor, así que TMDB y otros servicios no reciben tu dirección IP. Los datos de películas vienen de TMDB y Wikidata, y no les enviamos nada sobre ti. El sitio no envía tus datos a ningún otro lugar."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Where and how long data is kept"
+msgstr "Dónde y cuánto tiempo se guardan los datos"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Data is kept in the database and files on the RAFS server."
+msgstr "Los datos se guardan en la base de datos y en archivos del servidor de RAFS."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Account, profile, publications and activity – until the account is deleted."
+msgstr "Cuenta, perfil, publicaciones y actividad: hasta que se elimine la cuenta."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Search history – until you delete it."
+msgstr "Historial de búsqueda: hasta que lo elimines."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Read notifications – 90 days, then they are deleted automatically."
+msgstr "Notificaciones leídas: 90 días; después se eliminan automáticamente."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Feedback messages – until the administration deletes them."
+msgstr "Mensajes de contacto: hasta que la administración los elimine."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Failed sign-in records – they are deleted after the 15-minute lockout period has passed."
+msgstr "Registros de inicios de sesión fallidos: se eliminan cuando pasan los 15 minutos de bloqueo."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Request counters by IP address – no more than 24 hours."
+msgstr "Contadores de solicitudes por dirección IP: no más de 24 horas."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "How to get, correct or delete your data"
+msgstr "Cómo obtener, corregir o eliminar tus datos"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "You can see and change most of your data yourself on your profile and in the profile settings: display name, username, “About me”, avatar, sex, date of birth and email address."
+msgstr "Puedes ver y cambiar tú mismo la mayoría de tus datos en tu perfil y en la configuración del perfil: nombre visible, nombre de usuario, «Sobre mí», avatar, sexo, fecha de nacimiento y dirección de correo."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account."
+msgstr "Para obtener una copia de tus datos, corregir lo que no puedas cambiar tú mismo o eliminar tu cuenta y tus datos, escribe a <a href=\"mailto:%(email)s\">%(email)s</a> desde la dirección de correo de tu cuenta."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "You can withdraw your consent to data processing at any time by writing to the same address. An account cannot work without this data, so withdrawing consent means deleting the account."
+msgstr "Puedes retirar tu consentimiento al tratamiento de datos en cualquier momento escribiendo a la misma dirección. Una cuenta no puede funcionar sin estos datos, así que retirar el consentimiento significa eliminar la cuenta."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "Changes to this policy"
+msgstr "Cambios en esta política"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "A new version of the policy is published on this page with a new number and date. At sign-up we record which version you accepted."
+msgstr "Las nuevas versiones de la política se publican en esta página con un nuevo número y fecha. Al registrarte, guardamos qué versión aceptaste."

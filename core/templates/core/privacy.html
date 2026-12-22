@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% load static i18n %}
+{% comment %}
+    Written from what the code does (cookies, models, services); see core/privacy.py.
+    A change in substance needs a new POLICY_VERSION and POLICY_DATE there.
+{% endcomment %}
+{% block title %}{% translate "Privacy policy" %} · RAFS{% endblock %}
+{% block meta_description %}
+    {% blocktranslate trimmed %}
+        What personal data RAFS collects, why, who can see it, which cookies the site uses and how to get,
+        correct or delete your data.
+    {% endblocktranslate %}
+{% endblock %}
+{% block og_title %}{% translate "Privacy policy" %} · RAFS{% endblock %}
+{% block og_description %}
+    {% blocktranslate trimmed %}
+        What personal data RAFS collects, why, who can see it, which cookies the site uses and how to get,
+        correct or delete your data.
+    {% endblocktranslate %}
+{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'core/css/privacy.css' %}">
+{% endblock %}
+{% block content %}
+    <main class="privacy-policy" aria-labelledby="privacy-title">
+        <header class="privacy-policy-header">
+            <h1 id="privacy-title">{% translate "Privacy policy" %}</h1>
+            <p class="privacy-policy-intro">
+                {% blocktranslate trimmed %}
+                    This page explains what personal data RAFS collects, why, who can see it and how to get, correct
+                    or delete it. It describes only what the site actually does.
+                {% endblocktranslate %}
+            </p>
+            <p class="privacy-policy-edition">
+                {% blocktranslate trimmed with version=policy_version date=policy_date|date:"DATE_FORMAT" %}
+                    Version {{ version }}, {{ date }}
+                {% endblocktranslate %}
+            </p>
+        </header>
+        <section aria-labelledby="privacy-operator">
+            <h2 id="privacy-operator">{% translate "Who is responsible for your data" %}</h2>
+            <p>
+                {% blocktranslate trimmed with email=contact_email %}
+                    RAFS is a non-commercial project. Your data is processed by Ivan Kislyak, Astana, Kazakhstan.
+                    For any question about your data, write to <a href="mailto:{{ email }}">{{ email }}</a>.
+                {% endblocktranslate %}
+            </p>
+        </section>
+        <section aria-labelledby="privacy-data">
+            <h2 id="privacy-data">{% translate "What data we collect and why" %}</h2>
+            <ul>
+                <li>
+                    {% blocktranslate trimmed %}
+                        <strong>Account.</strong> When you sign up: a username, an email address and a password. The
+                        password is stored only as a hash, a one-way transformation, so nobody can read it. We also record
+                        when you joined and when you accepted this policy, and which version. This is needed to create
+                        your account and let you sign in.
+                    {% endblocktranslate %}
+                </li>
+                <li>
+                    {% blocktranslate trimmed %}
+                        <strong>Profile.</strong> Only if you fill them in: a display name, “About me”, an avatar, your
+                        sex and date of birth. You can change or clear them in the profile settings at any time.
+                    {% endblocktranslate %}
+                </li>
+                <li>
+                    {% blocktranslate trimmed %}
+                        <strong>Activity on the site.</strong> Reviews, ratings, replies, votes on reviews, watch
+                        statuses, playlists and saved playlists, achievements, Frames and notifications. This is what
+                        the site is made of: without it, these features do not work.
+                    {% endblocktranslate %}
+                </li>
+                <li>
+                    {% blocktranslate trimmed %}
+                        <strong>Search history.</strong> If you are signed in, your search queries are saved so you
+                        can repeat them quickly. You can delete them in the search box.
+                    {% endblocktranslate %}
+                </li>
+                <li>
+                    {% blocktranslate trimmed %}
+                        <strong>Feedback.</strong> Your message and the page it was sent from. If you are signed in,
+                        the message is linked to your account; if not, we save the email address you enter. We use it
+                        to answer you and to fix problems.
+                    {% endblocktranslate %}
+                </li>
+                <li>
+                    {% blocktranslate trimmed %}
+                        <strong>Technical data.</strong> Your IP address, to limit how often requests can be sent
+                        (for example, sign-ups, reviews and feedback) and to protect sign-in from password guessing.
+                        After a failed sign-in we keep the IP address, the username entered and the browser
+                        identification (User-Agent).
+                    {% endblocktranslate %}
+                </li>
+            </ul>
+        </section>
+        <section aria-labelledby="privacy-public">
+            <h2 id="privacy-public">{% translate "What other people can see" %}</h2>
+            <p>
+                {% blocktranslate trimmed %}
+                    Anyone, even without an account, can see your username, display name, avatar, “About me”, level,
+                    Frames, the date you joined, achievements, watch statuses, public playlists, and your reviews,
+                    ratings and replies. Votes on reviews are shown only as totals.
+                {% endblocktranslate %}
+            </p>
+            <p>
+                {% blocktranslate trimmed %}
+                    Other users cannot see your email address, sex, date of birth, private playlists, search
+                    history or feedback messages. The site administration can see them when it is needed to run the
+                    site.
+                {% endblocktranslate %}
+            </p>
+        </section>
+        <section aria-labelledby="privacy-cookies">
+            <h2 id="privacy-cookies">{% translate "Cookies and browser storage" %}</h2>
+            <p>
+                {% blocktranslate trimmed %}
+                    RAFS has no analytics, advertising or tracking cookies. It uses only what the site needs to work:
+                {% endblocktranslate %}
+            </p>
+            <div class="privacy-policy-table-wrap">
+                <table class="privacy-policy-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{% translate "Name" %}</th>
+                            <th scope="col">{% translate "What it is for" %}</th>
+                            <th scope="col">{% translate "How long it is kept" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>sessionid</code></td>
+                            <td>{% translate "Keeps you signed in" %}</td>
+                            <td data-label="{% translate 'How long it is kept' %}">{% translate "1 year, renewed on every visit" %}</td>
+                        </tr>
+                        <tr>
+                            <td><code>csrftoken</code></td>
+                            <td>{% translate "Protects forms from requests forged by other sites" %}</td>
+                            <td data-label="{% translate 'How long it is kept' %}">{% translate "1 year" %}</td>
+                        </tr>
+                        <tr>
+                            <td><code>django_language</code></td>
+                            <td>{% translate "Remembers the language you chose" %}</td>
+                            <td data-label="{% translate 'How long it is kept' %}">{% translate "Until you close the browser" %}</td>
+                        </tr>
+                        <tr>
+                            <td><code>messages</code></td>
+                            <td>{% translate "Shows a one-time message after an action" %}</td>
+                            <td data-label="{% translate 'How long it is kept' %}">{% translate "Until the message is shown" %}</td>
+                        </tr>
+                        <tr>
+                            <td><code>rafs-theme</code></td>
+                            <td>
+                                {% translate "Remembers the light or dark theme. Stored in the browser (localStorage) and never sent to the server" %}
+                            </td>
+                            <td data-label="{% translate 'How long it is kept' %}">{% translate "Until you clear the browser data" %}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section aria-labelledby="privacy-recipients">
+            <h2 id="privacy-recipients">{% translate "Who receives your data" %}</h2>
+            <ul>
+                <li>
+                    {% blocktranslate trimmed %}
+                        <strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers
+                        the site and protects it from attacks. Cloudflare sees your IP address and the requests your
+                        browser sends.
+                    {% endblocktranslate %}
+                </li>
+                <li>
+                    {% blocktranslate trimmed %}
+                        <strong>Resend.</strong> Feedback messages reach us by email through the Resend service: the
+                        message, the page, and your username or email address.
+                    {% endblocktranslate %}
+                </li>
+            </ul>
+            <p>
+                {% blocktranslate trimmed %}
+                    Posters and styles are loaded from our own server, so TMDB and other services do not receive your
+                    IP address. Film data comes from TMDB and Wikidata, and we send them nothing about you. The site
+                    does not send your data anywhere else.
+                {% endblocktranslate %}
+            </p>
+        </section>
+        <section aria-labelledby="privacy-storage">
+            <h2 id="privacy-storage">{% translate "Where and how long data is kept" %}</h2>
+            <p>
+                {% blocktranslate trimmed %}
+                    Data is kept in the database and files on the RAFS server.
+                {% endblocktranslate %}
+            </p>
+            <ul>
+                <li>
+                    {% blocktranslate trimmed %}
+                        Account, profile, publications and activity – until the account is deleted.
+                    {% endblocktranslate %}
+                </li>
+                <li>{% translate "Search history – until you delete it." %}</li>
+                <li>{% translate "Read notifications – 90 days, then they are deleted automatically." %}</li>
+                <li>{% translate "Feedback messages – until the administration deletes them." %}</li>
+                <li>
+                    {% blocktranslate trimmed %}
+                        Failed sign-in records – they are deleted after the 15-minute lockout period has passed.
+                    {% endblocktranslate %}
+                </li>
+                <li>{% translate "Request counters by IP address – no more than 24 hours." %}</li>
+            </ul>
+        </section>
+        <section aria-labelledby="privacy-rights">
+            <h2 id="privacy-rights">{% translate "How to get, correct or delete your data" %}</h2>
+            <p>
+                {% blocktranslate trimmed %}
+                    You can see and change most of your data yourself on your profile and in the profile settings:
+                    display name, username, “About me”, avatar, sex, date of birth and email address.
+                {% endblocktranslate %}
+            </p>
+            <p>
+                {% blocktranslate trimmed with email=contact_email %}
+                    To get a copy of your data, to correct what you cannot change yourself or to delete your account
+                    and data, write to <a href="mailto:{{ email }}">{{ email }}</a> from the email address of your
+                    account.
+                {% endblocktranslate %}
+            </p>
+            <p>
+                {% blocktranslate trimmed %}
+                    You can withdraw your consent to data processing at any time by writing to the same address.
+                    An account cannot work without this data, so withdrawing consent means deleting the account.
+                {% endblocktranslate %}
+            </p>
+        </section>
+        <section aria-labelledby="privacy-changes">
+            <h2 id="privacy-changes">{% translate "Changes to this policy" %}</h2>
+            <p>
+                {% blocktranslate trimmed %}
+                    A new version of the policy is published on this page with a new number and date. At sign-up we
+                    record which version you accepted.
+                {% endblocktranslate %}
+            </p>
+        </section>
+    </main>
+{% endblock %}
