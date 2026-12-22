@@ -101,7 +101,8 @@ class RegisterThrottleTests(ThrottleTestCase):
     URL = reverse("accounts:register")
 
     def payload(self, name: str) -> dict[str, str]:
-        return {"username": name, "email": f"{name}@example.com", "password1": "strongpassword123", "password2": "strongpassword123"}
+        return {"username": name, "email": f"{name}@example.com", "password1": "strongpassword123", "password2": "strongpassword123",
+                "privacy_consent": "on"}
 
     def test_sign_up_works_until_the_limit_then_429(self):
         self.rates(register="2/hour")

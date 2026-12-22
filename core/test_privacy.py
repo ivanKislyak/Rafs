@@ -8,8 +8,9 @@ from django.contrib.staticfiles import finders
 from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
-from django.utils import translation
+from django.utils import timezone, translation
 
+from accounts.models import User
 from core.privacy import CONTACT_EMAIL, POLICY_VERSION
 from notifications.tasks import cleanup_read_notifications
 
@@ -91,3 +92,64 @@ class PrivacyPageTests(TestCase):
         longest = {"min": 60, "hour": 3600, "day": 86400}
         windows = [longest[rate.split("/")[1]] for rate in settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"].values()]
         self.assertLessEqual(max(windows), 24 * 3600)
+
+
+class SignUpConsentTests(TestCase):
+    URL = reverse("accounts:register")
+
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+
+    def payload(self, **extra: str) -> dict[str, str]:
+        return {"username": "newcomer", "email": "newcomer@example.com",
+                "password1": "strongpassword123", "password2": "strongpassword123", **extra}
+
+    def test_checkbox_is_required_unchecked_and_links_to_the_policy(self):
+        html = self.client.get(self.URL).content.decode()
+        self.assertInHTML('<input type="checkbox" name="privacy_consent" id="id_privacy_consent" required>', html)
+        self.assertIn(f'href="{reverse("core:privacy")}"', html)
+
+    def test_sign_up_without_consent_is_refused_on_the_server(self):
+        for payload in (self.payload(), self.payload(privacy_consent="")):
+            with self.subTest(payload=payload):
+                response = self.client.post(self.URL, payload)
+                self.assertEqual(response.status_code, 200)
+                self.assertFalse(User.objects.filter(username="newcomer").exists())
+                self.assertContains(response, "To create an account, agree to the processing of your personal data")
+
+    def test_sign_up_with_consent_saves_its_date_and_policy_version(self):
+        before = timezone.now()
+        response = self.client.post(self.URL, self.payload(privacy_consent="on"))
+        self.assertRedirects(response, reverse("movies:catalog"), fetch_redirect_response=False)
+        user = User.objects.get(username="newcomer")
+        self.assertEqual(user.privacy_policy_version, POLICY_VERSION)
+        self.assertIsNotNone(user.privacy_accepted_at)
+        self.assertGreaterEqual(user.privacy_accepted_at, before)
+        self.assertLessEqual(user.privacy_accepted_at, timezone.now())
+
+    def test_users_from_before_the_consent_are_not_blocked(self):
+        old = User.objects.create_user(username="veteran", email="veteran@example.com", password="strongpassword123")
+        self.assertIsNone(old.privacy_accepted_at)
+        self.assertIsNone(old.privacy_policy_version)
+        response = self.client.post(reverse("login"), {"username": "veteran", "password": "strongpassword123"})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.client.get(reverse("core:home")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("profile_settings")).status_code, 200)
+
+
+class FeedbackPrivacyNoteTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+
+    def test_guest_sees_the_note_with_a_policy_link(self):
+        html = self.client.get(reverse("feedback:page")).content.decode()
+        self.assertIn('class="feedback-hint feedback-privacy"', html)
+        self.assertIn(f'<a href="{reverse("core:privacy")}">privacy policy</a>', html)
+
+    def test_signed_in_user_has_no_email_field_and_no_note(self):
+        user = User.objects.create_user(username="member", email="member@example.com", password="strongpassword123")
+        self.client.force_login(user)
+        html = self.client.get(reverse("feedback:page")).content.decode()
+        self.assertNotIn("feedback-privacy", html)

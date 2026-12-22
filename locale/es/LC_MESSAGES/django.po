@@ -2787,3 +2787,30 @@ msgstr "Cambios en esta política"
 #: core/templates/core/privacy.html
 msgid "A new version of the policy is published on this page with a new number and date. At sign-up we record which version you accepted."
 msgstr "Las nuevas versiones de la política se publican en esta página con un nuevo número y fecha. Al registrarte, guardamos qué versión aceptaste."
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/forms.py
+msgid "To create an account, agree to the processing of your personal data"
+msgstr "Para crear una cuenta, acepta el tratamiento de tus datos personales"
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/models.py
+msgid "Privacy policy accepted at"
+msgstr "Política de privacidad aceptada el"
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/models.py
+msgid "Privacy policy version"
+msgstr "Versión de la política de privacidad"
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/templates/accounts/register.html
+#, python-format
+msgid "I agree to the processing of my personal data as described in the <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">privacy policy</a>"
+msgstr "Acepto el tratamiento de mis datos personales tal como se describe en la <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">política de privacidad</a>"
+
+# DRAFT: to be checked by a native speaker.
+#: feedback/templates/feedback/feedback.html
+#, python-format
+msgid "We use your address and message only to answer you. See the <a href=\"%(privacy_url)s\">privacy policy</a>."
+msgstr "Usamos tu dirección y tu mensaje solo para responderte. Consulta la <a href=\"%(privacy_url)s\">política de privacidad</a>."

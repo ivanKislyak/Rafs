@@ -2784,3 +2784,30 @@ msgstr "Саясаттағы өзгерістер"
 #: core/templates/core/privacy.html
 msgid "A new version of the policy is published on this page with a new number and date. At sign-up we record which version you accepted."
 msgstr "Саясаттың жаңа редакциясы осы бетте жаңа нөмірімен және күнімен жарияланады. Тіркелу кезінде қай редакцияны қабылдағаныңызды жазып аламыз."
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/forms.py
+msgid "To create an account, agree to the processing of your personal data"
+msgstr "Аккаунт ашу үшін дербес деректерді өңдеуге келісім беріңіз"
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/models.py
+msgid "Privacy policy accepted at"
+msgstr "Құпиялылық саясаты қабылданған уақыт"
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/models.py
+msgid "Privacy policy version"
+msgstr "Құпиялылық саясатының редакциясы"
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/templates/accounts/register.html
+#, python-format
+msgid "I agree to the processing of my personal data as described in the <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">privacy policy</a>"
+msgstr "<a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">Құпиялылық саясатында</a> сипатталғандай, дербес деректерімді өңдеуге келісемін"
+
+# DRAFT: to be checked by a native speaker.
+#: feedback/templates/feedback/feedback.html
+#, python-format
+msgid "We use your address and message only to answer you. See the <a href=\"%(privacy_url)s\">privacy policy</a>."
+msgstr "Мекенжай мен хабарламаны тек сізге жауап беру үшін қолданамыз. Толығырақ – <a href=\"%(privacy_url)s\">құпиялылық саясатында</a>."

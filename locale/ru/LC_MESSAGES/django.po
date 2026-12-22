@@ -2730,3 +2730,25 @@ msgstr "Изменения политики"
 #: core/templates/core/privacy.html
 msgid "A new version of the policy is published on this page with a new number and date. At sign-up we record which version you accepted."
 msgstr "Новая редакция политики публикуется на этой странице с новым номером и датой. При регистрации мы записываем, какую редакцию вы приняли."
+
+#: accounts/forms.py
+msgid "To create an account, agree to the processing of your personal data"
+msgstr "Чтобы создать аккаунт, дайте согласие на обработку персональных данных"
+
+#: accounts/models.py
+msgid "Privacy policy accepted at"
+msgstr "Политика конфиденциальности принята"
+
+#: accounts/models.py
+msgid "Privacy policy version"
+msgstr "Редакция политики конфиденциальности"
+
+#: accounts/templates/accounts/register.html
+#, python-format
+msgid "I agree to the processing of my personal data as described in the <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">privacy policy</a>"
+msgstr "Даю согласие на обработку моих персональных данных, как описано в <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">политике конфиденциальности</a>"
+
+#: feedback/templates/feedback/feedback.html
+#, python-format
+msgid "We use your address and message only to answer you. See the <a href=\"%(privacy_url)s\">privacy policy</a>."
+msgstr "Адрес и сообщение мы используем только для ответа вам. Подробнее – в <a href=\"%(privacy_url)s\">политике конфиденциальности</a>."

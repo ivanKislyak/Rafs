@@ -33,6 +33,13 @@
                                inputmode="email"
                                aria-describedby="feedback-email-hint feedback-email-error">
                         <p class="feedback-hint" id="feedback-email-hint">{% translate "We will reply to this address" %}</p>
+                        <p class="feedback-hint feedback-privacy">
+                            {% url 'core:privacy' as privacy_url %}
+                            {% blocktranslate trimmed %}
+                                We use your address and message only to answer you. See the
+                                <a href="{{ privacy_url }}">privacy policy</a>.
+                            {% endblocktranslate %}
+                        </p>
                         <p class="feedback-error" id="feedback-email-error" data-field-error="email" hidden></p>
                     </div>
                 {% endif %}

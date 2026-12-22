@@ -19,6 +19,23 @@
                 <div class="register-form-errors">{{ register_form.non_field_errors }}</div>
             {% endif %}
             {% for field in register_form %}
+                {% if field.name == "privacy_consent" %}
+                    <div class="register-form-consent">
+                        <div class="register-form-consent-row">
+                            {{ field }}
+                            <label for="{{ field.id_for_label }}">
+                                {% url 'core:privacy' as privacy_url %}
+                                {% blocktranslate trimmed %}
+                                    I agree to the processing of my personal data as described in the
+                                    <a href="{{ privacy_url }}" target="_blank" rel="noopener">privacy policy</a>
+                                {% endblocktranslate %}
+                            </label>
+                        </div>
+                        {% if field.errors %}
+                            <div class="register-form-errors">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                {% else %}
                 <div class="register-form-field">
                     <label class="register-form-label" for="{{ field.id_for_label }}">
                         {% if field.name == "username" %}
@@ -53,6 +70,7 @@
                         <div class="register-form-errors">{{ field.errors }}</div>
                     {% endif %}
                 </div>
+                {% endif %}
             {% endfor %}
             <button class="register-form-submit" type="submit">{% translate "Sign up" %}</button>
             <p class="register-form-login">

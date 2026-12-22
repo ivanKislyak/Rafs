@@ -96,6 +96,11 @@
   font-size: 0.82rem;
 }
 
+.feedback-privacy a {
+  color: var(--color-accent);
+  text-underline-offset: 3px;
+}
+
 .feedback-counter {
   flex: none;
   font-variant-numeric: tabular-nums;

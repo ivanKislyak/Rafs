@@ -2784,3 +2784,30 @@ msgstr "Änderungen dieser Datenschutzerklärung"
 #: core/templates/core/privacy.html
 msgid "A new version of the policy is published on this page with a new number and date. At sign-up we record which version you accepted."
 msgstr "Eine neue Fassung wird auf dieser Seite mit neuer Nummer und neuem Datum veröffentlicht. Bei der Registrierung speichern wir, welche Fassung du akzeptiert hast."
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/forms.py
+msgid "To create an account, agree to the processing of your personal data"
+msgstr "Um ein Konto zu erstellen, willige in die Verarbeitung deiner personenbezogenen Daten ein"
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/models.py
+msgid "Privacy policy accepted at"
+msgstr "Datenschutzerklärung akzeptiert am"
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/models.py
+msgid "Privacy policy version"
+msgstr "Fassung der Datenschutzerklärung"
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/templates/accounts/register.html
+#, python-format
+msgid "I agree to the processing of my personal data as described in the <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">privacy policy</a>"
+msgstr "Ich willige in die Verarbeitung meiner personenbezogenen Daten ein, wie in der <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">Datenschutzerklärung</a> beschrieben"
+
+# DRAFT: to be checked by a native speaker.
+#: feedback/templates/feedback/feedback.html
+#, python-format
+msgid "We use your address and message only to answer you. See the <a href=\"%(privacy_url)s\">privacy policy</a>."
+msgstr "Wir verwenden deine Adresse und Nachricht nur, um dir zu antworten. Siehe <a href=\"%(privacy_url)s\">Datenschutzerklärung</a>."

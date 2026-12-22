@@ -2790,3 +2790,30 @@ msgstr "Зміни політики"
 #: core/templates/core/privacy.html
 msgid "A new version of the policy is published on this page with a new number and date. At sign-up we record which version you accepted."
 msgstr "Нова редакція політики публікується на цій сторінці з новим номером і датою. Під час реєстрації ми записуємо, яку редакцію ви прийняли."
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/forms.py
+msgid "To create an account, agree to the processing of your personal data"
+msgstr "Щоб створити обліковий запис, дайте згоду на обробку персональних даних"
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/models.py
+msgid "Privacy policy accepted at"
+msgstr "Політику конфіденційності прийнято"
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/models.py
+msgid "Privacy policy version"
+msgstr "Редакція політики конфіденційності"
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/templates/accounts/register.html
+#, python-format
+msgid "I agree to the processing of my personal data as described in the <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">privacy policy</a>"
+msgstr "Я погоджуюся на обробку моїх персональних даних, як описано в <a href=\"%(privacy_url)s\" target=\"_blank\" rel=\"noopener\">політиці конфіденційності</a>"
+
+# DRAFT: to be checked by a native speaker.
+#: feedback/templates/feedback/feedback.html
+#, python-format
+msgid "We use your address and message only to answer you. See the <a href=\"%(privacy_url)s\">privacy policy</a>."
+msgstr "Адресу й повідомлення ми використовуємо лише для відповіді вам. Докладніше – у <a href=\"%(privacy_url)s\">політиці конфіденційності</a>."
