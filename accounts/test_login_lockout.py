@@ -1,8 +1,12 @@
 """django-axes on the login form: 10 failures -> 15 minutes of lockout per IP and per username + IP."""
 
+from datetime import timedelta
+
+from axes.models import AccessAttempt
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 User = get_user_model()
 URL = reverse("login")
@@ -54,3 +58,20 @@ class LoginLockoutTests(TestCase):
         response = self.client.post(URL, {"username": "leader", "password": "x"}, HTTP_ACCEPT_LANGUAGE="ru", **ATTACKER)
         self.assertContains(response, "Вход временно приостановлен", status_code=429)
         self.assertContains(response, "Попробуйте через 15 минут.", status_code=429)
+
+    def test_expired_failures_wait_for_the_next_sign_in_and_are_then_deleted(self):
+        """/privacy/ says: kept 15 minutes after the last failure, then deleted at anyone's next sign-in attempt."""
+        self.fail(1, **ATTACKER)
+        attempts = AccessAttempt.objects.filter(ip_address="203.0.113.66")
+        attempts.update(attempt_time=timezone.now() - timedelta(minutes=16))
+        # Nothing runs on a timer: until somebody signs in, the expired record stays.
+        self.assertTrue(attempts.exists())
+        self.login("right-password", **OWNER)
+        self.assertFalse(attempts.exists())
+
+    def test_failures_younger_than_15_minutes_are_kept(self):
+        self.fail(1, **ATTACKER)
+        attempts = AccessAttempt.objects.filter(ip_address="203.0.113.66")
+        attempts.update(attempt_time=timezone.now() - timedelta(minutes=14))
+        self.login("right-password", **OWNER)
+        self.assertTrue(attempts.exists())
