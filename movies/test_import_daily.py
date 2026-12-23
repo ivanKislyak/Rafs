@@ -41,7 +41,7 @@ class ImportDailyTaskTests(TestCase):
 
         import_daily()
 
-        self.assertEqual(mock_call_command.call_count, 3)
+        self.assertEqual(mock_call_command.call_count, 5)
         self.assertEqual(
             mock_call_command.call_args_list[0].args,
             ("import_series",),
@@ -80,13 +80,16 @@ class ImportDailyTaskTests(TestCase):
         self.assertIn("[OK] import_all_movies", sent.body)
         self.assertIn("[OK] reindex_search", sent.body)
 
+        self.assertIn("[OK] sync_imdb_ratings", sent.body)
+        self.assertIn("[OK] recalculate_rank_scores", sent.body)
+
     @patch("movies.tasks.call_command")
     def test_import_daily_success_no_new_titles(self, mock_call_command: MagicMock):
         _create_movie("Existing Movie")
 
         import_daily()
 
-        self.assertEqual(mock_call_command.call_count, 3)
+        self.assertEqual(mock_call_command.call_count, 5)
         self.assertEqual(len(mail.outbox), 1)
 
         sent = mail.outbox[0]
@@ -116,7 +119,7 @@ class ImportDailyTaskTests(TestCase):
         import_daily()
 
         # Subsequent commands must still run even after an earlier failure.
-        self.assertEqual(mock_call_command.call_count, 3)
+        self.assertEqual(mock_call_command.call_count, 5)
         mock_logger.exception.assert_called_once_with(
             "Command %s failed",
             "import_series",
@@ -188,7 +191,7 @@ class ImportDailyTaskTests(TestCase):
                 mock_call_command.reset_mock()
                 called, sent = self.run_with(mock_call_command, import_series=CommandError(message))
 
-                self.assertEqual(called, ["import_series", "reindex_search"])
+                self.assertEqual(called, ["import_series", "reindex_search", "sync_imdb_ratings", "recalculate_rank_scores"])
                 self.assertIn("FAILED (import_series)", sent.subject)
                 self.assertIn("[BUSY] import_series", sent.body)
                 self.assertIn("[SKIPPED] import_all_movies", sent.body)
