@@ -9,10 +9,20 @@
 
 .reviews-feed-kicker {
   color: var(--color-accent);
+  text-decoration: none;
   font-size: 0.75rem;
   font-weight: 750;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+a.reviews-feed-kicker:hover {
+  text-decoration: underline;
+}
+
+a.reviews-feed-kicker:focus-visible {
+  outline: 2px solid var(--color-focus-visible-outline);
+  outline-offset: 2px;
 }
 
 .reviews-feed-heading h1 {

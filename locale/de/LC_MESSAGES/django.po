@@ -3003,11 +3003,11 @@ msgstr "Seite %(number)s von %(total)s"
 msgid "Next"
 msgstr "Weiter"
 
-#: templates/_header.html movies/templates/movies/my_reviews.html accounts/templates/accounts/profile.html
+#: templates/_header.html movies/templates/movies/user_reviews.html accounts/templates/accounts/profile.html
 msgid "My reviews"
 msgstr "Meine Rezensionen"
 
-#: movies/templates/movies/my_reviews.html
+#: movies/templates/movies/user_reviews.html
 msgid "Sort reviews"
 msgstr "Rezensionen sortieren"
 
@@ -3027,22 +3027,22 @@ msgstr "Höchste Bewertung"
 msgid "Lowest rating"
 msgstr "Niedrigste Bewertung"
 
-#: movies/templates/movies/my_reviews.html
+#: movies/templates/movies/user_reviews.html
 #, python-format
 msgid "%(counter)s review, ratings without text included"
 msgid_plural "%(counter)s reviews, ratings without text included"
 msgstr[0] "%(counter)s Rezension, Bewertungen ohne Text eingeschlossen"
 msgstr[1] "%(counter)s Rezensionen, Bewertungen ohne Text eingeschlossen"
 
-#: movies/templates/movies/my_reviews.html
+#: movies/templates/movies/user_reviews.html
 msgid "Your reviews and ratings will be collected here"
 msgstr "Hier werden deine Rezensionen und Bewertungen gesammelt"
 
-#: movies/templates/movies/_my_reviews_empty.html
+#: movies/templates/movies/_user_reviews_empty.html
 msgid "You have not reviewed anything yet"
 msgstr "Du hast noch nichts bewertet"
 
-#: movies/templates/movies/_my_reviews_empty.html
+#: movies/templates/movies/_user_reviews_empty.html
 msgid "Rate a title or write a review on its page, and it will appear here."
 msgstr "Bewerte einen Film oder schreibe auf seiner Seite eine Rezension – sie erscheint dann hier."
 
@@ -3142,3 +3142,23 @@ msgstr "Du hast noch keine Frames. Bewerte einen Film, um einen Platz zu bekomme
 #: core/templates/core/_leaderboard_row.html
 msgid "You"
 msgstr "Du"
+
+# DRAFT
+#: movies/templates/movies/user_reviews.html
+#, python-format
+msgid "Reviews by %(name)s"
+msgstr "Rezensionen von %(name)s"
+
+# DRAFT
+#: movies/templates/movies/user_reviews.html
+#, python-format
+msgid "%(counter)s review"
+msgid_plural "%(counter)s reviews"
+msgstr[0] "%(counter)s Rezension"
+msgstr[1] "%(counter)s Rezensionen"
+
+# DRAFT
+#: movies/templates/movies/_user_reviews_empty.html
+#, python-format
+msgid "%(name)s has not written any reviews yet"
+msgstr "%(name)s hat noch keine Rezensionen geschrieben"

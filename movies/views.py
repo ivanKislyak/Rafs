@@ -46,9 +46,10 @@ from .serializers import (
     PlaylistOrderSerializer, LibraryPlaylistSerializer
     )
 from .review_feed import (
-    MY_FEED, MY_REVIEWS_SORTS, PUBLIC_FEED, feed_queryset, feed_return_url, public_feed_context, public_feed_reviews,
-    render_feed,
+    PUBLIC_FEED, USER_REVIEWS_SORTS, feed_return_url, public_feed_context, public_feed_reviews, render_feed, user_feed,
+    user_feed_sort_options,
 )
+from .services.review_visibility import reviews_visible_to
 from .services.wikidata import search_wikidata_media
 from .services.title_import import StaffImportError, import_qid, import_tmdb, search_tmdb
 from .services.search import search_documents, trigram_threshold, uses_trigrams
@@ -779,16 +780,27 @@ def show_reviews(request):
                        sort=sort, context=public_feed_context(sort))
 
 
+def user_reviews(request, username):
+    """/@<username>/reviews/: the author's reviews that the viewer may see, in the chosen order.
+
+    reviews_visible_to decides what is listed (the author also gets ratings without text);
+    a deleted account has no page.
+    """
+    author = get_object_or_404(User, username=username, is_deleted=False)
+    feed = user_feed(author.username)
+    sort = feed.clean_sort(request.GET.get("sort"))
+    reviews = reviews_visible_to(request.user, author).order_by(*USER_REVIEWS_SORTS[sort][1])
+    return render_feed(request, feed, reviews, "movies/user_reviews.html", sort=sort, context={
+        "author": author,
+        "is_owner": request.user.is_authenticated and request.user.pk == author.pk,
+        "sort_options": user_feed_sort_options(feed, sort),
+        "feed_empty_template": "movies/_user_reviews_empty.html",
+    })
+
+
 @login_required
 def my_reviews(request):
-    """All reviews of the signed-in user, ratings without text included, in the chosen order."""
-    sort = MY_FEED.clean_sort(request.GET.get("sort"))
-    reviews = feed_queryset(request.user).filter(user=request.user).order_by(*MY_REVIEWS_SORTS[sort][1])
-    sort_options = [
-        {"label": label, "url": MY_FEED.url(key), "current": key == sort}
-        for key, (label, _ordering) in MY_REVIEWS_SORTS.items()
-    ]
-    return render_feed(request, MY_FEED, reviews, "movies/my_reviews.html", sort=sort, context={
-        "sort_options": sort_options,
-        "feed_empty_template": "movies/_my_reviews_empty.html",
-    })
+    """The old address of My reviews: on to the signed-in user's own page, with the same sort and page."""
+    url = reverse("user_reviews", kwargs={"username": request.user.username})
+    query = request.GET.urlencode()
+    return redirect(f"{url}?{query}" if query else url)
