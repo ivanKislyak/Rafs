@@ -120,6 +120,8 @@ def import_daily():
         ("import_series", {"recent_days": 7}),
         ("import_all_movies", {"recent_days": 7}),
         ("reindex_search", {"types": "movie,person,studio"}),
+        ("sync_imdb_ratings", {}),
+        ("recalculate_rank_scores", {}),
     )
 
     skip_all = skip_imports = False
