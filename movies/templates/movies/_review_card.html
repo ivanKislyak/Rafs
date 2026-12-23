@@ -164,11 +164,7 @@
                   action="{% url 'movies:delete_review' review.id %}">
                 {% csrf_token %}
                 {% if feed %}
-                    <input type="hidden"
-                           name="source"
-                           value="reviews"><input type="hidden"
-       name="page"
-       value="{{ page_obj.number }}">
+                    {% include "movies/_review_feed_return_fields.html" %}
                 {% endif %}
                 <input type="hidden" name="action" value="yes">
                 <button class="review-action-button review-delete-button"
@@ -262,11 +258,7 @@
                                       action="{% url 'movies:delete_reply' reply.id %}">
                                     {% csrf_token %}
                                     {% if feed %}
-                                        <input type="hidden"
-                                               name="source"
-                                               value="reviews"><input type="hidden"
-       name="page"
-       value="{{ page_obj.number }}">
+                                        {% include "movies/_review_feed_return_fields.html" %}
                                     {% endif %}
                                     <button class="review-reply-delete"
                                             type="button"

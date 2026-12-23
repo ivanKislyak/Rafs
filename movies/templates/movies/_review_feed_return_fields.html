@@ -1,0 +1,4 @@
+{# Delete forms on a feed card: where to come back to (movies/review_feed.py, feed_return_url). #}
+<input type="hidden" name="source" value="{{ feed_source }}">
+<input type="hidden" name="page" value="{{ page_obj.number }}">
+{% if feed_sort %}<input type="hidden" name="sort" value="{{ feed_sort }}">{% endif %}

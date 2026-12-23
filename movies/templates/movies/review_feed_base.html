@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static i18n %}
+{% comment %}
+    The page around a review feed (movies/review_feed.py): the cards, voting, replies, deletion and
+    loading the next page with reviews.js. A feed page extends this and fills feed_heading.
+{% endcomment %}
+{% block extra_css %}
+    <link rel="stylesheet"
+          href="{% static 'movies/css/components/review-thread.css' %}">
+    <link rel="stylesheet" href="{% static 'movies/css/reviews.css' %}">
+{% endblock %}
+{% block content %}
+    <main class="reviews-feed{% block feed_class %}{% endblock %}"
+          data-reviews-feed
+          data-review-voting
+          data-vote-url="{% url 'movies:vote_review' %}"
+          data-login-url="{% url 'login' %}?next={{ request.get_full_path|urlencode }}"
+          data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}"
+          data-error="{% translate 'Something went wrong. Please try again.' %}"
+          data-loading="{% translate 'Loading...' %}"
+          data-more="{% translate 'Load more reviews' %}"
+          data-end="{% translate 'You have reached the end of the reviews' %}">
+        {% block feed_heading %}{% endblock %}
+        <form id="review-vote-csrf" hidden>
+            {% csrf_token %}
+        </form>
+        <div data-review-list>{% include "movies/_review_feed_page.html" %}</div>
+        <nav class="reviews-pagination"
+             aria-label="{% translate 'Review pages' %}">
+            {% if feed_prev_url %}
+                <a href="{{ feed_prev_url }}">{% translate "Previous" %}</a>
+            {% endif %}
+            <a data-load-more
+               href="{{ feed_next_url|default_if_none:'' }}"
+               {% if not feed_next_url %}hidden{% endif %}>{% translate "Load more reviews" %}</a>
+        </nav>
+        <p class="reviews-feed-status"
+           data-feed-status
+           role="status"
+           aria-live="polite"></p>
+        <div data-feed-sentinel aria-hidden="true"></div>
+        <noscript>
+            <p>{% translate "Open a movie to reply to a review or vote" %}</p>
+        </noscript>
+        {% include "movies/_review_delete_dialog.html" %}
+    </main>
+{% endblock %}
+{% block extra_js %}
+    <script src="{% static 'movies/js/review-votes.js' %}" defer></script>
+    <script src="{% static 'movies/js/review-replies.js' %}" defer></script>
+    <script src="{% static 'movies/js/reply-edit.js' %}" defer></script>
+    <script src="{% static 'movies/js/reviews.js' %}" defer></script>
+{% endblock %}
