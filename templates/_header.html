@@ -155,6 +155,7 @@
                                     </svg>
                                     <span>{% translate "Open profile" %}</span>
                                 </a>
+                                <a class="header-profile-menu-link" href="{% url 'movies:my_reviews' %}">{% translate "My reviews" %}</a>
                                 <a class="header-profile-settings-link" href="{% url 'profile_settings' %}">{% translate "Profile settings" %}</a>
                                 {% include "_header_language.html" %}
                                 {% include "_theme_toggle.html" %}

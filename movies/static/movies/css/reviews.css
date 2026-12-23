@@ -177,7 +177,91 @@
   display: none !important;
 }
 
+/* My reviews: sort links, a rating without text and the empty state. */
+.my-reviews-sort {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -12px 0 28px;
+}
+
+.my-reviews-sort a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text);
+  font-size: .85rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.my-reviews-sort a:hover {
+  background: var(--color-surface-hover);
+}
+
+.my-reviews-sort a[aria-current='page'] {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-action-text);
+}
+
+.review-comment-text--rating-only {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.reviews-feed-empty-state {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 28px;
+  border: 1px dashed var(--color-border);
+  border-radius: 8px;
+}
+
+.reviews-feed-empty-state h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 750;
+}
+
+.reviews-feed-empty-state p {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.reviews-feed-empty-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 4px;
+  background: var(--color-action);
+  color: var(--color-action-text);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.reviews-feed-empty-action:hover {
+  background: var(--color-action-hover);
+  color: var(--color-action-text);
+}
+
 @media (max-width: 520px) {
+  .my-reviews-sort {
+    gap: 6px;
+  }
+  .my-reviews-sort a {
+    padding-inline: 12px;
+    font-size: .8rem;
+  }
+  .reviews-feed-empty-state {
+    padding: 20px;
+  }
   .reviews-feed {
     width: calc(100% - 28px);
     margin-top: 28px;

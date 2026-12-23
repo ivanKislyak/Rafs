@@ -24,7 +24,8 @@
   padding: 10px 0;
 }
 
-.header-profile-settings-link {
+.header-profile-settings-link,
+.header-profile-menu-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -42,7 +43,9 @@
 }
 
 .header-profile-settings-link:hover,
-.header-profile-settings-link:focus-visible {
+.header-profile-settings-link:focus-visible,
+.header-profile-menu-link:hover,
+.header-profile-menu-link:focus-visible {
   background: var(--color-surface-hover);
   color: var(--color-text);
 }

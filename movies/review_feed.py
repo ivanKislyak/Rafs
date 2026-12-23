@@ -1,4 +1,4 @@
-"""Shared code of the review feeds: the public feed (show_reviews) and the signed-in user's own reviews.
+"""Shared code of the review feeds: the public feed (show_reviews) and the signed-in user's own reviews (my_reviews).
 
 A feed is a paged list of review cards (movies/_review_feed_page.html) that reviews.js loads page by page
 from ?format=json. Delete forms on a card post back the feed's ``source``, page and sort, so the reader
@@ -8,12 +8,13 @@ from dataclasses import dataclass
 from urllib.parse import urlencode
 
 from django.core.paginator import Paginator
-from django.db.models import Count, OuterRef, Prefetch, Q, Subquery, Value
+from django.db.models import Count, F, OuterRef, Prefetch, Q, Subquery, Value
 from django.db.models.functions import Coalesce
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 
 from .models import Review, ReviewReply, ReviewVote
 
@@ -32,6 +33,12 @@ class Feed:
             return value
         return self.sorts[0] if self.sorts else ""
 
+    def url(self, sort=""):
+        """First page of the feed in this sort."""
+        if sort and sort != self.clean_sort(None):
+            return f"{reverse(self.url_name)}?{urlencode([('sort', sort)])}"
+        return reverse(self.url_name)
+
     def page_url(self, page, sort=""):
         params = [("page", page)]
         if sort and sort != self.clean_sort(None):
@@ -39,8 +46,17 @@ class Feed:
         return f"{reverse(self.url_name)}?{urlencode(params)}"
 
 
+# My reviews: every review of the signed-in user, ratings without text included. Ties go to the newer review.
+MY_REVIEWS_SORTS = {
+    "new": (_("Newest"), ("-created_at", "-pk")),
+    "old": (_("Oldest"), ("created_at", "pk")),
+    "rating_high": (_("Highest rating"), (F("avg_rating").desc(nulls_last=True), "-created_at", "-pk")),
+    "rating_low": (_("Lowest rating"), (F("avg_rating").asc(nulls_last=True), "-created_at", "-pk")),
+}
+
 PUBLIC_FEED = Feed(source="reviews", url_name="movies:show_reviews")
-FEEDS = {feed.source: feed for feed in (PUBLIC_FEED,)}
+MY_FEED = Feed(source="my_reviews", url_name="movies:my_reviews", sorts=tuple(MY_REVIEWS_SORTS))
+FEEDS = {feed.source: feed for feed in (PUBLIC_FEED, MY_FEED)}
 
 
 def feed_queryset(viewer):

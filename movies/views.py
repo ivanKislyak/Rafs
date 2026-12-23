@@ -45,7 +45,7 @@ from .serializers import (
     PlaylistItemSerializer, PlaylistShortSerializer,
     PlaylistOrderSerializer, LibraryPlaylistSerializer
     )
-from .review_feed import PUBLIC_FEED, feed_queryset, feed_return_url, render_feed
+from .review_feed import MY_FEED, MY_REVIEWS_SORTS, PUBLIC_FEED, feed_queryset, feed_return_url, render_feed
 from .services.wikidata import search_wikidata_media
 from .services.title_import import StaffImportError, import_qid, import_tmdb, search_tmdb
 from .services.search import search_documents, trigram_threshold, uses_trigrams
@@ -767,3 +767,18 @@ def wikidata_add_by_qid(request):
 def show_reviews(request):
     reviews = feed_queryset(request.user).exclude(text="").order_by("-created_at", "-pk")
     return render_feed(request, PUBLIC_FEED, reviews, "movies/reviews.html")
+
+
+@login_required
+def my_reviews(request):
+    """All reviews of the signed-in user, ratings without text included, in the chosen order."""
+    sort = MY_FEED.clean_sort(request.GET.get("sort"))
+    reviews = feed_queryset(request.user).filter(user=request.user).order_by(*MY_REVIEWS_SORTS[sort][1])
+    sort_options = [
+        {"label": label, "url": MY_FEED.url(key), "current": key == sort}
+        for key, (label, _ordering) in MY_REVIEWS_SORTS.items()
+    ]
+    return render_feed(request, MY_FEED, reviews, "movies/my_reviews.html", sort=sort, context={
+        "sort_options": sort_options,
+        "feed_empty_template": "movies/_my_reviews_empty.html",
+    })
