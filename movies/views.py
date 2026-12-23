@@ -49,6 +49,7 @@ from .serializers import (
 from .services.wikidata import search_wikidata_media
 from .services.title_import import StaffImportError, import_qid, import_tmdb, search_tmdb
 from .services.search import search_documents, trigram_threshold, uses_trigrams
+from .services.playlist_visibility import public_playlists, visible_playlists
 from .services.search_index import searchable_playlists
 from .services.title_collections import collection_block
 from .services.title_universes import universe_block
@@ -56,7 +57,6 @@ from .utils import url_template
 from core.throttling import (
     ScopedRateThrottle, WriteScopedRateThrottle, retry_after, retry_message, throttle_wait, throttled_json,
 )
-from core.utils import get_country_code
 from accounts.models import User
 from .movie_models import Person, Studio
 from accounts.services.achievements import award_review_or_treat
@@ -354,12 +354,6 @@ class WatchStatusAPIView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-def visible_playlists(user):
-    if not user.is_authenticated:
-        return Playlist.objects.filter(is_public=True)
-    return Playlist.objects.filter(Q(is_public=True) | Q(owner=user))
-
-
 def prefetched_playlist_qs(playlist):
     return playlist.select_related("owner").prefetch_related(
             Prefetch(
@@ -551,7 +545,7 @@ class PlaylistItemAPIView(APIView):
 
 def library_queryset(user):
     return SavedPlaylist.objects.select_related('playlist').filter(
-                playlist__is_public=True, 
+                playlist__in=public_playlists(),
                 user=user).annotate(
                 movies_count=Count('playlist__items'),
                 owner_username=F('playlist__owner__username'),
@@ -564,10 +558,7 @@ class PlaylistSaveAPIView(APIView):
     throttle_scope = "playlist_save"
 
     def put(self, request, pl_external_id):
-        playlist = get_object_or_404(
-            Playlist, 
-            external_id=pl_external_id,
-            is_public=True)
+        playlist = get_object_or_404(public_playlists(), external_id=pl_external_id)
         
         if playlist.owner_id == request.user.pk:
             return Response(status=status.HTTP_400_BAD_REQUEST)
@@ -628,53 +619,6 @@ class EditReplyAPIView(generics.RetrieveUpdateAPIView):
     http_method_names = ["get", "patch", "head", "options"]
     throttle_classes = [WriteScopedRateThrottle]
     throttle_scope = "reply"
-
-def show_popular_results(request):
-    country_code = get_country_code(request)
-    if country_code and not request.user.country_code:
-        request.user.country_code = country_code
-        request.user.save(update_fields=["country_code"])
-
-
-@login_required
-@require_POST
-def set_movie_status(request):
-    try:
-        data = json.loads(request.body)
-        if not isinstance(data, dict):
-            return JsonResponse({"error": _("Invalid data format")}, status=400)
-
-        movie_id = data.get("movie_id")
-        status = data.get("status")
-
-        if status not in WatchStatus.StatusChoice.values:
-            return JsonResponse({"error": _("Invalid data format")}, status=400)
-
-        movie = get_object_or_404(Movie, id=movie_id)
-        user_status, created = WatchStatus.objects.get_or_create(
-            user=request.user,
-            movie=movie,
-            defaults={"status": status},
-        )
-
-        if not created:
-            if user_status.status == status:
-                user_status.delete()
-                current_user_status = None
-            else:
-                user_status.status = status
-                user_status.save(update_fields=["status"])
-                current_user_status = status
-        else:
-            current_user_status = status
-
-        return JsonResponse({
-            "movie_id": movie_id,
-            "status": current_user_status or None,
-        })
-
-    except (json.JSONDecodeError, TypeError, ValueError):
-        return JsonResponse({"error": _("Invalid data format")}, status=400)
 
 @login_required
 @require_POST

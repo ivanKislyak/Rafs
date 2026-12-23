@@ -21,7 +21,7 @@ from django.utils import translation
 from notifications.models import Notification
 
 from .forms import MovieFilterForm, ReviewForm
-from .models import GlobalSearchIndex, Movie, Review, ReviewReply, ReviewVote, WatchStatus
+from .models import GlobalSearchIndex, Movie, Review, ReviewReply, ReviewVote
 from .movie_models import Country, Genre, Person, Studio, TypeOfWork
 from .serializers import SearchResultSerializer
 from .services.wikidata import search_wikidata_media
@@ -924,92 +924,6 @@ class ReplyEditIntegrationTests(TestCase):
             self.assertEqual(getattr(self.client, method)(self.api_url, data='{}', content_type="application/json").status_code, 405)
         self.reply.refresh_from_db()
         self.assertEqual(self.reply.text, type(self).reply.text)
-
-
-class WatchStatusEndpointTests(TestCase):
-    def setUp(self):
-        self.owner = get_user_model().objects.create_user(
-            username="library-owner",
-            email="library-owner@example.com",
-        )
-        self.other_user = get_user_model().objects.create_user(
-            username="other-library-owner",
-            email="other-library-owner@example.com",
-        )
-        self.movie = Movie.objects.create(name="Library movie", year=2024)
-        self.url = reverse("movies:set_movie_status")
-
-    def post_status(self, user, status, **extra_payload):
-        self.client.force_login(user)
-        payload = {
-            "movie_id": self.movie.id,
-            "status": status,
-            **extra_payload,
-        }
-        return self.client.post(
-            self.url,
-            data=json.dumps(payload),
-            content_type="application/json",
-        )
-
-    def test_repeating_status_removes_and_then_restores_it(self):
-        WatchStatus.objects.create(
-            user=self.owner,
-            movie=self.movie,
-            status=WatchStatus.StatusChoice.VIEWED,
-        )
-
-        remove_response = self.post_status(
-            self.owner,
-            WatchStatus.StatusChoice.VIEWED,
-        )
-        self.assertEqual(remove_response.status_code, 200)
-        self.assertIsNone(remove_response.json()["status"])
-        self.assertFalse(
-            WatchStatus.objects.filter(user=self.owner, movie=self.movie).exists()
-        )
-
-        restore_response = self.post_status(
-            self.owner,
-            WatchStatus.StatusChoice.VIEWED,
-        )
-        self.assertEqual(restore_response.status_code, 200)
-        self.assertEqual(
-            restore_response.json()["status"],
-            WatchStatus.StatusChoice.VIEWED,
-        )
-        self.assertTrue(
-            WatchStatus.objects.filter(
-                user=self.owner,
-                movie=self.movie,
-                status=WatchStatus.StatusChoice.VIEWED,
-            ).exists()
-        )
-
-    def test_payload_cannot_change_another_users_status(self):
-        other_status = WatchStatus.objects.create(
-            user=self.other_user,
-            movie=self.movie,
-            status=WatchStatus.StatusChoice.DROPPED,
-        )
-
-        response = self.post_status(
-            self.owner,
-            WatchStatus.StatusChoice.VIEWED,
-            user_id=self.other_user.id,
-            username=self.other_user.username,
-        )
-
-        self.assertEqual(response.status_code, 200)
-        other_status.refresh_from_db()
-        self.assertEqual(other_status.status, WatchStatus.StatusChoice.DROPPED)
-        self.assertTrue(
-            WatchStatus.objects.filter(
-                user=self.owner,
-                movie=self.movie,
-                status=WatchStatus.StatusChoice.VIEWED,
-            ).exists()
-        )
 
 
 class ReviewDeletionPermissionTests(TestCase):

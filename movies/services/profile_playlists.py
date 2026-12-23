@@ -10,6 +10,7 @@ from django.templatetags.static import static
 from accounts.models import User
 from core.templatetags.images import poster_size
 from movies.models import KindChoice, Playlist, PlaylistItem, SavedPlaylist
+from movies.services.playlist_visibility import PUBLIC_PLAYLIST, public_playlists
 
 
 @dataclass(frozen=True)
@@ -75,7 +76,7 @@ def profile_playlists(owner: User, viewer: User | AnonymousUser) -> list[Playlis
     # Owner's playlists
     playlists = Playlist.objects.filter(owner=owner)
     if not is_own:
-        playlists = playlists.filter(is_public=True)
+        playlists = playlists.filter(PUBLIC_PLAYLIST)
     playlists = playlists.select_related("owner").annotate(movies_count=Count("items"), **first_movie_fields("pk"))
 
     if not is_own and viewer.is_authenticated:
@@ -88,10 +89,10 @@ def profile_playlists(owner: User, viewer: User | AnonymousUser) -> list[Playlis
     for pl in playlists:
         add_card(pl, pl, pl.pk in viewer_saved_ids, pl.created_at)
 
-    # Saved playlists of other people: only on the own profile, and only while they stay public.
+    # Saved playlists of other people: only on the own profile, and only while they stay visible.
     if is_own:
         saved_playlists = (
-            SavedPlaylist.objects.filter(user=owner, playlist__is_public=True)
+            SavedPlaylist.objects.filter(user=owner, playlist__in=public_playlists())
             .select_related("playlist", "playlist__owner")
             .annotate(movies_count=Count("playlist__items"), **first_movie_fields("playlist__pk"))
         )

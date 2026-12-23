@@ -9,6 +9,7 @@ from django.db.models.functions import Coalesce
 from accounts.models import User
 from movies.models import GlobalSearchIndex, Movie, Playlist, Review
 from movies.movie_models import Country, Genre, Person, Studio, TypeOfWork
+from movies.services.playlist_visibility import public_playlists
 from movies.services.search_text import build_search_title
 
 
@@ -598,14 +599,12 @@ def index_new_studios(studio_ids=None):
 
 # Playlists
 def searchable_playlists():
-    """Playlists that may appear in search: public and owned by a live account.
+    """Playlists that may appear in search: the same rule as the playlist page (public_playlists).
 
     The search API filters by this queryset too, so a stale index row can never
     expose a private playlist.
     """
-    return Playlist.objects.filter(
-        is_public=True, owner__is_deleted=False, owner__is_active=True,
-    )
+    return public_playlists()
 
 
 def _playlist_search_vector(playlist):
