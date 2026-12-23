@@ -363,6 +363,10 @@
   text-decoration: none;
 }
 
+.profile-summary-card--link:hover {
+  color: var(--color-accent);
+}
+
 .profile-summary-card--link span {
   text-decoration: underline;
   text-decoration-color: var(--color-border);
