@@ -2330,19 +2330,24 @@ msgstr "Вирішено"
 msgid "Feedbacks"
 msgstr "Звернення"
 
-#: notifications/templates/notifications/_bell.html
+#: notifications/formatters.py
 msgid "{actor} replied to your review"
 msgstr "{actor} відповів(-ла) на вашу рецензію"
 
-#: notifications/templates/notifications/_bell.html
+#: notifications/formatters.py
 msgid "Someone replied to your review"
 msgstr "Хтось відповів на вашу рецензію"
 
-#: notifications/templates/notifications/_bell.html
-msgid "+{amount} Frames"
-msgstr "+{amount} Кадрів"
+# DRAFT
+#: notifications/formatters.py
+msgid "+{amount} Frame"
+msgid_plural "+{amount} Frames"
+msgstr[0] "+{amount} кадр"
+msgstr[1] "+{amount} кадри"
+msgstr[2] "+{amount} кадрів"
+msgstr[3] "+{amount} кадра"
 
-#: notifications/templates/notifications/_bell.html
+#: notifications/formatters.py
 msgid "New level: {amount}"
 msgstr "Новий рівень: {amount}"
 

@@ -2328,19 +2328,22 @@ msgstr "Erledigt"
 msgid "Feedbacks"
 msgstr "Rückmeldungen"
 
-#: notifications/templates/notifications/_bell.html
+#: notifications/formatters.py
 msgid "{actor} replied to your review"
 msgstr "{actor} hat auf deine Rezension geantwortet"
 
-#: notifications/templates/notifications/_bell.html
+#: notifications/formatters.py
 msgid "Someone replied to your review"
 msgstr "Jemand hat auf deine Rezension geantwortet"
 
-#: notifications/templates/notifications/_bell.html
-msgid "+{amount} Frames"
-msgstr "+{amount} Frames"
+# DRAFT
+#: notifications/formatters.py
+msgid "+{amount} Frame"
+msgid_plural "+{amount} Frames"
+msgstr[0] "+{amount} Frame"
+msgstr[1] "+{amount} Frames"
 
-#: notifications/templates/notifications/_bell.html
+#: notifications/formatters.py
 msgid "New level: {amount}"
 msgstr "Neues Level: {amount}"
 

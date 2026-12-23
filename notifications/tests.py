@@ -1,5 +1,7 @@
 from django.contrib.auth import get_user_model
+from django.db import connection
 from django.test import RequestFactory, TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from rest_framework.test import APIClient
 
@@ -68,17 +70,47 @@ class NotificationAPITests(NotificationFixtures):
         self.assertEqual((response.data["count"], response.data["next"], response.data["previous"]), (2, None, None))
         self.assertEqual([item["kind"] for item in response.data["results"]], ["frames", "reply"])
         frames, reply = response.data["results"]
-        self.assertEqual(
-            {key: reply[key] for key in ("actor_username", "review_id", "movie_id", "amount", "is_read")},
-            {"actor_username": "replier", "review_id": self.review.id, "movie_id": self.movie.id, "amount": None, "is_read": False},
-        )
-        self.assertEqual((frames["actor_username"], frames["review_id"], frames["movie_id"], frames["amount"]), (None, None, None, 100))
+        self.assertEqual(set(reply), {"id", "kind", "text", "text_parts", "url", "is_read", "created_at"})
+        self.assertEqual((reply["text"], reply["is_read"]), ("replier replied to your review", False))
+        self.assertEqual(reply["text_parts"], [{"text": "replier", "strong": True},
+                                               {"text": " replied to your review", "strong": False}])
+        movie_url = reverse("movies:detail", kwargs={"movie_id": self.movie.pk})
+        self.assertEqual(reply["url"], f"{movie_url}?replies={self.review.pk}#review-{self.review.pk}")
+        self.assertEqual((frames["text"], frames["url"]), ("+100 Frames", "/@author/"))
 
-    def test_deleted_actor_leaves_a_null_username(self):
+    def test_texts_follow_the_request_language(self):
+        ReviewReply.objects.create(review=self.review, user=self.replier, text="One")
+        Notification.objects.create(recipient=self.author, kind=Notification.Kind.FRAMES, amount=21)
+        results = self.client.get(reverse("notifications:list_api"), HTTP_ACCEPT_LANGUAGE="ru").data["results"]
+        self.assertEqual([item["text"] for item in results], ["+21 кадр", "replier ответил(а) на вашу рецензию"])
+
+    def test_deleted_actor_gives_the_anonymous_text(self):
         ReviewReply.objects.create(review=self.review, user=self.replier, text="One")
         Notification.objects.update(actor=None)
-        response = self.client.get(reverse("notifications:list_api"))
-        self.assertIsNone(response.data["results"][0]["actor_username"])
+        item = self.client.get(reverse("notifications:list_api")).data["results"][0]
+        self.assertEqual(item["text_parts"], [{"text": "Someone replied to your review", "strong": False}])
+
+    def test_an_unknown_kind_is_left_out_and_the_rest_still_shows(self):
+        Notification.objects.create(recipient=self.author, kind=Notification.Kind.FRAMES, amount=1)
+        Notification.objects.create(recipient=self.author, kind="badge")  # e.g. a kind from a newer release
+        with self.assertLogs("notifications.formatters", "WARNING"):
+            response = self.client.get(reverse("notifications:list_api"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item["kind"] for item in response.data["results"]], ["frames"])
+
+    def test_queries_do_not_grow_with_the_page(self):
+        def page_queries() -> int:
+            with CaptureQueriesContext(connection) as queries:
+                self.assertEqual(self.client.get(reverse("notifications:list_api")).status_code, 200)
+            return len(queries)
+
+        ReviewReply.objects.create(review=self.review, user=self.replier, text="One")
+        Notification.objects.create(recipient=self.author, kind=Notification.Kind.LEVEL_UP, amount=2)
+        small = page_queries()
+        for number in range(10):
+            ReviewReply.objects.create(review=self.review, user=self.replier, text=f"More {number}")
+            Notification.objects.create(recipient=self.author, kind=Notification.Kind.FRAMES, amount=number + 1)
+        self.assertEqual(page_queries(), small)
 
     def test_list_is_paged_by_the_project_default(self):
         Notification.objects.bulk_create(
@@ -111,11 +143,12 @@ class NotificationAPITests(NotificationFixtures):
         award_frames(earner, 100)
         self.client.force_authenticate(earner)
         results = self.client.get(reverse("notifications:list_api")).data["results"]
-        amounts = {item["kind"]: item["amount"] for item in results}
+        texts = {item["kind"]: item["text"] for item in results}
         self.assertEqual(len(results), 2)
-        self.assertEqual(amounts["frames"], 100)
-        self.assertEqual(amounts["level_up"], 2)
-        self.assertEqual(amounts["level_up"], get_user_model().objects.get(pk=earner.pk).user_lvl)
+        self.assertEqual(texts["frames"], "+100 Frames")
+        self.assertEqual(texts["level_up"], "New level: 2")
+        self.assertEqual(get_user_model().objects.get(pk=earner.pk).user_lvl, 2)
+        self.assertEqual({item["url"] for item in results}, {"/@earner/"})
 
     def test_mark_read_is_post_only(self):
         self.assertEqual(self.client.get(reverse("notifications:mark_read_api")).status_code, 405)
