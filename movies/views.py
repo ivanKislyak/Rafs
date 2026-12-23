@@ -786,7 +786,7 @@ def show_reviews(request):
         )
         .exclude(text="")
         .order_by("-created_at", "-pk")
-        .prefetch_related(Prefetch(
+        .prefetch_related("movie__translations", Prefetch(
             "replies",
             queryset=ReviewReply.objects.select_related("user").order_by("created_at", "pk"),
             to_attr="loaded_replies",
