@@ -14,12 +14,13 @@ from django.utils.translation import gettext as _
 from django.utils.formats import get_format
 
 from movies.models import (
-    Review, ReviewReply, WatchStatus,
+    ReviewReply, WatchStatus,
     PLAYLIST_NAME_MAX_LENGTH,
 )
 from movies.utils import url_template
 from core.throttling import retry_after, retry_message, throttle_wait
 from movies.services.profile_playlists import profile_playlists
+from movies.services.review_visibility import reviews_visible_to
 
 from .forms import AvatarUpdateForm, RegisterUserForm
 from .models import Achievement, User, SearchHistory
@@ -50,12 +51,6 @@ def register(request):
 
 
 def profile(request, username):
-    review_count = (
-        Review.objects.filter(user_id=OuterRef("pk"))
-        .values("user_id")
-        .annotate(total=Count("id"))
-        .values("total")
-    )
     reply_count = (
         ReviewReply.objects.filter(user_id=OuterRef("pk"))
         .values("user_id")
@@ -65,10 +60,6 @@ def profile(request, username):
     profile_user = get_object_or_404(
         User.objects.filter(is_deleted=False)
         .annotate(
-            review_count=Coalesce(
-                Subquery(review_count, output_field=IntegerField()),
-                Value(0),
-            ),
             reply_count=Coalesce(
                 Subquery(reply_count, output_field=IntegerField()),
                 Value(0),
@@ -120,6 +111,8 @@ def profile(request, username):
     ]
     is_owner = request.user.is_authenticated and request.user.pk == profile_user.pk
     playlist_cards = profile_playlists(profile_user, request.user)
+    # The Reviews card links to /@<username>/reviews/: its number is what that page lists for this viewer.
+    review_count = reviews_visible_to(request.user, profile_user).count()
 
     return render(
         request,
@@ -127,6 +120,7 @@ def profile(request, username):
         {
             "profile_user": profile_user,
             "is_owner": is_owner,
+            "review_count": review_count,
             "profile_role": _("Newcomer"),
             "watch_statuses": watch_statuses,
             "library_number_grouping": get_format("NUMBER_GROUPING"),

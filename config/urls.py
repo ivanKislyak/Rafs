@@ -6,6 +6,7 @@ from django.conf.urls.static import static
 from django.contrib.sitemaps.views import sitemap
 from core.sitemaps import SITEMAPS, sitemap_index
 from accounts import views as accounts_views
+from movies import views as movies_views
 
 urlpatterns = [
     path("sitemap.xml", sitemap_index, name="sitemap"),
@@ -21,6 +22,7 @@ urlpatterns = [
     path('accounts/', include('django.contrib.auth.urls')),
     path('accounts/', include('accounts.urls')),
     path("@<str:username>/", accounts_views.profile, name="profile"),
+    path("@<str:username>/reviews/", movies_views.user_reviews, name="user_reviews"),
     path("settings/", accounts_views.profile_settings, name="profile_settings"),
 ]
 

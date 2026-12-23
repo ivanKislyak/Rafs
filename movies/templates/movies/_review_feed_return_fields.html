@@ -2,3 +2,4 @@
 <input type="hidden" name="source" value="{{ feed_source }}">
 <input type="hidden" name="page" value="{{ page_obj.number }}">
 {% if feed_sort %}<input type="hidden" name="sort" value="{{ feed_sort }}">{% endif %}
+{% if feed_author %}<input type="hidden" name="author" value="{{ feed_author }}">{% endif %}

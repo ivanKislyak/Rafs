@@ -1,0 +1,43 @@
+{% extends "movies/review_feed_base.html" %}
+{% load i18n %}
+{% comment %}
+    /@<username>/reviews/ (movies.views.user_reviews): the author sees "My reviews" with ratings without
+    text, everyone else the reviews with text. What is listed comes from reviews_visible_to only.
+{% endcomment %}
+{% block title %}{% if is_owner %}{% translate "My reviews" %}{% else %}{% blocktranslate with name=author.username %}Reviews by {{ name }}{% endblocktranslate %}{% endif %} · RAFS{% endblock %}
+{% block og_title %}{% if is_owner %}{% translate "My reviews" %}{% else %}{% blocktranslate with name=author.username %}Reviews by {{ name }}{% endblocktranslate %}{% endif %} · RAFS{% endblock %}
+{% block robots_meta %}
+    <meta name="robots" content="noindex">
+{% endblock %}
+{% block feed_class %} my-reviews{% endblock %}
+{% block feed_heading %}
+    {% with total=page_obj.paginator.count %}
+        <header class="reviews-feed-heading">
+            <a class="reviews-feed-kicker" href="{% url 'profile' author.username %}">RAFS · {% translate "Profile" %}</a>
+            {% if is_owner %}
+                <h1>{% translate "My reviews" %}</h1>
+                <p>
+                    {% if total %}
+                        {% blocktranslate count counter=total %}{{ counter }} review, ratings without text included{% plural %}{{ counter }} reviews, ratings without text included{% endblocktranslate %}
+                    {% else %}
+                        {% translate "Your reviews and ratings will be collected here" %}
+                    {% endif %}
+                </p>
+            {% else %}
+                <h1>{% blocktranslate with name=author.username %}Reviews by {{ name }}{% endblocktranslate %}</h1>
+                {% if total %}
+                    <p>
+                        {% blocktranslate count counter=total %}{{ counter }} review{% plural %}{{ counter }} reviews{% endblocktranslate %}
+                    </p>
+                {% endif %}
+            {% endif %}
+        </header>
+        {% if total > 1 %}
+            <nav class="feed-sort my-reviews-sort" aria-label="{% translate 'Sort reviews' %}">
+                {% for option in sort_options %}
+                    <a href="{{ option.url }}"{% if option.current %} aria-current="page"{% endif %}>{{ option.label }}</a>
+                {% endfor %}
+            </nav>
+        {% endif %}
+    {% endwith %}
+{% endblock %}

@@ -1,10 +1,12 @@
-"""Shared code of the review feeds: the public feed (show_reviews) and the signed-in user's own reviews (my_reviews).
+"""Shared code of the review feeds: the public feed (show_reviews) and a user's reviews (user_reviews).
 
 The public feed is either the newest reviews or the popular ones over a period (popular_review_ids).
+A user's feed is /@<username>/reviews/: which of the author's reviews a viewer gets is decided by
+movies.services.review_visibility.reviews_visible_to alone.
 
 A feed is a paged list of review cards (movies/_review_feed_page.html) that reviews.js loads page by page
-from ?format=json. Delete forms on a card post back the feed's ``source``, page and sort, so the reader
-returns to the same page of the same feed (feed_return_url).
+from ?format=json. Delete forms on a card post back the feed's ``source``, page and sort (and the author of
+a user's feed), so the reader returns to the same page of the same feed (feed_return_url).
 """
 from dataclasses import dataclass
 from datetime import timedelta
@@ -14,10 +16,10 @@ from django.core.cache import cache
 from django.core.paginator import Paginator
 from django.db.models import Count, F, OuterRef, Prefetch, Q, Subquery, Value
 from django.db.models.functions import Coalesce
-from django.http import JsonResponse
+from django.http import HttpRequest, JsonResponse
 from django.shortcuts import render
 from django.template.loader import render_to_string
-from django.urls import reverse
+from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -31,6 +33,7 @@ class Feed:
     source: str  # value of the hidden "source" field of the delete forms on its cards
     url_name: str
     sorts: tuple[str, ...] = ()  # allowed ?sort= values, the first one is the default
+    author: str = ""  # a user's feed: the author's username, in its address and in its delete forms
 
     def clean_sort(self, value):
         """A known sort, else the default ("" when the feed has no sorting)."""
@@ -38,21 +41,24 @@ class Feed:
             return value
         return self.sorts[0] if self.sorts else ""
 
+    def base_url(self) -> str:
+        return reverse(self.url_name, kwargs={"username": self.author} if self.author else None)
+
     def url(self, sort=""):
         """First page of the feed in this sort."""
         if sort and sort != self.clean_sort(None):
-            return f"{reverse(self.url_name)}?{urlencode([('sort', sort)])}"
-        return reverse(self.url_name)
+            return f"{self.base_url()}?{urlencode([('sort', sort)])}"
+        return self.base_url()
 
     def page_url(self, page, sort=""):
         params = [("page", page)]
         if sort and sort != self.clean_sort(None):
             params.append(("sort", sort))
-        return f"{reverse(self.url_name)}?{urlencode(params)}"
+        return f"{self.base_url()}?{urlencode(params)}"
 
 
-# My reviews: every review of the signed-in user, ratings without text included. Ties go to the newer review.
-MY_REVIEWS_SORTS = {
+# A user's reviews, the same sorts for the author and for everyone else. Ties go to the newer review.
+USER_REVIEWS_SORTS = {
     "new": (_("Newest"), ("-created_at", "-pk")),
     "old": (_("Oldest"), ("created_at", "pk")),
     "rating_high": (_("Highest rating"), (F("avg_rating").desc(nulls_last=True), "-created_at", "-pk")),
@@ -70,8 +76,14 @@ POPULAR_DEFAULT = "top-all"  # the site is small: a week is often empty
 POPULAR_LIMIT = 200  # ranked reviews kept per period, 20 pages
 
 PUBLIC_FEED = Feed(source="reviews", url_name="movies:show_reviews", sorts=("new", *POPULAR_SORTS))
-MY_FEED = Feed(source="my_reviews", url_name="movies:my_reviews", sorts=tuple(MY_REVIEWS_SORTS))
-FEEDS = {feed.source: feed for feed in (PUBLIC_FEED, MY_FEED)}
+USER_FEED_SOURCE = "user_reviews"
+# Cards rendered by My reviews before it moved to /@<username>/reviews/ still post this source.
+OLD_MY_FEED_SOURCE = "my_reviews"
+
+
+def user_feed(username: str) -> Feed:
+    """The feed of one author's reviews: /@<username>/reviews/."""
+    return Feed(source=USER_FEED_SOURCE, url_name="user_reviews", sorts=tuple(USER_REVIEWS_SORTS), author=username)
 
 
 def feed_queryset(viewer):
@@ -182,6 +194,14 @@ def public_feed_context(sort):
     return context
 
 
+def user_feed_sort_options(feed: Feed, sort: str) -> list[dict]:
+    """Sort links of an author's feed, the current one marked."""
+    return [
+        {"label": label, "url": feed.url(key), "current": key == sort}
+        for key, (label, _ordering) in USER_REVIEWS_SORTS.items()
+    ]
+
+
 def render_feed(request, feed, reviews, template, *, sort="", context=None):
     """The feed page, or with ?format=json the next page of cards for reviews.js."""
     page_obj = Paginator(reviews, PAGE_SIZE).get_page(request.GET.get("page"))
@@ -196,6 +216,7 @@ def render_feed(request, feed, reviews, template, *, sort="", context=None):
         "page_obj": page_obj,
         "open_replies_id": open_replies_id,
         "feed_source": feed.source,
+        "feed_author": feed.author,
         "feed_sort": sort if sort != feed.clean_sort(None) else "",
         "feed_page_url": feed.page_url(page_obj.number, sort),
         "feed_prev_url": feed.page_url(page_obj.previous_page_number(), sort) if page_obj.has_previous() else None,
@@ -209,9 +230,26 @@ def render_feed(request, feed, reviews, template, *, sort="", context=None):
     return render(request, template, context)
 
 
+def posted_feed(request: HttpRequest) -> Feed | None:
+    """The feed a delete form was posted from (its hidden fields), or None if it came from elsewhere."""
+    source = request.POST.get("source")
+    if source == PUBLIC_FEED.source:
+        return PUBLIC_FEED
+    if source == OLD_MY_FEED_SOURCE and request.user.is_authenticated:
+        return user_feed(request.user.username)
+    if source == USER_FEED_SOURCE:
+        feed = user_feed(request.POST.get("author", ""))
+        try:
+            feed.base_url()
+        except NoReverseMatch:  # no or a malformed author: no way back
+            return None
+        return feed
+    return None
+
+
 def feed_return_url(request, review_id=None):
     """Where a delete form posted from a feed card goes back to, or None if it came from elsewhere."""
-    feed = FEEDS.get(request.POST.get("source"))
+    feed = posted_feed(request)
     if feed is None:
         return None
     try:

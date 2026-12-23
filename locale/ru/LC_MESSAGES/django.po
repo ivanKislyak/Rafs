@@ -2919,11 +2919,11 @@ msgstr "Страница %(number)s из %(total)s"
 msgid "Next"
 msgstr "Далее"
 
-#: templates/_header.html movies/templates/movies/my_reviews.html accounts/templates/accounts/profile.html
+#: templates/_header.html movies/templates/movies/user_reviews.html accounts/templates/accounts/profile.html
 msgid "My reviews"
 msgstr "Мои рецензии"
 
-#: movies/templates/movies/my_reviews.html
+#: movies/templates/movies/user_reviews.html
 msgid "Sort reviews"
 msgstr "Сортировка рецензий"
 
@@ -2943,7 +2943,7 @@ msgstr "Оценка выше"
 msgid "Lowest rating"
 msgstr "Оценка ниже"
 
-#: movies/templates/movies/my_reviews.html
+#: movies/templates/movies/user_reviews.html
 #, python-format
 msgid "%(counter)s review, ratings without text included"
 msgid_plural "%(counter)s reviews, ratings without text included"
@@ -2952,15 +2952,15 @@ msgstr[1] "%(counter)s рецензии, включая оценки без те
 msgstr[2] "%(counter)s рецензий, включая оценки без текста"
 msgstr[3] "%(counter)s рецензии, включая оценки без текста"
 
-#: movies/templates/movies/my_reviews.html
+#: movies/templates/movies/user_reviews.html
 msgid "Your reviews and ratings will be collected here"
 msgstr "Здесь будут собраны ваши рецензии и оценки"
 
-#: movies/templates/movies/_my_reviews_empty.html
+#: movies/templates/movies/_user_reviews_empty.html
 msgid "You have not reviewed anything yet"
 msgstr "Вы ещё ничего не оценили"
 
-#: movies/templates/movies/_my_reviews_empty.html
+#: movies/templates/movies/_user_reviews_empty.html
 msgid "Rate a title or write a review on its page, and it will appear here."
 msgstr "Поставьте оценку или напишите рецензию на странице фильма – она появится здесь."
 
@@ -3060,3 +3060,22 @@ msgstr "У вас пока нет кадров. Оцените фильм, чт�
 #: core/templates/core/_leaderboard_row.html
 msgid "You"
 msgstr "Вы"
+
+#: movies/templates/movies/user_reviews.html
+#, python-format
+msgid "Reviews by %(name)s"
+msgstr "Рецензии пользователя %(name)s"
+
+#: movies/templates/movies/user_reviews.html
+#, python-format
+msgid "%(counter)s review"
+msgid_plural "%(counter)s reviews"
+msgstr[0] "%(counter)s рецензия"
+msgstr[1] "%(counter)s рецензии"
+msgstr[2] "%(counter)s рецензий"
+msgstr[3] "%(counter)s рецензии"
+
+#: movies/templates/movies/_user_reviews_empty.html
+#, python-format
+msgid "%(name)s has not written any reviews yet"
+msgstr "У %(name)s пока нет рецензий"

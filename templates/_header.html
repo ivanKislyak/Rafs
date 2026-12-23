@@ -3,19 +3,19 @@
     <div class="header-inner">
         <a class="logo" href="{% url 'core:home' %}">
             <img class="red-logo-img"
-                 src="{% static 'images/red_gl_rafs_logo.png' %}"
+                 src="{% static 'images/red_gl_rafs_logo.svg' %}"
                  alt=""
                  aria-hidden="true"
                  width="86"
                  height="48">
             <img class="blue-logo-img"
-                 src="{% static 'images/blue_gl_rafs_logo.png' %}"
+                 src="{% static 'images/blue_gl_rafs_logo.svg' %}"
                  alt=""
                  aria-hidden="true"
                  width="86"
                  height="48">
             <img class="logo-img"
-                 src="{% static 'images/def_rafs_logo.png' %}"
+                 src="{% static 'images/def_rafs_logo.svg' %}"
                  alt="RAFS"
                  width="86"
                  height="48">
@@ -156,7 +156,7 @@
                                     </svg>
                                     <span>{% translate "Open profile" %}</span>
                                 </a>
-                                <a class="header-profile-menu-link" href="{% url 'movies:my_reviews' %}">{% translate "My reviews" %}</a>
+                                <a class="header-profile-menu-link" href="{% url 'user_reviews' user.username %}">{% translate "My reviews" %}</a>
                                 <a class="header-profile-settings-link" href="{% url 'profile_settings' %}">{% translate "Profile settings" %}</a>
                                 {% include "_header_language.html" %}
                                 {% include "_theme_toggle.html" %}

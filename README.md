@@ -199,9 +199,13 @@ Original assets are preserved. Seasonal artwork lives in
 - `halloween_darkgreen_gl_rafs_logo_for_rightside.png`: green hover layer,
   moving **right**.
 - `halloween_glitched_rafs_logo.png`: coordinated hover alternate.
-- `halloween_footer_logo.png`: footer artwork.
 - `halloween_favicon.ico` and `halloween_favicon.png`: seasonal favicon links,
   synchronized with the root attribute by `static/js/event-assets.js`.
+
+The seasonal footer artwork is
+[`static/images/kk-logo-halloween.svg`](static/images/kk-logo-halloween.svg),
+next to the everyday `kk-logo.svg`; the `-light` variants of both, with a dark
+front letter, are shown on the light theme.
 
 Logo motion is limited to hover-capable pointing devices and respects
 `prefers-reduced-motion`. The seasonal switch also controls the Halloween
