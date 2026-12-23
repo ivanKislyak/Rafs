@@ -71,3 +71,69 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The hover card: one for the whole block, placed by person-card.js next to the name it describes. */
+.person-card {
+  position: fixed;
+  z-index: 205;
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  width: min(260px, calc(100vw - 16px));
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 15%);
+  /* It only describes the link: the pointer passes through it to the names below. */
+  pointer-events: none;
+  animation: person-card-in 120ms ease-out;
+}
+
+.person-card[hidden] {
+  display: none;
+}
+
+/* A fixed slot: the placeholder and the portrait take the same place, nothing moves when it loads. */
+.person-card-photo,
+.person-card-photo .person-photo {
+  width: 60px;
+  height: 90px;
+}
+
+.person-card-name {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.person-card-roles {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  white-space: pre-line;
+}
+
+@keyframes person-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .person-card {
+    animation: none;
+  }
+}
+
+/* A phone: a tap opens the person page, there is no card (person-card.js listens to a mouse only). */
+@media (hover: none) and (pointer: coarse) {
+  .person-card {
+    display: none !important;
+  }
+}

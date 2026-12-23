@@ -216,10 +216,28 @@ class TitleCreditsTests(PeopleTestCase):
         self.assertEqual(folded.split("</details>")[0].count('href="/people/'), 3)
         self.assertIn(f"Show all {CAST_PREVIEW + 3}", folded)
 
+    def test_one_hover_card_and_portraits_only_as_links_data(self):
+        Person.objects.filter(pk=self.director.pk).update(photo_url=PHOTO)
+        self.add_cast(CAST_PREVIEW + 3)
+        with self.settings(TMDB_IMAGE_PROXY_PREFIX="/tmdb-media/"):
+            html = self.detail()
+        block = html[html.index('<section class="title-credits"'):]
+        block = block[:block.index("</section>")]
+        self.assertEqual(html.count('id="person-card"'), 1)
+        self.assertNotIn("<img", block)  # the script loads a portrait on hover, not the page
+        self.assertIn(
+            f'<a href="/people/{self.director.pk}/" data-photo="/tmdb-media/w92/portrait.jpg">Ridley Scott</a>', block,
+        )
+        self.assertIn(f'<a href="/people/{self.composer.pk}/">Vangelis</a>', block)  # no photo, no attribute
+        card = block[block.index('id="person-card"'):]
+        self.assertIn('class="person-photo person-photo-empty"', card)  # the person page's placeholder
+        self.assertIn("movies/js/person-card.js", html)
+
     def test_no_people_no_block(self):
         movie = make_movie("Nobody")
         html = self.client.get(reverse("movies:detail", args=[movie.pk])).content.decode()
         self.assertNotIn("title-credits", html)
+        self.assertNotIn("person-card", html)
 
     def test_queries_do_not_grow_with_the_cast(self):
         self.add_cast(2)
