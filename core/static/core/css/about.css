@@ -47,7 +47,7 @@
   background: transparent;
   color: var(--color-text);
   font: inherit;
-  font-size: .9rem;
+  font-size: 0.9rem;
   font-weight: 650;
   text-decoration: none;
 }
@@ -132,4 +132,26 @@
     gap: 12px;
     padding: 24px 0;
   }
+}
+
+/* TMDB's approved logo, unmodified, smaller than the RAFS logo as its terms ask. */
+.about-tmdb {
+  display: inline-block;
+  width: fit-content;
+}
+
+.about-tmdb img {
+  display: block;
+  width: 164px;
+  height: auto;
+}
+
+.about-tmdb:focus-visible {
+  outline: 2px solid var(--color-focus-visible-outline);
+  outline-offset: 4px;
+}
+
+.about-section .about-tmdb-notice {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
 }
