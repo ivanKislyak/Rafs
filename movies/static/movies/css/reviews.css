@@ -252,12 +252,17 @@
 }
 
 @media (max-width: 520px) {
+  /* Four sorts on a phone: an even 2 x 2 grid instead of a ragged 3 + 1 row. */
   .my-reviews-sort {
-    gap: 6px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
   .my-reviews-sort a {
-    padding-inline: 12px;
+    justify-content: center;
+    padding-inline: 10px;
     font-size: .8rem;
+    text-align: center;
   }
   .reviews-feed-empty-state {
     padding: 20px;
