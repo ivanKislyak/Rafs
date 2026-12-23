@@ -2,5 +2,9 @@
 {% for review in reviews %}
     {% include "movies/_review_card.html" with feed=True %}
 {% empty %}
-    <p class="reviews-feed-empty">{% translate "There are no reviews yet. Be the first to leave one!" %}</p>
+    {% if feed_empty_template %}
+        {% include feed_empty_template %}
+    {% else %}
+        <p class="reviews-feed-empty">{% translate "There are no reviews yet. Be the first to leave one!" %}</p>
+    {% endif %}
 {% endfor %}

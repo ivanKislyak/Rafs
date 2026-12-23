@@ -3,7 +3,7 @@
       data-review-reply-form
       action="{% url 'movies:review_reply_api' review.id %}"
       method="post"
-      data-success-url="{% if feed %}{% url 'movies:show_reviews' %}?page={{ page_obj.number }}&amp;replies={{ review.id }}#review-{{ review.id }}{% else %}{% url 'movies:detail' review.movie_id %}?replies={{ review.id }}#review-{{ review.id }}{% endif %}"
+      data-success-url="{% if feed %}{{ feed_page_url }}&amp;replies={{ review.id }}#review-{{ review.id }}{% else %}{% url 'movies:detail' review.movie_id %}?replies={{ review.id }}#review-{{ review.id }}{% endif %}"
       data-error="{% translate 'Something went wrong. Please try again.' %}"
       data-empty-error="{% translate 'The reply cannot be empty' %}"
       data-auth-error="{% translate 'Your session may have expired. Refresh the page and sign in again.' %}"

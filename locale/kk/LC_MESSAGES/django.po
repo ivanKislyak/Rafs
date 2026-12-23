@@ -2999,3 +2999,54 @@ msgstr "%(total)s беттің %(number)s-і"
 #: movies/templates/movies/person_detail.html
 msgid "Next"
 msgstr "Келесі"
+
+#: templates/_header.html movies/templates/movies/my_reviews.html accounts/templates/accounts/profile.html
+msgid "My reviews"
+msgstr "Менің рецензияларым"
+
+#: movies/templates/movies/my_reviews.html
+msgid "Sort reviews"
+msgstr "Рецензияларды сұрыптау"
+
+#: movies/review_feed.py
+msgid "Newest"
+msgstr "Жаңалары"
+
+#: movies/review_feed.py
+msgid "Oldest"
+msgstr "Ескілері"
+
+#: movies/review_feed.py
+msgid "Highest rating"
+msgstr "Бағасы жоғары"
+
+#: movies/review_feed.py
+msgid "Lowest rating"
+msgstr "Бағасы төмен"
+
+#: movies/templates/movies/my_reviews.html
+#, python-format
+msgid "%(counter)s review, ratings without text included"
+msgid_plural "%(counter)s reviews, ratings without text included"
+msgstr[0] "%(counter)s рецензия, мәтінсіз бағаларды қоса алғанда"
+msgstr[1] "%(counter)s рецензия, мәтінсіз бағаларды қоса алғанда"
+
+#: movies/templates/movies/my_reviews.html
+msgid "Your reviews and ratings will be collected here"
+msgstr "Рецензияларыңыз бен бағаларыңыз осында жиналады"
+
+#: movies/templates/movies/_my_reviews_empty.html
+msgid "You have not reviewed anything yet"
+msgstr "Сіз әлі ештеңені бағаламадыңыз"
+
+#: movies/templates/movies/_my_reviews_empty.html
+msgid "Rate a title or write a review on its page, and it will appear here."
+msgstr "Фильм бетінде баға қойыңыз немесе рецензия жазыңыз – ол осында пайда болады."
+
+#: movies/templates/movies/_review_card.html
+msgid "Only a rating, without review text."
+msgstr "Тек баға, рецензия мәтінінсіз."
+
+#: movies/templates/movies/_review_card.html
+msgid "Add review text"
+msgstr "Рецензия мәтінін қосу"

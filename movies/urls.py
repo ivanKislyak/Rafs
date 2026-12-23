@@ -16,6 +16,7 @@ urlpatterns = [
     path('wikidata/items/add/', views.wikidata_add_by_qid, name='wikidata_add_by_qid'),
     path('wikidata/tmdb/add/', views.tmdb_import_item, name='tmdb_import_item'),
     path('reviews/', views.show_reviews, name='show_reviews'),
+    path('my-reviews/', views.my_reviews, name='my_reviews'),
     path('search/', views.search_page, name='search_query'),
     path('playlist/<slug:pl_external_id>/', views.playlist_page, name='playlist'),
     path('api/v1/search/', views.SearchResultsListAPIView.as_view(), name='search_results_api'),

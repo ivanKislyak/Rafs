@@ -12,8 +12,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Avg, F, Count, Exists, Value, Prefetch, Q, OuterRef, Subquery, Max
-from django.db.models.functions import Coalesce
+from django.db.models import Avg, F, Count, Exists, Prefetch, Q, OuterRef, Max
 from django.template.loader import render_to_string
 from django.http import JsonResponse
 from django.urls import reverse
@@ -46,6 +45,7 @@ from .serializers import (
     PlaylistItemSerializer, PlaylistShortSerializer,
     PlaylistOrderSerializer, LibraryPlaylistSerializer
     )
+from .review_feed import MY_FEED, MY_REVIEWS_SORTS, PUBLIC_FEED, feed_queryset, feed_return_url, render_feed
 from .services.wikidata import search_wikidata_media
 from .services.title_import import StaffImportError, import_qid, import_tmdb, search_tmdb
 from .services.search import search_documents, trigram_threshold, uses_trigrams
@@ -632,9 +632,7 @@ def delete_review(request, review_id):
     movie_id = review.movie_id
 
     review.delete()
-    if request.POST.get("source") == "reviews":
-        return redirect(_review_feed_return_url(request))
-    return redirect("movies:detail", movie_id=movie_id)
+    return redirect(feed_return_url(request) or reverse("movies:detail", kwargs={"movie_id": movie_id}))
 
 
 @login_required
@@ -651,8 +649,9 @@ def delete_reply(request, reply_id):
     movie_id = reply.review.movie_id
     reply.delete()
 
-    if request.POST.get("source") == "reviews":
-        return redirect(_review_feed_return_url(request, review_id))
+    back_to_feed = feed_return_url(request, review_id)
+    if back_to_feed:
+        return redirect(back_to_feed)
 
     detail_url = reverse("movies:detail", kwargs={"movie_id": movie_id})
     return redirect(f"{detail_url}?replies={review_id}#review-{review_id}")
@@ -765,57 +764,21 @@ def wikidata_add_by_qid(request):
     form = QidImportForm(request.POST)
     return _run_staff_import(request, form, lambda data: import_qid(data["qid"]))
 
-def _review_feed_return_url(request, review_id=None):
-    try:
-        page = max(1, int(request.POST.get("page", 1)))
-    except (TypeError, ValueError):
-        page = 1
-    url = f'{reverse("movies:show_reviews")}?page={page}'
-    if review_id is not None:
-        url += f"&replies={review_id}#review-{review_id}"
-    return url
-
-
 def show_reviews(request):
-    # Slice in SQL before fetching authors, movies and replies.
-    reviews = (
-        Review.objects.select_related("user", "movie")
-        .annotate(
-            like_count=Count("votes", filter=Q(votes__value=1)),
-            dislike_count=Count("votes", filter=Q(votes__value=-1)),
-        )
-        .exclude(text="")
-        .order_by("-created_at", "-pk")
-        .prefetch_related(Prefetch(
-            "replies",
-            queryset=ReviewReply.objects.select_related("user").order_by("created_at", "pk"),
-            to_attr="loaded_replies",
-        ))
-    )
-    if request.user.is_authenticated:
-        user_vote = ReviewVote.objects.filter(
-            review_id=OuterRef("pk"), user=request.user,
-        ).values("value")[:1]
-        reviews = reviews.annotate(user_vote=Coalesce(Subquery(user_vote), Value(0)))
-    else:
-        reviews = reviews.annotate(user_vote=Value(0))
+    reviews = feed_queryset(request.user).exclude(text="").order_by("-created_at", "-pk")
+    return render_feed(request, PUBLIC_FEED, reviews, "movies/reviews.html")
 
-    page_obj = Paginator(reviews, 10).get_page(request.GET.get("page"))
-    try:
-        open_replies_id = int(request.GET.get("replies", ""))
-    except (TypeError, ValueError):
-        open_replies_id = None
-    context = {
-        "reviews": page_obj.object_list,
-        "page_obj": page_obj,
-        "open_replies_id": open_replies_id,
-    }
-    if request.GET.get("format") == "json":
-        return JsonResponse({
-            "html": render_to_string("movies/_review_feed_page.html", context, request=request),
-            "next_url": (
-                f'{reverse("movies:show_reviews")}?page={page_obj.next_page_number()}'
-                if page_obj.has_next() else None
-            ),
-        })
-    return render(request, "movies/reviews.html", context)
+
+@login_required
+def my_reviews(request):
+    """All reviews of the signed-in user, ratings without text included, in the chosen order."""
+    sort = MY_FEED.clean_sort(request.GET.get("sort"))
+    reviews = feed_queryset(request.user).filter(user=request.user).order_by(*MY_REVIEWS_SORTS[sort][1])
+    sort_options = [
+        {"label": label, "url": MY_FEED.url(key), "current": key == sort}
+        for key, (label, _ordering) in MY_REVIEWS_SORTS.items()
+    ]
+    return render_feed(request, MY_FEED, reviews, "movies/my_reviews.html", sort=sort, context={
+        "sort_options": sort_options,
+        "feed_empty_template": "movies/_my_reviews_empty.html",
+    })

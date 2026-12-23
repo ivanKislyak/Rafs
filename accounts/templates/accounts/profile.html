@@ -76,6 +76,9 @@
                     <p class="profile-eyebrow">{% translate "Activity" %}</p>
                     <h2 id="profile-activity-title">{% translate "Community contribution" %}</h2>
                 </div>
+                {% if is_owner %}
+                    <a class="profile-button" href="{% url 'movies:my_reviews' %}">{% translate "My reviews" %}</a>
+                {% endif %}
             </div>
             <div class="profile-summary-grid">
                 <article class="profile-summary-card">

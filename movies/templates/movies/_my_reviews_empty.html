@@ -1,0 +1,6 @@
+{% load i18n %}
+<section class="reviews-feed-empty-state" aria-labelledby="my-reviews-empty-title">
+    <h2 id="my-reviews-empty-title">{% translate "You have not reviewed anything yet" %}</h2>
+    <p>{% translate "Rate a title or write a review on its page, and it will appear here." %}</p>
+    <a class="reviews-feed-empty-action" href="{% url 'movies:catalog' %}">{% translate "Open the catalog" %}</a>
+</section>
