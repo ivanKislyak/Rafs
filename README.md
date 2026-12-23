@@ -203,8 +203,9 @@ Original assets are preserved. Seasonal artwork lives in
   synchronized with the root attribute by `static/js/event-assets.js`.
 
 The seasonal footer artwork is
-[`static/images/kkk-kislyak-halloween.svg`](static/images/kkk-kislyak-halloween.svg),
-next to the everyday `kkk-kislyak.svg`.
+[`static/images/kk-logo-halloween.svg`](static/images/kk-logo-halloween.svg),
+next to the everyday `kk-logo.svg`; the `-light` variants of both, with a dark
+front letter, are shown on the light theme.
 
 Logo motion is limited to hover-capable pointing devices and respects
 `prefers-reduced-motion`. The seasonal switch also controls the Halloween
