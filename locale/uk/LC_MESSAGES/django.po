@@ -3160,7 +3160,3 @@ msgstr "У вас поки немає кадрів. Оцініть фільм, �
 #: core/templates/core/_leaderboard_row.html
 msgid "You"
 msgstr "Ви"
-
-#: notifications/templates/notifications/_bell.html
-msgid "+{amount} Frames"
-msgstr "+{amount} Кадрів"

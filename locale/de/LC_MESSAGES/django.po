@@ -3142,7 +3142,3 @@ msgstr "Du hast noch keine Frames. Bewerte einen Film, um einen Platz zu bekomme
 #: core/templates/core/_leaderboard_row.html
 msgid "You"
 msgstr "Du"
-
-#: notifications/templates/notifications/_bell.html
-msgid "+{amount} Frames"
-msgstr "+{amount} Frames"

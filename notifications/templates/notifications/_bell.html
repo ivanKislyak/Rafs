@@ -1,8 +1,8 @@
 {% load i18n %}
 {% comment %}
 Notification bell for signed-in users; notifications/js/bell.js drives it.
-The reply link template reverses movies:detail with a sentinel id that the script swaps for movie_id
-(the same trick as movies.utils.url_template, which needs a view and so is not available in the header).
+The list API sends every notification with its text and link ready (notifications/formatters.py),
+so this template carries only the bell's own messages.
 data-initial-unread is empty when the unread_notifications_count context processor is not enabled:
 the script then asks unread_count_api once on load.
 {% endcomment %}
@@ -11,13 +11,7 @@ the script then asks unread_count_api once on load.
      data-list-url="{% url 'notifications:list_api' %}"
      data-unread-url="{% url 'notifications:unread_count_api' %}"
      data-read-url="{% url 'notifications:mark_read_api' %}"
-     data-reply-url-template="{% url 'movies:detail' 900000001 %}?replies=__REVIEW__#review-__REVIEW__"
-     data-movie-sentinel="900000001"
      data-initial-unread="{{ unread_notifications_count }}"
-     data-msg-reply="{% translate '{actor} replied to your review' %}"
-     data-msg-reply-anonymous="{% translate 'Someone replied to your review' %}"
-     data-msg-frames="{% translate '+{amount} Frames' %}"
-     data-msg-level-up="{% translate 'New level: {amount}' %}"
      data-msg-loading="{% translate 'Loading...' %}"
      data-msg-empty="{% translate 'All quiet for now' %}"
      data-msg-error="{% translate 'Could not load notifications. Try again later' %}"

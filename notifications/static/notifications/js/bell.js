@@ -66,34 +66,23 @@
     };
   })();
 
-  function replyUrl(item) {
-    if (item.movie_id == null || item.review_id == null) {
+  // The text comes ready from the API in pieces; a strong piece (the author's name) goes in <strong>.
+  // Built from text nodes, never innerHTML: a username is user input.
+  function describe(item) {
+    const parts = Array.isArray(item.text_parts) ? item.text_parts : [{ text: item.text, strong: false }];
+    if (!parts.some((part) => part.text)) {
       return null;
     }
-    return msg.replyUrlTemplate
-      .replace(`/${msg.movieSentinel}/`, `/${item.movie_id}/`)
-      .replaceAll("__REVIEW__", String(item.review_id));
-  }
-
-  // Message text with {actor} or {amount} filled in; the username goes in <strong>. No innerHTML.
-  function describe(item) {
     const text = document.createElement("span");
     text.className = "notification-text";
-    if (item.kind === "reply") {
-      if (!item.actor_username) {
-        text.textContent = msg.msgReplyAnonymous;
-        return text;
+    for (const part of parts) {
+      if (part.strong) {
+        const strong = document.createElement("strong");
+        strong.textContent = part.text;
+        text.append(strong);
+      } else {
+        text.append(part.text);
       }
-      const [before, after = ""] = msg.msgReply.split("{actor}");
-      const actor = document.createElement("strong");
-      actor.textContent = item.actor_username;
-      text.append(before, actor, after);
-    } else if (item.kind === "frames") {
-      text.textContent = msg.msgFrames.replace("{amount}", item.amount ?? "");
-    } else if (item.kind === "level_up") {
-      text.textContent = msg.msgLevelUp.replace("{amount}", item.amount ?? "");
-    } else {
-      return null; // A kind this page does not know yet.
     }
     return text;
   }
@@ -109,7 +98,7 @@
     li.classList.toggle("is-unread", !item.is_read);
     li.dataset.kind = item.kind;
 
-    const href = item.kind === "reply" ? replyUrl(item) : null;
+    const href = item.url || null;
     const body = document.createElement(href ? "a" : "div");
     body.className = "notification-body";
     if (href) {

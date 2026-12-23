@@ -3060,7 +3060,3 @@ msgstr "У вас пока нет кадров. Оцените фильм, чт�
 #: core/templates/core/_leaderboard_row.html
 msgid "You"
 msgstr "Вы"
-
-#: notifications/templates/notifications/_bell.html
-msgid "+{amount} Frames"
-msgstr "+{amount} Кадров"

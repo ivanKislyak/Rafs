@@ -3142,7 +3142,3 @@ msgstr "Сізде әзірге кадр жоқ. Орын алу үшін фил
 #: core/templates/core/_leaderboard_row.html
 msgid "You"
 msgstr "Сіз"
-
-#: notifications/templates/notifications/_bell.html
-msgid "+{amount} Frames"
-msgstr "+{amount} Кадр"

@@ -3151,7 +3151,3 @@ msgstr "Todavía no tienes fotogramas. Valora una película para conseguir un pu
 #: core/templates/core/_leaderboard_row.html
 msgid "You"
 msgstr "Tú"
-
-#: notifications/templates/notifications/_bell.html
-msgid "+{amount} Frames"
-msgstr "+{amount} Fotogramas"
