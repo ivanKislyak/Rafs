@@ -4,20 +4,17 @@ from django.contrib import admin
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.sitemaps.views import sitemap
-from core.sitemaps import StaticSitemap, MovieSitemap
+from core.sitemaps import SITEMAPS, sitemap_index
 from accounts import views as accounts_views
 
-sitemaps = {
-    "static": StaticSitemap,
-    "movies": MovieSitemap,
-}
-
 urlpatterns = [
-    path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
+    path("sitemap.xml", sitemap_index, name="sitemap"),
+    path("sitemap-<section>.xml", sitemap, {"sitemaps": SITEMAPS}, name="sitemap-section"),
     path("robots.txt", TemplateView.as_view(template_name="robots.txt", content_type="text/plain"), name="robots"),
     path("", include("core.urls")),
     path("i18n/", include("django.conf.urls.i18n")),
     path("movies/", include("movies.urls")),
+    path("people/", include("movies.people_urls")),
     path("", include("feedback.urls")),
     path("", include("notifications.urls")),
     path(settings.ADMIN_URL_PATH, admin.site.urls),

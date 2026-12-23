@@ -59,6 +59,7 @@ from core.throttling import (
 )
 from accounts.models import User
 from .movie_models import Person, Studio
+from .services.people import title_credits
 from accounts.services.achievements import award_review_or_treat
 from accounts.services.frames import award_frames
 
@@ -173,6 +174,7 @@ def movie_detail(request, movie_id):
                    "open_replies_id": open_replies_id,
                    "collection_block": series_block,
                    "universe_block": universe_block(movie, language, exclude=in_series),
+                   "credits": title_credits(movie, language),
                    "playlist_item_url_template": url_template(
                        "movies:playlist_item_api", pl_external_id="__PL__", movie_id="__MOVIE__",
                    ),

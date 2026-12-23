@@ -2845,3 +2845,157 @@ msgstr "<strong>Google (Gmail).</strong> E-Mails an %(email)s, auch Feedback-Nac
 #: core/templates/core/privacy.html
 msgid "Cloudflare, Resend and Google are foreign companies, so your data may be processed outside Kazakhstan. By signing up or sending a feedback message, you agree to this as well."
 msgstr "Cloudflare, Resend und Google sind ausländische Unternehmen, daher können deine Daten außerhalb Kasachstans verarbeitet werden. Mit der Registrierung oder dem Senden einer Feedback-Nachricht stimmst du auch dem zu."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/about_site.html
+msgid "Data sources"
+msgstr "Datenquellen"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/about_site.html
+msgid "Titles, people and their translations come from Wikidata. Posters, portraits and popularity come from TMDB (The Movie Database)."
+msgstr "Titel, Personen und ihre Übersetzungen stammen aus Wikidata. Poster, Porträts und Popularität stammen aus TMDB (The Movie Database)."
+
+# DRAFT: to be checked by a native speaker.
+#: templates/_footer.html
+msgid "This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB."
+msgstr "Diese Website nutzt TMDB und die TMDB-APIs, wird aber von TMDB weder unterstützt noch zertifiziert oder anderweitig genehmigt."
+
+# DRAFT: to be checked by a native speaker.
+#: movies/movie_models.py
+msgid "Photo checked at"
+msgstr "Foto geprüft am"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/people_views.py
+#, python-format
+msgid "%(name)s – filmography on RAFS: %(count)s title"
+msgid_plural "%(name)s – filmography on RAFS: %(count)s titles"
+msgstr[0] "%(name)s – Filmografie auf RAFS: %(count)s Titel"
+msgstr[1] "%(name)s – Filmografie auf RAFS: %(count)s Titel"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/people_views.py
+#, python-format
+msgid "including %(titles)s"
+msgid_plural "including %(titles)s"
+msgstr[0] "darunter %(titles)s"
+msgstr[1] "darunter %(titles)s"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/services/people.py
+msgid "Directed by"
+msgstr "Regie"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/services/people.py
+msgid "Directing"
+msgstr "Regie"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/services/people.py
+msgid "Written by"
+msgstr "Drehbuch"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/services/people.py
+msgid "Writing"
+msgstr "Drehbücher"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/services/people.py
+msgid "Music by"
+msgstr "Musik"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/services/people.py
+msgid "Music"
+msgstr "Musik"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/services/people.py
+msgid "Produced by"
+msgstr "Produktion"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/services/people.py
+msgid "Producing"
+msgstr "Produktion"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/services/people.py
+msgid "Cast"
+msgstr "Besetzung"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/services/people.py
+msgid "Acting"
+msgstr "Schauspiel"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/_title_credits.html
+msgid "Cast and crew"
+msgstr "Besetzung und Stab"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/_title_credits.html
+#, python-format
+msgid "Show all %(counter)s"
+msgid_plural "Show all %(counter)s"
+msgstr[0] "Alle anzeigen (%(counter)s)"
+msgstr[1] "Alle anzeigen (%(counter)s)"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/person_detail.html
+#, python-format
+msgid "%(name)s – filmography"
+msgstr "%(name)s – Filmografie"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/person_detail.html
+msgid "No photo"
+msgstr "Kein Foto"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/person_detail.html
+msgid "Filmography"
+msgstr "Filmografie"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/person_detail.html
+#, python-format
+msgid "%(counter)s title on RAFS"
+msgid_plural "%(counter)s titles on RAFS"
+msgstr[0] "%(counter)s Titel auf RAFS"
+msgstr[1] "%(counter)s Titel auf RAFS"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/person_detail.html
+msgid "Photo:"
+msgstr "Foto:"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/person_detail.html
+msgid "Roles"
+msgstr "Tätigkeiten"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/person_detail.html
+msgid "No titles on RAFS yet."
+msgstr "Noch keine Titel auf RAFS."
+
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/person_detail.html
+msgid "Filmography pages"
+msgstr "Seiten der Filmografie"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/person_detail.html
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Seite %(number)s von %(total)s"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/person_detail.html
+msgid "Next"
+msgstr "Weiter"

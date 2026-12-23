@@ -80,6 +80,23 @@
   color: var(--color-text-muted);
 }
 
+/* TMDB's approved logo, unmodified and smaller than the RAFS logo, as TMDB's terms ask. */
+.tmdb-footer img {
+  display: inline-block;
+  width: 78px;
+  height: auto;
+  vertical-align: middle;
+}
+
+.bottom-footer-info .tmdb-footer-notice {
+  margin-top: 6px;
+  font-size: 0.75rem;
+}
+
+.tmdb-footer-notice .bottom-related-info {
+  color: inherit;
+}
+
 .catalog-category-footer,
 .about-site-footer,
 .community-guidelines-footer,

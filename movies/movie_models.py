@@ -89,6 +89,10 @@ class Person(TranslatableModel):
     )
     photo_url = models.URLField(blank=True, verbose_name=_("Photo URL"))
     photo = models.ImageField(upload_to="person_covers/", blank=True, null=True, verbose_name=_("Photo"))
+    # Found only by exact identifiers (Wikidata P4985, or IMDb P345 through TMDB /find), never by name.
+    tmdb_id = models.PositiveIntegerField(null=True, blank=True, unique=True, verbose_name=_("ID on themoviedb.org"))
+    # Set only after TMDB answered for this person (a photo or none); network errors leave it empty.
+    photo_checked_at = models.DateTimeField(null=True, blank=True, verbose_name=_("Photo checked at"))
 
     class Meta:
         verbose_name = _("Person")

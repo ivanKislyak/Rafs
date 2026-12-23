@@ -106,7 +106,10 @@ class SearchResultsAPITests(TestCase):
         self.assertTrue(user["date_joined"])
         self.assertNotIn("email", user)
         for result in results:
-            if result["type"] in {"person", "studio", "country", "genre", "typeofwork"}:
+            if result["type"] == "person":
+                self.assertEqual(result["url"], f"/people/{result['id']}/")
+                self.assertTrue(result["wikidata_id"])
+            elif result["type"] in {"studio", "country", "genre", "typeofwork"}:
                 self.assertIsNone(result["url"])
                 self.assertTrue(result["wikidata_id"])
 

@@ -34,7 +34,9 @@ def canonical_url(context):
                 value = form.cleaned_data.get(key)
                 if value is not None and value != "":
                     parameters.append((key, str(value)))
-    if view_name in {"movies:catalog", "movies:show_reviews"}:
+    if view_name == "people:detail" and context.get("role") is not None:
+        parameters.append(("role", context["role"].key))
+    if view_name in {"movies:catalog", "movies:show_reviews", "people:detail"}:
         page = context.get("page_obj")
         # Use the resolved page, including Paginator's invalid/out-of-range
         # normalization. Page one has the clean URL; later pages self-canonicalize.

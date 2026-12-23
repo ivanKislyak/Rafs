@@ -81,6 +81,8 @@ class SearchResultSerializer(serializers.Serializer):
             return reverse('profile', kwargs={'username': target.username})
         if model == 'playlist':
             return reverse('movies:playlist', args=[target.external_id])
+        if model == 'person':
+            return reverse('people:detail', args=[target.pk])
         return None
 
     def get_type_of_work(self, obj):
@@ -177,7 +179,10 @@ class SearchResultSerializer(serializers.Serializer):
                 continue
             if isinstance(value, str):
                 # Search covers are 112px wide; w342 is the smallest TMDB size >= 2x.
-                return tmdb_poster(value, 'w342') if model == 'movie' else value
+                # Portraits: w185, TMDB's profile size; both go through our image proxy.
+                if model == 'movie':
+                    return tmdb_poster(value, 'w342')
+                return tmdb_poster(value, 'w185') if model == 'person' else value
             if value.storage.exists(value.name):
                 return value.url
 

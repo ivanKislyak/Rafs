@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load static i18n images seo %}
+{% block extra_css %}
+    <link rel="stylesheet"
+          href="{% static 'movies/css/components/movie-card.css' %}">
+    <link rel="stylesheet" href="{% static 'movies/css/person.css' %}">
+{% endblock %}
+{% block title %}{% blocktranslate with name=person_name %}{{ name }} – filmography{% endblocktranslate %} · RAFS{% endblock %}
+{% block meta_description %}{{ description }}{% endblock %}
+{% block og_type %}profile{% endblock %}
+{% block og_title %}{% blocktranslate with name=person_name %}{{ name }} – filmography{% endblocktranslate %} – RAFS{% endblock %}
+{% block og_description %}{{ description }}{% endblock %}
+{% block og_image %}{% if photo_src %}{{ photo_src|public_image_url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block robots_meta %}
+    {% if not indexable %}<meta name="robots" content="noindex, follow">{% endif %}
+{% endblock %}
+{% block structured_data %}
+    {% json_ld json_ld %}
+{% endblock %}
+{% block content %}
+    <main class="page-shell person-page">
+        <header class="person-header">
+            <div class="person-photo-wrap">
+                {% if photo_src %}
+                    <img class="person-photo"
+                         src="{{ photo_src }}"
+                         alt="{{ person_name }}"
+                         width="185"
+                         height="278"
+                         onerror="this.onerror=null; this.hidden=true; this.nextElementSibling.hidden=false;">
+                {% endif %}
+                <div class="person-photo person-photo-empty"
+                     role="img"
+                     aria-label="{% translate 'No photo' %}"
+                     {% if photo_src %}hidden{% endif %}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M5 20c.8-4 3.2-6 7-6s6.2 2 7 6"></path>
+                    </svg>
+                </div>
+            </div>
+            <div class="person-header-text">
+                <p class="page-kicker">RAFS · {% translate "Filmography" %}</p>
+                <h1>{{ person_name }}</h1>
+                <p class="person-summary">
+                    {% for item in roles %}
+                        {{ item.0.work_label }}{% if not forloop.last %} · {% endif %}
+                    {% endfor %}
+                </p>
+                <p class="person-summary">
+                    {% blocktranslate count counter=titles_total trimmed %}
+                        {{ counter }} title on RAFS
+                    {% plural %}
+                        {{ counter }} titles on RAFS
+                    {% endblocktranslate %}
+                </p>
+                {% if person.tmdb_id and person.photo_url %}
+                    <p class="person-source">
+                        {% translate "Photo:" %}
+                        <a href="https://www.themoviedb.org/person/{{ person.tmdb_id }}"
+                           target="_blank"
+                           rel="noopener noreferrer">TMDB</a>
+                    </p>
+                {% endif %}
+            </div>
+        </header>
+        {% if roles|length > 1 %}
+            <nav class="person-tabs" aria-label="{% translate 'Roles' %}">
+                <a href="{{ request.path }}"
+                   {% if not role %}aria-current="page"{% endif %}>{% translate "All" %} <span>{{ titles_total }}</span></a>
+                {% for item in roles %}
+                    <a href="?role={{ item.0.key }}"
+                       {% if role == item.0 %}aria-current="page"{% endif %}>{{ item.0.work_label }} <span>{{ item.1 }}</span></a>
+                {% endfor %}
+            </nav>
+        {% endif %}
+        <section class="person-filmography" aria-labelledby="person-filmography-title">
+            <h2 id="person-filmography-title" class="visually-hidden">{% translate "Filmography" %}</h2>
+            {% if page_obj.object_list %}
+                <div class="movie-grid">
+                    {% for movie in page_obj %}
+                        <div class="person-title">
+                            {% include "movies/_movie_card.html" with movie=movie %}
+                            {% if show_title_roles %}
+                                <p class="person-title-roles">
+                                    {% if movie.as_director %}<span>{% translate "Directing" %}</span>{% endif %}
+                                    {% if movie.as_screenwriter %}<span>{% translate "Writing" %}</span>{% endif %}
+                                    {% if movie.as_composer %}<span>{% translate "Music" %}</span>{% endif %}
+                                    {% if movie.as_producer %}<span>{% translate "Producing" %}</span>{% endif %}
+                                    {% if movie.as_actor %}<span>{% translate "Acting" %}</span>{% endif %}
+                                </p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="person-empty">{% translate "No titles on RAFS yet." %}</p>
+            {% endif %}
+        </section>
+        {% if page_obj.has_other_pages %}
+            <nav class="person-pagination"
+                 aria-label="{% translate 'Filmography pages' %}">
+                {% if page_obj.has_previous %}
+                    <a href="?{% if role %}role={{ role.key }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+                       rel="prev">{% translate "Previous" %}</a>
+                {% endif %}
+                <span>{% blocktranslate with number=page_obj.number total=page_obj.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}</span>
+                {% if page_obj.has_next %}
+                    <a href="?{% if role %}role={{ role.key }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+                       rel="next">{% translate "Next" %}</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </main>
+{% endblock %}

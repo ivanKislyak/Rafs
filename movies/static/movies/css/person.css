@@ -1,0 +1,167 @@
+/* A person page: portrait and name, role tabs, then the filmography in the catalogue grid. */
+.person-header {
+  display: grid;
+  grid-template-columns: 185px minmax(0, 1fr);
+  gap: 24px 32px;
+  align-items: start;
+  margin-bottom: 32px;
+}
+
+.person-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 3px;
+  background: var(--color-surface-raised);
+}
+
+.person-photo[hidden] {
+  display: none;
+}
+
+.person-photo-empty {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.person-photo-empty svg {
+  width: 44%;
+  height: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.person-header-text {
+  min-width: 0;
+}
+
+.person-header-text h1 {
+  margin: 0 0 14px;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.55rem, 3.5vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.person-summary {
+  margin: 0 0 6px;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+
+.person-source {
+  margin: 14px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.person-source a {
+  color: inherit;
+}
+
+.person-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.person-tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.person-tabs a span {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.person-tabs a:hover {
+  background: var(--color-surface-hover);
+}
+
+.person-tabs a[aria-current="page"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-surface-subtle);
+}
+
+.person-tabs a:focus-visible,
+.person-pagination a:focus-visible,
+.person-source a:focus-visible {
+  outline: 2px solid var(--color-focus-visible-outline);
+  outline-offset: 3px;
+}
+
+.person-title {
+  min-width: 0;
+}
+
+.person-title-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 6px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+.person-empty {
+  color: var(--color-text-muted);
+}
+
+.person-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 32px;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.person-pagination a {
+  padding: 10px 16px;
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.person-pagination a:hover {
+  background: var(--color-accent-glow);
+}
+
+@media (max-width: 600px) {
+  .person-header {
+    grid-template-columns: minmax(90px, 30%) minmax(0, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .person-header-text .page-kicker {
+    display: none;
+  }
+  .person-header-text h1 {
+    font-size: 1.45rem;
+    margin-bottom: 10px;
+  }
+  .person-summary {
+    font-size: 0.88rem;
+  }
+}

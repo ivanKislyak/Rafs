@@ -2780,3 +2780,137 @@ msgstr "<strong>Google (Gmail).</strong> Письма на адрес %(email)s,
 #: core/templates/core/privacy.html
 msgid "Cloudflare, Resend and Google are foreign companies, so your data may be processed outside Kazakhstan. By signing up or sending a feedback message, you agree to this as well."
 msgstr "Cloudflare, Resend и Google – иностранные компании, поэтому ваши данные могут обрабатываться за пределами Казахстана. Регистрируясь или отправляя сообщение обратной связи, вы соглашаетесь и с этим."
+
+#: core/templates/core/about_site.html
+msgid "Data sources"
+msgstr "Источники данных"
+
+#: core/templates/core/about_site.html
+msgid "Titles, people and their translations come from Wikidata. Posters, portraits and popularity come from TMDB (The Movie Database)."
+msgstr "Тайтлы, люди и их переводы берутся из Wikidata. Постеры, фотографии людей и популярность – из TMDB (The Movie Database)."
+
+#: templates/_footer.html
+msgid "This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB."
+msgstr "Этот сайт использует TMDB и API TMDB, но не одобрен, не сертифицирован и никак иначе не утверждён TMDB."
+
+#: movies/movie_models.py
+msgid "Photo checked at"
+msgstr "Фото проверено"
+
+#: movies/people_views.py
+#, python-format
+msgid "%(name)s – filmography on RAFS: %(count)s title"
+msgid_plural "%(name)s – filmography on RAFS: %(count)s titles"
+msgstr[0] "%(name)s – фильмография на RAFS: %(count)s тайтл"
+msgstr[1] "%(name)s – фильмография на RAFS: %(count)s тайтла"
+msgstr[2] "%(name)s – фильмография на RAFS: %(count)s тайтлов"
+msgstr[3] "%(name)s – фильмография на RAFS: %(count)s тайтла"
+
+#: movies/people_views.py
+#, python-format
+msgid "including %(titles)s"
+msgid_plural "including %(titles)s"
+msgstr[0] "в том числе %(titles)s"
+msgstr[1] "в том числе %(titles)s"
+msgstr[2] "в том числе %(titles)s"
+msgstr[3] "в том числе %(titles)s"
+
+#: movies/services/people.py
+msgid "Directed by"
+msgstr "Режиссура"
+
+#: movies/services/people.py
+msgid "Directing"
+msgstr "Режиссура"
+
+#: movies/services/people.py
+msgid "Written by"
+msgstr "Сценарий"
+
+#: movies/services/people.py
+msgid "Writing"
+msgstr "Сценарии"
+
+#: movies/services/people.py
+msgid "Music by"
+msgstr "Музыка"
+
+#: movies/services/people.py
+msgid "Music"
+msgstr "Музыка"
+
+#: movies/services/people.py
+msgid "Produced by"
+msgstr "Продюсирование"
+
+#: movies/services/people.py
+msgid "Producing"
+msgstr "Продюсирование"
+
+#: movies/services/people.py
+msgid "Cast"
+msgstr "В ролях"
+
+#: movies/services/people.py
+msgid "Acting"
+msgstr "Роли"
+
+#: movies/templates/movies/_title_credits.html
+msgid "Cast and crew"
+msgstr "Создатели и актёры"
+
+#: movies/templates/movies/_title_credits.html
+#, python-format
+msgid "Show all %(counter)s"
+msgid_plural "Show all %(counter)s"
+msgstr[0] "Показать всех (%(counter)s)"
+msgstr[1] "Показать всех (%(counter)s)"
+msgstr[2] "Показать всех (%(counter)s)"
+msgstr[3] "Показать всех (%(counter)s)"
+
+#: movies/templates/movies/person_detail.html
+#, python-format
+msgid "%(name)s – filmography"
+msgstr "%(name)s – фильмография"
+
+#: movies/templates/movies/person_detail.html
+msgid "No photo"
+msgstr "Нет фото"
+
+#: movies/templates/movies/person_detail.html
+msgid "Filmography"
+msgstr "Фильмография"
+
+#: movies/templates/movies/person_detail.html
+#, python-format
+msgid "%(counter)s title on RAFS"
+msgid_plural "%(counter)s titles on RAFS"
+msgstr[0] "%(counter)s тайтл на RAFS"
+msgstr[1] "%(counter)s тайтла на RAFS"
+msgstr[2] "%(counter)s тайтлов на RAFS"
+msgstr[3] "%(counter)s тайтла на RAFS"
+
+#: movies/templates/movies/person_detail.html
+msgid "Photo:"
+msgstr "Фото:"
+
+#: movies/templates/movies/person_detail.html
+msgid "Roles"
+msgstr "Роли"
+
+#: movies/templates/movies/person_detail.html
+msgid "No titles on RAFS yet."
+msgstr "На RAFS пока нет тайтлов."
+
+#: movies/templates/movies/person_detail.html
+msgid "Filmography pages"
+msgstr "Страницы фильмографии"
+
+#: movies/templates/movies/person_detail.html
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Страница %(number)s из %(total)s"
+
+#: movies/templates/movies/person_detail.html
+msgid "Next"
+msgstr "Далее"
