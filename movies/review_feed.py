@@ -1,12 +1,16 @@
 """Shared code of the review feeds: the public feed (show_reviews) and the signed-in user's own reviews (my_reviews).
 
+The public feed is either the newest reviews or the popular ones over a period (popular_review_ids).
+
 A feed is a paged list of review cards (movies/_review_feed_page.html) that reviews.js loads page by page
 from ?format=json. Delete forms on a card post back the feed's ``source``, page and sort, so the reader
 returns to the same page of the same feed (feed_return_url).
 """
 from dataclasses import dataclass
+from datetime import timedelta
 from urllib.parse import urlencode
 
+from django.core.cache import cache
 from django.core.paginator import Paginator
 from django.db.models import Count, F, OuterRef, Prefetch, Q, Subquery, Value
 from django.db.models.functions import Coalesce
@@ -14,6 +18,7 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from .models import Review, ReviewReply, ReviewVote
@@ -54,7 +59,17 @@ MY_REVIEWS_SORTS = {
     "rating_low": (_("Lowest rating"), (F("avg_rating").asc(nulls_last=True), "-created_at", "-pk")),
 }
 
-PUBLIC_FEED = Feed(source="reviews", url_name="movies:show_reviews")
+# Public feed, popular: reviews with text published within the period, by likes minus dislikes.
+# sort: (label, period or None for all time, seconds the ranking stays cached)
+POPULAR_SORTS = {
+    "top-week": (_("Week"), timedelta(days=7), 10 * 60),
+    "top-month": (_("Month"), timedelta(days=30), 30 * 60),
+    "top-all": (_("All time"), None, 60 * 60),
+}
+POPULAR_DEFAULT = "top-all"  # the site is small: a week is often empty
+POPULAR_LIMIT = 200  # ranked reviews kept per period, 20 pages
+
+PUBLIC_FEED = Feed(source="reviews", url_name="movies:show_reviews", sorts=("new", *POPULAR_SORTS))
 MY_FEED = Feed(source="my_reviews", url_name="movies:my_reviews", sorts=tuple(MY_REVIEWS_SORTS))
 FEEDS = {feed.source: feed for feed in (PUBLIC_FEED, MY_FEED)}
 
@@ -80,6 +95,91 @@ def feed_queryset(viewer):
         user_vote = ReviewVote.objects.filter(review_id=OuterRef("pk"), user=viewer).values("value")[:1]
         return reviews.annotate(user_vote=Coalesce(Subquery(user_vote), Value(0)))
     return reviews.annotate(user_vote=Value(0))
+
+
+def popular_ranking(period=None):
+    """Reviews with text published within `period` (None: all time), best first, with a positive score.
+
+    Score = likes - dislikes, not counting the author's votes on their own review. Ties go to more likes,
+    then to the newer review. Cards still show the full counts (feed_queryset), the author's vote included.
+    """
+    others = ~Q(votes__user=F("user"))
+    reviews = Review.objects.exclude(text="")
+    if period is not None:
+        reviews = reviews.filter(created_at__gte=timezone.now() - period)
+    return (
+        reviews.annotate(
+            ranking_likes=Count("votes", filter=Q(votes__value=ReviewVote.VoteChoice.LIKE) & others),
+            ranking_dislikes=Count("votes", filter=Q(votes__value=ReviewVote.VoteChoice.DISLIKE) & others),
+        )
+        .annotate(ranking_score=F("ranking_likes") - F("ranking_dislikes"))
+        .filter(ranking_score__gt=0)
+        .order_by("-ranking_score", "-ranking_likes", "-created_at", "-pk")
+    )
+
+
+def popular_review_ids(sort):
+    """Ids of the top POPULAR_LIMIT reviews in a popular sort, cached for the sort's time.
+
+    Only the order is cached: the cards are read fresh, so a deleted review simply drops out.
+    """
+    _label, period, seconds = POPULAR_SORTS[sort]
+    key = f"reviews:popular:v1:{sort}"
+    ids = cache.get(key)
+    if ids is None:
+        ids = list(popular_ranking(period).values_list("pk", flat=True)[:POPULAR_LIMIT])
+        cache.set(key, ids, seconds)
+    return ids
+
+
+class RankedReviews:
+    """Cards of a ranked list of review ids for Paginator: a page reads only its own cards, in rank order."""
+
+    def __init__(self, ids, cards):
+        self.ids = ids
+        self.cards = cards
+
+    def count(self):
+        return len(self.ids)
+
+    def __len__(self):
+        return len(self.ids)
+
+    def __getitem__(self, index):
+        ids = self.ids[index]
+        cards = self.cards.in_bulk(ids)
+        return [cards[pk] for pk in ids if pk in cards]
+
+
+def public_feed_reviews(viewer, sort):
+    """Cards of the public feed in a sort of PUBLIC_FEED: reviews with text only."""
+    cards = feed_queryset(viewer).exclude(text="")
+    if sort in POPULAR_SORTS:
+        return RankedReviews(popular_review_ids(sort), cards)
+    return cards.order_by("-created_at", "-pk")
+
+
+def public_feed_context(sort):
+    """Sort links of the public feed: Newest / Popular, and the period when Popular is chosen."""
+    popular = sort in POPULAR_SORTS
+    context = {
+        "sort_options": [
+            {"label": _("Newest"), "url": PUBLIC_FEED.url("new"), "current": not popular},
+            {"label": _("Popular"), "url": PUBLIC_FEED.url(POPULAR_DEFAULT), "current": popular},
+        ],
+    }
+    if popular:
+        context.update({
+            "popular_sort": sort,
+            "period_options": [
+                {"label": POPULAR_SORTS[key][0], "url": PUBLIC_FEED.url(key), "current": key == sort}
+                for key in ("top-week", "top-month", "top-all")
+            ],
+            "all_time_url": PUBLIC_FEED.url(POPULAR_DEFAULT),
+            "newest_url": PUBLIC_FEED.url("new"),
+            "feed_empty_template": "movies/_popular_reviews_empty.html",
+        })
+    return context
 
 
 def render_feed(request, feed, reviews, template, *, sort="", context=None):

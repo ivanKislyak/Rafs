@@ -3058,3 +3058,92 @@ msgstr "Solo una valoración, sin texto de reseña."
 #: movies/templates/movies/_review_card.html
 msgid "Add review text"
 msgstr "Añadir texto a la reseña"
+
+#: movies/review_feed.py
+msgid "Week"
+msgstr "Semana"
+
+#: movies/review_feed.py
+msgid "Month"
+msgstr "Mes"
+
+#: movies/review_feed.py
+msgid "All time"
+msgstr "Todo el tiempo"
+
+#: movies/review_feed.py
+msgid "Popular"
+msgstr "Populares"
+
+#: movies/templates/movies/reviews.html
+msgid "Popular reviews"
+msgstr "Reseñas populares"
+
+#: movies/templates/movies/reviews.html
+msgid "The most liked reviews: likes minus dislikes, the author's own vote is not counted"
+msgstr "Las reseñas que más gustan: «me gusta» menos «no me gusta»; el voto del autor a su propia reseña no cuenta"
+
+#: movies/templates/movies/reviews.html
+msgid "Period"
+msgstr "Periodo"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "No popular reviews this week yet"
+msgstr "Todavía no hay reseñas populares esta semana"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "No popular reviews this month yet"
+msgstr "Todavía no hay reseñas populares este mes"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "No popular reviews yet"
+msgstr "Todavía no hay reseñas populares"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "A review gets here once it has more likes than dislikes from other viewers."
+msgstr "Una reseña aparece aquí cuando recibe de otros espectadores más «me gusta» que «no me gusta»."
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "Popular of all time"
+msgstr "Populares de todos los tiempos"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "Newest reviews"
+msgstr "Reseñas más recientes"
+
+#: templates/_header.html accounts/templates/accounts/profile.html core/templates/core/leaderboard.html
+msgid "Top users"
+msgstr "Mejores usuarios"
+
+#: core/templates/core/leaderboard.html
+msgid "The RAFS viewers with the most frames: places, levels and frames earned for rating films, series and anime."
+msgstr "Los espectadores de RAFS con más fotogramas: puestos, niveles y fotogramas ganados por valorar películas, series y anime."
+
+#: core/templates/core/leaderboard.html
+msgid "Frames are earned for rating titles you have not rated before. The level grows with frames."
+msgstr "Los fotogramas se ganan con la primera valoración de cada película o serie. El nivel sube con los fotogramas."
+
+#: core/templates/core/leaderboard.html
+msgid "Place"
+msgstr "Puesto"
+
+#: core/templates/core/leaderboard.html
+msgid "Nobody has earned frames yet"
+msgstr "Todavía nadie ha ganado fotogramas"
+
+#: core/templates/core/leaderboard.html
+msgid "Rate a title to be the first on the leaderboard."
+msgstr "Valora una película y sé el primero de la clasificación."
+
+#: core/templates/core/leaderboard.html
+#, python-format
+msgid "<a href=\"%(url)s?next=%(next)s\">Log in</a> to see your place."
+msgstr "<a href=\"%(url)s?next=%(next)s\">Inicia sesión</a> para ver tu puesto."
+
+#: core/templates/core/leaderboard.html
+msgid "You have no frames yet. Rate a title to get a place."
+msgstr "Todavía no tienes fotogramas. Valora una película para conseguir un puesto."
+
+#: core/templates/core/_leaderboard_row.html
+msgid "You"
+msgstr "Tú"

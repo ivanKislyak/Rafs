@@ -20,7 +20,7 @@
             </p>
         </header>
         {% if total > 1 %}
-            <nav class="my-reviews-sort" aria-label="{% translate 'Sort reviews' %}">
+            <nav class="feed-sort my-reviews-sort" aria-label="{% translate 'Sort reviews' %}">
                 {% for option in sort_options %}
                     <a href="{{ option.url }}"{% if option.current %} aria-current="page"{% endif %}>{{ option.label }}</a>
                 {% endfor %}

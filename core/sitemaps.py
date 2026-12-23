@@ -21,7 +21,7 @@ class PublicSitemap(Sitemap):
 class StaticSitemap(PublicSitemap):
     def items(self):
         return ["core:home", "core:about", "movies:catalog",
-                "movies:show_reviews", "core:community_guidelines", "core:privacy"]
+                "movies:show_reviews", "core:leaderboard", "core:community_guidelines", "core:privacy"]
 
     def location(self, item):
         return reverse(item)

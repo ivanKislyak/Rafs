@@ -269,8 +269,8 @@ class PublicSEOTests(TestCase):
     def test_sitemap_and_robots_have_public_urls_only_even_on_localhost(self):
         locations = self.sitemap_locations()
         expected = {PUBLIC_ORIGIN + reverse(name) for name in
-                    ("core:home", "core:about", "movies:catalog", "movies:show_reviews", "core:community_guidelines",
-                     "core:privacy")}
+                    ("core:home", "core:about", "movies:catalog", "movies:show_reviews", "core:leaderboard",
+                     "core:community_guidelines", "core:privacy")}
         expected.update(PUBLIC_ORIGIN + reverse("movies:detail", args=[pk]) for pk in Movie.objects.values_list("pk", flat=True))
         self.assertEqual(set(locations), expected)
         self.assertEqual(len(locations), len(expected))

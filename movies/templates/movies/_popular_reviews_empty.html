@@ -1,0 +1,19 @@
+{% load i18n %}
+<section class="reviews-feed-empty-state" aria-labelledby="popular-reviews-empty-title">
+    <h2 id="popular-reviews-empty-title">
+        {% if popular_sort == "top-week" %}
+            {% translate "No popular reviews this week yet" %}
+        {% elif popular_sort == "top-month" %}
+            {% translate "No popular reviews this month yet" %}
+        {% else %}
+            {% translate "No popular reviews yet" %}
+        {% endif %}
+    </h2>
+    <p>{% translate "A review gets here once it has more likes than dislikes from other viewers." %}</p>
+    <div class="reviews-feed-empty-actions">
+        {% if popular_sort != "top-all" %}
+            <a class="reviews-feed-empty-action" href="{{ all_time_url }}">{% translate "Popular of all time" %}</a>
+        {% endif %}
+        <a class="reviews-feed-empty-action reviews-feed-empty-action--secondary" href="{{ newest_url }}">{% translate "Newest reviews" %}</a>
+    </div>
+</section>

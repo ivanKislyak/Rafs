@@ -43,6 +43,7 @@
             </nav>
             <div class="header-navigation-extras">
                 <a href="{% url 'core:home' %}">{% translate "Top movies" %}</a>
+                <a href="{% url 'core:leaderboard' %}">{% translate "Top users" %}</a>
                 <a href="{% url 'core:about' %}">{% translate "About" %}</a>
                 <a href="{% url 'core:community_guidelines' %}">{% translate "Community guidelines" %}</a>
                 {% if not user.is_authenticated %}

@@ -45,6 +45,7 @@
                         <dt>{% translate "Frames" %}</dt>
                         <dd>
                             {{ profile_user.user_frames|intcomma }}
+                            <a class="profile-meta-link" href="{% url 'core:leaderboard' %}">{% translate "Top users" %}</a>
                         </dd>
                     </div>
                     <div>

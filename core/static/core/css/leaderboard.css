@@ -1,0 +1,230 @@
+/* Top users by frames (core/leaderboard.html). */
+.leaderboard-page {
+  width: min(820px, calc(100% - 40px));
+}
+
+.leaderboard-heading {
+  margin-bottom: 28px;
+}
+
+.leaderboard-heading h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+
+.leaderboard-heading p:last-child {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.leaderboard {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard th,
+.leaderboard td {
+  padding: 4px 16px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.leaderboard thead th {
+  padding-block: 12px;
+  color: var(--color-text-muted);
+  font-size: .75rem;
+  font-weight: 650;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.leaderboard tbody:last-child tr:last-child > * {
+  border-bottom: 0;
+}
+
+.leaderboard .leaderboard-place {
+  width: 5rem;
+  font-weight: 750;
+}
+
+.leaderboard .leaderboard-number {
+  width: 7rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.leaderboard-user {
+  min-width: 0;
+  font-weight: 600;
+}
+
+.leaderboard-user a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  min-height: 44px;
+  color: var(--color-text);
+  text-decoration: none;
+  vertical-align: middle;
+}
+
+.leaderboard-user a:hover .leaderboard-username {
+  text-decoration: underline;
+}
+
+.leaderboard-avatar {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.leaderboard-username {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaderboard-you {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-action);
+  color: var(--color-action-text);
+  font-size: .72rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.leaderboard-level-inline {
+  display: none;
+}
+
+.leaderboard tr.is-viewer > * {
+  background: var(--color-accent-surface-subtle);
+}
+
+/* The signed-in user's own place under the top. */
+.leaderboard-viewer tr > * {
+  border-top: 2px dashed var(--color-border);
+}
+
+.leaderboard-note {
+  margin: 18px 0 0;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.leaderboard-note a {
+  color: var(--color-accent);
+  font-weight: 650;
+}
+
+.leaderboard-empty {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 28px;
+  border: 1px dashed var(--color-border);
+  border-radius: 8px;
+}
+
+.leaderboard-empty h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 750;
+}
+
+.leaderboard-empty p {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.leaderboard-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 4px;
+  background: var(--color-action);
+  color: var(--color-action-text);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.leaderboard-action:hover {
+  background: var(--color-action-hover);
+  color: var(--color-action-text);
+}
+
+@media (max-width: 520px) {
+  .leaderboard-page {
+    width: calc(100% - 28px);
+  }
+  .leaderboard {
+    table-layout: fixed;
+  }
+  .leaderboard th,
+  .leaderboard td {
+    padding: 4px 8px;
+  }
+  .leaderboard thead th {
+    padding-block: 10px;
+    font-size: .68rem;
+    letter-spacing: .04em;
+  }
+  .leaderboard .leaderboard-place {
+    width: 4.2rem;
+    padding-left: 12px;
+  }
+  .leaderboard .leaderboard-number {
+    width: 5.4rem;
+    padding-right: 12px;
+  }
+  .leaderboard .leaderboard-level {
+    display: none;
+  }
+  .leaderboard-user a {
+    display: flex;
+    gap: 8px;
+    min-height: 36px;
+  }
+  .leaderboard-avatar {
+    flex-basis: 28px;
+    width: 28px;
+    height: 28px;
+  }
+  .leaderboard-you,
+  .leaderboard-level-inline {
+    margin: 0 0 4px 36px;
+  }
+  .leaderboard-level-inline {
+    display: inline-block;
+    color: var(--color-text-muted);
+    font-size: .78rem;
+    font-weight: 500;
+  }
+  .leaderboard-you {
+    margin-right: 6px;
+  }
+  .leaderboard-you + .leaderboard-level-inline {
+    margin-left: 0;
+  }
+  .leaderboard-empty {
+    padding: 20px;
+  }
+}

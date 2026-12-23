@@ -2967,3 +2967,92 @@ msgstr "Только оценка, без текста рецензии."
 #: movies/templates/movies/_review_card.html
 msgid "Add review text"
 msgstr "Добавить текст рецензии"
+
+#: movies/review_feed.py
+msgid "Week"
+msgstr "Неделя"
+
+#: movies/review_feed.py
+msgid "Month"
+msgstr "Месяц"
+
+#: movies/review_feed.py
+msgid "All time"
+msgstr "Всё время"
+
+#: movies/review_feed.py
+msgid "Popular"
+msgstr "Популярные"
+
+#: movies/templates/movies/reviews.html
+msgid "Popular reviews"
+msgstr "Популярные рецензии"
+
+#: movies/templates/movies/reviews.html
+msgid "The most liked reviews: likes minus dislikes, the author's own vote is not counted"
+msgstr "Самые любимые рецензии: лайки минус дизлайки, голос автора за свою рецензию не учитывается"
+
+#: movies/templates/movies/reviews.html
+msgid "Period"
+msgstr "Период"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "No popular reviews this week yet"
+msgstr "За эту неделю популярных рецензий пока нет"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "No popular reviews this month yet"
+msgstr "За этот месяц популярных рецензий пока нет"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "No popular reviews yet"
+msgstr "Популярных рецензий пока нет"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "A review gets here once it has more likes than dislikes from other viewers."
+msgstr "Рецензия попадает сюда, когда у неё от других зрителей больше лайков, чем дизлайков."
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "Popular of all time"
+msgstr "Популярные за всё время"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "Newest reviews"
+msgstr "Новые рецензии"
+
+#: templates/_header.html accounts/templates/accounts/profile.html core/templates/core/leaderboard.html
+msgid "Top users"
+msgstr "Топ пользователей"
+
+#: core/templates/core/leaderboard.html
+msgid "The RAFS viewers with the most frames: places, levels and frames earned for rating films, series and anime."
+msgstr "Зрители RAFS с наибольшим числом кадров: места, уровни и кадры за оценки фильмов, сериалов и аниме."
+
+#: core/templates/core/leaderboard.html
+msgid "Frames are earned for rating titles you have not rated before. The level grows with frames."
+msgstr "Кадры начисляются за первую оценку каждого фильма или сериала. Уровень растёт вместе с кадрами."
+
+#: core/templates/core/leaderboard.html
+msgid "Place"
+msgstr "Место"
+
+#: core/templates/core/leaderboard.html
+msgid "Nobody has earned frames yet"
+msgstr "Пока никто не заработал кадров"
+
+#: core/templates/core/leaderboard.html
+msgid "Rate a title to be the first on the leaderboard."
+msgstr "Оцените фильм – и станьте первым в топе."
+
+#: core/templates/core/leaderboard.html
+#, python-format
+msgid "<a href=\"%(url)s?next=%(next)s\">Log in</a> to see your place."
+msgstr "<a href=\"%(url)s?next=%(next)s\">Войдите</a>, чтобы увидеть своё место."
+
+#: core/templates/core/leaderboard.html
+msgid "You have no frames yet. Rate a title to get a place."
+msgstr "У вас пока нет кадров. Оцените фильм, чтобы получить место."
+
+#: core/templates/core/_leaderboard_row.html
+msgid "You"
+msgstr "Вы"

@@ -3050,3 +3050,92 @@ msgstr "Тек баға, рецензия мәтінінсіз."
 #: movies/templates/movies/_review_card.html
 msgid "Add review text"
 msgstr "Рецензия мәтінін қосу"
+
+#: movies/review_feed.py
+msgid "Week"
+msgstr "Апта"
+
+#: movies/review_feed.py
+msgid "Month"
+msgstr "Ай"
+
+#: movies/review_feed.py
+msgid "All time"
+msgstr "Барлық уақыт"
+
+#: movies/review_feed.py
+msgid "Popular"
+msgstr "Танымал"
+
+#: movies/templates/movies/reviews.html
+msgid "Popular reviews"
+msgstr "Танымал рецензиялар"
+
+#: movies/templates/movies/reviews.html
+msgid "The most liked reviews: likes minus dislikes, the author's own vote is not counted"
+msgstr "Ең көп ұнаған рецензиялар: лайктар минус дизлайктар, автордың өз рецензиясына берген дауысы есептелмейді"
+
+#: movies/templates/movies/reviews.html
+msgid "Period"
+msgstr "Кезең"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "No popular reviews this week yet"
+msgstr "Осы аптада танымал рецензиялар әзірге жоқ"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "No popular reviews this month yet"
+msgstr "Осы айда танымал рецензиялар әзірге жоқ"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "No popular reviews yet"
+msgstr "Танымал рецензиялар әзірге жоқ"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "A review gets here once it has more likes than dislikes from other viewers."
+msgstr "Басқа көрермендерден лайктары дизлайктарынан көп болғанда, рецензия осында шығады."
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "Popular of all time"
+msgstr "Барлық уақыттағы танымалдар"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "Newest reviews"
+msgstr "Жаңа рецензиялар"
+
+#: templates/_header.html accounts/templates/accounts/profile.html core/templates/core/leaderboard.html
+msgid "Top users"
+msgstr "Үздік пайдаланушылар"
+
+#: core/templates/core/leaderboard.html
+msgid "The RAFS viewers with the most frames: places, levels and frames earned for rating films, series and anime."
+msgstr "Кадрлары ең көп RAFS көрермендері: орындар, деңгейлер және фильмдерді, сериалдарды, анимені бағалағаны үшін алынған кадрлар."
+
+#: core/templates/core/leaderboard.html
+msgid "Frames are earned for rating titles you have not rated before. The level grows with frames."
+msgstr "Кадрлар әр фильмді немесе сериалды алғаш бағалағаныңыз үшін беріледі. Деңгей кадрлармен бірге өседі."
+
+#: core/templates/core/leaderboard.html
+msgid "Place"
+msgstr "Орын"
+
+#: core/templates/core/leaderboard.html
+msgid "Nobody has earned frames yet"
+msgstr "Әзірге ешкім кадр жинамады"
+
+#: core/templates/core/leaderboard.html
+msgid "Rate a title to be the first on the leaderboard."
+msgstr "Фильмді бағалап, топта бірінші болыңыз."
+
+#: core/templates/core/leaderboard.html
+#, python-format
+msgid "<a href=\"%(url)s?next=%(next)s\">Log in</a> to see your place."
+msgstr "Өз орныңызды көру үшін <a href=\"%(url)s?next=%(next)s\">кіріңіз</a>."
+
+#: core/templates/core/leaderboard.html
+msgid "You have no frames yet. Rate a title to get a place."
+msgstr "Сізде әзірге кадр жоқ. Орын алу үшін фильмді бағалаңыз."
+
+#: core/templates/core/_leaderboard_row.html
+msgid "You"
+msgstr "Сіз"

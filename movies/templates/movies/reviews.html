@@ -1,17 +1,41 @@
 {% extends "movies/review_feed_base.html" %}
 {% load i18n %}
-{% block title %}{% translate "Reviews" %} · RAFS{% endblock %}
+{% block title %}{% if popular_sort %}{% translate "Popular reviews" %}{% else %}{% translate "Reviews" %}{% endif %} · RAFS{% endblock %}
 {% block meta_description %}
     {% translate "Read viewer reviews of films, series and anime on RAFS. Explore ratings, replies and discussions." %}
 {% endblock %}
-{% block og_title %}{% translate "Reviews" %} · RAFS{% endblock %}
+{% block og_title %}{% if popular_sort %}{% translate "Popular reviews" %}{% else %}{% translate "Reviews" %}{% endif %} · RAFS{% endblock %}
 {% block og_description %}
     {% translate "Read viewer reviews of films, series and anime on RAFS. Explore ratings, replies and discussions." %}
+{% endblock %}
+{% block robots_meta %}
+    {% if feed_sort %}
+        {# Another order of the same reviews: the newest feed is the one to index. #}
+        <meta name="robots" content="noindex">
+    {% endif %}
 {% endblock %}
 {% block feed_heading %}
     <header class="reviews-feed-heading">
         <span class="reviews-feed-kicker">RAFS · {% translate "Community" %}</span>
-        <h1>{% translate "Reviews" %}</h1>
-        <p>{% translate "What viewers think: reviews, ratings and conversations about movies" %}</p>
+        <h1>{% if popular_sort %}{% translate "Popular reviews" %}{% else %}{% translate "Reviews" %}{% endif %}</h1>
+        <p>
+            {% if popular_sort %}
+                {% translate "The most liked reviews: likes minus dislikes, the author's own vote is not counted" %}
+            {% else %}
+                {% translate "What viewers think: reviews, ratings and conversations about movies" %}
+            {% endif %}
+        </p>
     </header>
+    <nav class="feed-sort" aria-label="{% translate 'Sort reviews' %}">
+        {% for option in sort_options %}
+            <a href="{{ option.url }}"{% if option.current %} aria-current="page"{% endif %}>{{ option.label }}</a>
+        {% endfor %}
+    </nav>
+    {% if period_options %}
+        <nav class="feed-period" aria-label="{% translate 'Period' %}">
+            {% for option in period_options %}
+                <a href="{{ option.url }}"{% if option.current %} aria-current="page"{% endif %}>{{ option.label }}</a>
+            {% endfor %}
+        </nav>
+    {% endif %}
 {% endblock %}
