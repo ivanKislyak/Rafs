@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="{% static 'movies/css/movie-detail.css' %}">
     {% if credits %}
         <link rel="stylesheet"
+              href="{% static 'movies/css/components/person-photo.css' %}">
+        <link rel="stylesheet"
               href="{% static 'movies/css/components/title-credits.css' %}">
     {% endif %}
     {% if collection_block or universe_block %}
@@ -296,6 +298,9 @@
     <script src="{% static 'movies/js/review-replies.js' %}" defer></script>
     <script src="{% static 'movies/js/reply-edit.js' %}" defer></script>
     <script src="{% static 'movies/js/movie_watch_status.js' %}" defer></script>
+    {% if credits %}
+        <script src="{% static 'movies/js/person-card.js' %}" defer></script>
+    {% endif %}
     {% if user.is_authenticated %}
         <script src="{% static 'movies/js/movie-add-to-playlist.js' %}" defer></script>
     {% endif %}

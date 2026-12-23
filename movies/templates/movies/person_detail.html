@@ -3,6 +3,8 @@
 {% block extra_css %}
     <link rel="stylesheet"
           href="{% static 'movies/css/components/movie-card.css' %}">
+    <link rel="stylesheet"
+          href="{% static 'movies/css/components/person-photo.css' %}">
     <link rel="stylesheet" href="{% static 'movies/css/person.css' %}">
 {% endblock %}
 {% block title %}{% blocktranslate with name=person_name %}{{ name }} – filmography{% endblocktranslate %} · RAFS{% endblock %}
@@ -29,15 +31,7 @@
                          height="278"
                          onerror="this.onerror=null; this.hidden=true; this.nextElementSibling.hidden=false;">
                 {% endif %}
-                <div class="person-photo person-photo-empty"
-                     role="img"
-                     aria-label="{% translate 'No photo' %}"
-                     {% if photo_src %}hidden{% endif %}>
-                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                        <circle cx="12" cy="8" r="4"></circle>
-                        <path d="M5 20c.8-4 3.2-6 7-6s6.2 2 7 6"></path>
-                    </svg>
-                </div>
+                {% include "movies/_person_photo_placeholder.html" with hidden=photo_src %}
             </div>
             <div class="person-header-text">
                 <p class="page-kicker">RAFS · {% translate "Filmography" %}</p>

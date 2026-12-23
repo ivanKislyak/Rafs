@@ -16,6 +16,7 @@ from django.db.models.functions import Coalesce
 from django.utils.functional import Promise
 from django.utils.translation import get_language, gettext_lazy as _
 
+from core.images import tmdb_poster
 from movies.models import GlobalSearchIndex, Movie
 from movies.movie_models import Person
 
@@ -26,6 +27,8 @@ CAST_PREVIEW = 12
 # A person page is indexed with at least this many titles, or one fewer and a photo.
 INDEX_MIN_TITLES = 3
 PHOTO_SIZE = "w185"
+# The hover card on a title page: the smallest TMDB rendition (the card asks w154 for 2x screens).
+CARD_PHOTO_SIZE = "w92"
 
 
 @dataclass(frozen=True)
@@ -152,6 +155,16 @@ class CreditRow:
         return self.people[CAST_PREVIEW:] if self.role.key == "actor" else []
 
 
+def card_photo(person: Person) -> str:
+    """The portrait of the hover card: a local upload, else the small TMDB rendition through our proxy.
+
+    No storage lookup here (a title can list a thousand people); a missing file shows the placeholder.
+    """
+    if person.photo:
+        return person.photo.url
+    return tmdb_poster(person.photo_url, CARD_PHOTO_SIZE) if person.photo_url else ""
+
+
 def title_credits(movie: Movie, language: str | None = None) -> list[CreditRow]:
     """The cast and crew of a title, three queries whatever its size.
 
@@ -178,6 +191,7 @@ def title_credits(movie: Movie, language: str | None = None) -> list[CreditRow]:
     )
     for person in people:
         person.display_name = person_name(person, language)
+        person.card_photo = card_photo(person)
     people.sort(key=lambda person: (-person.popularity, person.display_name.casefold(), person.pk))
     rows = {role.key: CreditRow(role) for role in ROLES}
     for person in people:

@@ -1,13 +1,17 @@
 {% load i18n %}
 {# Cast and crew: people come in by movies.services.people.title_credits (three queries in all). #}
-<section class="title-credits" aria-labelledby="title-credits-title">
+{# One hover card for the whole block (a cast can list a thousand people), filled by person-card.js; #}
+{# a portrait has no <img> in the page: the script loads data-photo on hover or keyboard focus.     #}
+<section class="title-credits"
+         aria-labelledby="title-credits-title"
+         data-person-cards>
     <h2 id="title-credits-title">{% translate "Cast and crew" %}</h2>
     <dl class="title-credits-list">
         {% for row in credits %}
             <div class="title-credits-row">
                 <dt>{{ row.role.credit_label }}</dt>
                 <dd>
-                    {% for person in row.preview %}<a href="{% url 'people:detail' person.pk %}">{{ person.display_name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+                    {% for person in row.preview %}<a href="{% url 'people:detail' person.pk %}"{% if person.card_photo %} data-photo="{{ person.card_photo }}"{% endif %}>{{ person.display_name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
                     {% if row.rest %}
                         <details class="title-credits-more">
                             <summary>
@@ -17,11 +21,20 @@
                                     Show all {{ counter }}
                                 {% endblocktranslate %}
                             </summary>
-                            {% for person in row.rest %}<a href="{% url 'people:detail' person.pk %}">{{ person.display_name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+                            {% for person in row.rest %}<a href="{% url 'people:detail' person.pk %}"{% if person.card_photo %} data-photo="{{ person.card_photo }}"{% endif %}>{{ person.display_name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
                         </details>
                     {% endif %}
                 </dd>
             </div>
         {% endfor %}
     </dl>
+    <div class="person-card" id="person-card" role="tooltip" hidden>
+        <div class="person-card-photo" data-person-card-photo aria-hidden="true">
+            {% include "movies/_person_photo_placeholder.html" %}
+        </div>
+        <div class="person-card-text">
+            <p class="person-card-name" data-person-card-name></p>
+            <p class="person-card-roles" data-person-card-roles></p>
+        </div>
+    </div>
 </section>
