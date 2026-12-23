@@ -1,10 +1,12 @@
 from django.contrib.sitemaps import Sitemap
 from django.contrib.sitemaps.views import x_robots_tag
+from django.core.cache import cache
 from django.http import HttpRequest
 from django.template.response import TemplateResponse
 from django.urls import reverse
 
 from movies.models import Movie
+from movies.services.people import indexable_person_ids
 from core.seo import PUBLIC_DOMAIN, PUBLIC_ORIGIN
 
 
@@ -37,9 +39,29 @@ class MovieSitemap(PublicSitemap):
         return self._template.format(pk)
 
 
+class PeopleSitemap(PublicSitemap):
+    """Only person pages worth indexing (movies.services.people.is_indexable); the rest carry noindex."""
+
+    CACHE_KEY = "sitemap:people:v1"
+    CACHE_SECONDS = 6 * 3600  # the list takes about a second on 190 000 people; photos arrive in batches
+
+    def items(self):
+        ids = cache.get(self.CACHE_KEY)
+        if ids is None:
+            ids = indexable_person_ids()
+            cache.set(self.CACHE_KEY, ids, self.CACHE_SECONDS)
+        return ids
+
+    def location(self, pk):
+        if not hasattr(self, "_template"):
+            self._template = reverse("people:detail", kwargs={"person_id": 918273645}).replace("918273645", "{}")
+        return self._template.format(pk)
+
+
 SITEMAPS = {
     "static": StaticSitemap,
     "movies": MovieSitemap,
+    "people": PeopleSitemap,
 }
 
 

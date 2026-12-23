@@ -14,6 +14,7 @@ urlpatterns = [
     path("", include("core.urls")),
     path("i18n/", include("django.conf.urls.i18n")),
     path("movies/", include("movies.urls")),
+    path("people/", include("movies.people_urls")),
     path("", include("feedback.urls")),
     path("", include("notifications.urls")),
     path(settings.ADMIN_URL_PATH, admin.site.urls),
