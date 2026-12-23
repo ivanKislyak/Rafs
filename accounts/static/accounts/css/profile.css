@@ -352,6 +352,50 @@
   font-size: 0.9rem;
 }
 
+/* Reviews: the whole card opens /@<username>/reviews/. Padding makes it a 44px tap target. */
+.profile-summary-card {
+  padding-block: 8px;
+}
+
+.profile-summary-card--link {
+  border-radius: 4px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.profile-summary-card--link span {
+  text-decoration: underline;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 3px;
+}
+
+.profile-summary-card--link::after {
+  content: "→" / "";
+  color: var(--color-text-muted);
+  transition: transform 0.15s ease;
+}
+
+.profile-summary-card--link:hover span {
+  color: var(--color-text);
+  text-decoration-color: var(--color-accent);
+}
+
+.profile-summary-card--link:hover::after {
+  color: var(--color-accent);
+  transform: translateX(3px);
+}
+
+.profile-summary-card--link:focus-visible {
+  outline: 2px solid var(--color-focus-visible-outline);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-summary-card--link::after {
+    transition: none;
+  }
+}
+
 .profile-watch-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

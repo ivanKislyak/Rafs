@@ -328,6 +328,40 @@ class EmptyStateAndLinksTests(UserReviewsTestCase):
         self.assertNotContains(self.client.get(reverse("core:home")), f'href="{self.url}"')
 
 
+class ProfileCardTests(UserReviewsTestCase):
+    def setUp(self):
+        super().setUp()
+        self.review("Written", "8", "Loved it")
+        self.review("Rated", "6")
+        self.review("Also written", "7", "Fine")
+
+    def card(self, response) -> str:
+        html = response.content.decode()
+        start = html.index('<a class="profile-summary-card profile-summary-card--link"')
+        return html[start:html.index("</a>", start)]
+
+    def test_the_whole_card_links_to_the_page_with_the_number_it_lists(self):
+        for label, viewer, expected in (("owner", self.me, 3), ("other", self.other, 2), ("guest", None, 2)):
+            with self.subTest(viewer=label):
+                if viewer is None:
+                    self.client.logout()
+                else:
+                    self.client.force_login(viewer)
+                card = self.card(self.client.get(reverse("profile", args=[self.me.username])))
+                self.assertIn(f'href="{self.url}"', card)
+                self.assertIn(f"<strong>{expected}</strong>", card)
+                self.assertIn("Reviews", card)
+                self.assertEqual(self.client.get(self.url).context["page_obj"].paginator.count, expected)
+
+    def test_no_my_reviews_button_in_the_activity_block(self):
+        response = self.client.get(reverse("profile", args=[self.me.username]))
+        html = response.content.decode()
+        activity = html[html.index('aria-labelledby="profile-activity-title"'):]
+        activity = activity[:activity.index("</section>")]
+        self.assertNotIn("My reviews", activity)
+        self.assertNotIn(OLD_URL, html)
+
+
 class TranslationTests(UserReviewsTestCase):
     ENGLISH = (
         "My reviews", "Sort reviews", "Newest", "Oldest", "Highest rating", "Lowest rating",

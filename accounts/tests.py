@@ -139,7 +139,12 @@ class ProfilePageTests(TestCase):
 
         response = self.client.get(self.profile_url)
 
-        self.assertEqual(response.context["profile_user"].review_count, 2)
+        # Both reviews are ratings without text: the guest's Reviews card counts what the guest's
+        # /@<username>/reviews/ lists (none), the owner's counts both.
+        self.assertEqual(response.context["review_count"], 0)
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.get(self.profile_url).context["review_count"], 2)
+        self.client.logout()
         self.assertEqual(response.context["profile_user"].reply_count, 2)
         status_counts = {
             item["value"]: item["count"]
@@ -160,8 +165,9 @@ class ProfilePageTests(TestCase):
             response = self.client.get(self.profile_url)
 
         self.assertEqual(response.status_code, 200)
-        # User + achievements, watch statuses, playlists (cover prefetch only when any exist).
-        self.assertLessEqual(len(queries), 4)
+        # User + achievements, watch statuses, playlists (cover prefetch only when any exist),
+        # and the visible reviews count of the Reviews card.
+        self.assertLessEqual(len(queries), 5)
 
     def test_public_library_is_visible_but_controls_are_owner_only(self):
         movie = Movie.objects.create(name="Public library movie", year=2023)

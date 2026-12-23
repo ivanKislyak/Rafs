@@ -70,15 +70,14 @@
                     <p class="profile-eyebrow">{% translate "Activity" %}</p>
                     <h2 id="profile-activity-title">{% translate "Community contribution" %}</h2>
                 </div>
-                {% if is_owner %}
-                    <a class="profile-button" href="{% url 'movies:my_reviews' %}">{% translate "My reviews" %}</a>
-                {% endif %}
             </div>
             <div class="profile-summary-grid">
-                <article class="profile-summary-card">
-                    <strong>{{ profile_user.review_count|intcomma }}</strong>
+                {# The number is what the linked page lists for this viewer (reviews_visible_to). #}
+                <a class="profile-summary-card profile-summary-card--link"
+                   href="{% url 'user_reviews' profile_user.username %}">
+                    <strong>{{ review_count|intcomma }}</strong>
                     <span>{% translate "Reviews" %}</span>
-                </article>
+                </a>
                 <article class="profile-summary-card">
                     <strong>{{ profile_user.reply_count|intcomma }}</strong>
                     <span>{% translate "Replies" %}</span>
