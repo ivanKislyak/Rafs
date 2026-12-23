@@ -1,0 +1,31 @@
+/* A person's portrait, or the silhouette when there is none: the person page and the hover card. */
+.person-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 3px;
+  background: var(--color-surface-raised);
+}
+
+.person-photo[hidden] {
+  display: none;
+}
+
+.person-photo-empty {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.person-photo-empty svg {
+  width: 44%;
+  height: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.7;
+}

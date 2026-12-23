@@ -1,0 +1,11 @@
+{% load i18n %}
+{# No portrait: a silhouette, the same on the person page and in the hover card of a title page. #}
+<div class="person-photo person-photo-empty"
+     role="img"
+     aria-label="{% translate 'No photo' %}"
+     {% if hidden %}hidden{% endif %}>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="8" r="4"></circle>
+        <path d="M5 20c.8-4 3.2-6 7-6s6.2 2 7 6"></path>
+    </svg>
+</div>
