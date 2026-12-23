@@ -2328,19 +2328,22 @@ msgstr "Шешілді"
 msgid "Feedbacks"
 msgstr "Өтініштер"
 
-#: notifications/templates/notifications/_bell.html
+#: notifications/formatters.py
 msgid "{actor} replied to your review"
 msgstr "{actor} сіздің рецензияңызға жауап берді"
 
-#: notifications/templates/notifications/_bell.html
+#: notifications/formatters.py
 msgid "Someone replied to your review"
 msgstr "Біреу сіздің рецензияңызға жауап берді"
 
-#: notifications/templates/notifications/_bell.html
-msgid "+{amount} Frames"
-msgstr "+{amount} Кадр"
+# DRAFT
+#: notifications/formatters.py
+msgid "+{amount} Frame"
+msgid_plural "+{amount} Frames"
+msgstr[0] "+{amount} кадр"
+msgstr[1] "+{amount} кадр"
 
-#: notifications/templates/notifications/_bell.html
+#: notifications/formatters.py
 msgid "New level: {amount}"
 msgstr "Жаңа деңгей: {amount}"
 
@@ -3139,3 +3142,7 @@ msgstr "Сізде әзірге кадр жоқ. Орын алу үшін фил
 #: core/templates/core/_leaderboard_row.html
 msgid "You"
 msgstr "Сіз"
+
+#: notifications/templates/notifications/_bell.html
+msgid "+{amount} Frames"
+msgstr "+{amount} Кадр"

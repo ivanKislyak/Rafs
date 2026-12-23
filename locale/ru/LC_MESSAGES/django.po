@@ -2318,19 +2318,23 @@ msgstr "Решено"
 msgid "Feedbacks"
 msgstr "Обращения"
 
-#: notifications/templates/notifications/_bell.html
+#: notifications/formatters.py
 msgid "{actor} replied to your review"
 msgstr "{actor} ответил(а) на вашу рецензию"
 
-#: notifications/templates/notifications/_bell.html
+#: notifications/formatters.py
 msgid "Someone replied to your review"
 msgstr "Кто-то ответил на вашу рецензию"
 
-#: notifications/templates/notifications/_bell.html
-msgid "+{amount} Frames"
-msgstr "+{amount} Кадров"
+#: notifications/formatters.py
+msgid "+{amount} Frame"
+msgid_plural "+{amount} Frames"
+msgstr[0] "+{amount} кадр"
+msgstr[1] "+{amount} кадра"
+msgstr[2] "+{amount} кадров"
+msgstr[3] "+{amount} кадра"
 
-#: notifications/templates/notifications/_bell.html
+#: notifications/formatters.py
 msgid "New level: {amount}"
 msgstr "Новый уровень: {amount}"
 
@@ -3056,3 +3060,7 @@ msgstr "У вас пока нет кадров. Оцените фильм, чт�
 #: core/templates/core/_leaderboard_row.html
 msgid "You"
 msgstr "Вы"
+
+#: notifications/templates/notifications/_bell.html
+msgid "+{amount} Frames"
+msgstr "+{amount} Кадров"
