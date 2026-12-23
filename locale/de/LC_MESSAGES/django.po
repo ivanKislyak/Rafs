@@ -3102,3 +3102,40 @@ msgstr "Beliebteste aller Zeiten"
 #: movies/templates/movies/_popular_reviews_empty.html
 msgid "Newest reviews"
 msgstr "Neueste Rezensionen"
+
+#: templates/_header.html accounts/templates/accounts/profile.html core/templates/core/leaderboard.html
+msgid "Top users"
+msgstr "Top-Nutzer"
+
+#: core/templates/core/leaderboard.html
+msgid "The RAFS viewers with the most frames: places, levels and frames earned for rating films, series and anime."
+msgstr "Die RAFS-Zuschauer mit den meisten Frames: Plätze, Level und Frames für Bewertungen von Filmen, Serien und Anime."
+
+#: core/templates/core/leaderboard.html
+msgid "Frames are earned for rating titles you have not rated before. The level grows with frames."
+msgstr "Frames gibt es für die erste Bewertung jedes Films oder jeder Serie. Das Level steigt mit den Frames."
+
+#: core/templates/core/leaderboard.html
+msgid "Place"
+msgstr "Platz"
+
+#: core/templates/core/leaderboard.html
+msgid "Nobody has earned frames yet"
+msgstr "Noch hat niemand Frames verdient"
+
+#: core/templates/core/leaderboard.html
+msgid "Rate a title to be the first on the leaderboard."
+msgstr "Bewerte einen Film und werde Erster in der Bestenliste."
+
+#: core/templates/core/leaderboard.html
+#, python-format
+msgid "<a href=\"%(url)s?next=%(next)s\">Log in</a> to see your place."
+msgstr "<a href=\"%(url)s?next=%(next)s\">Melde dich an</a>, um deinen Platz zu sehen."
+
+#: core/templates/core/leaderboard.html
+msgid "You have no frames yet. Rate a title to get a place."
+msgstr "Du hast noch keine Frames. Bewerte einen Film, um einen Platz zu bekommen."
+
+#: core/templates/core/_leaderboard_row.html
+msgid "You"
+msgstr "Du"

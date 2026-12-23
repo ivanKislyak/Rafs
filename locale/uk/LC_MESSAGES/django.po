@@ -3118,3 +3118,40 @@ msgstr "Популярні за весь час"
 #: movies/templates/movies/_popular_reviews_empty.html
 msgid "Newest reviews"
 msgstr "Нові рецензії"
+
+#: templates/_header.html accounts/templates/accounts/profile.html core/templates/core/leaderboard.html
+msgid "Top users"
+msgstr "Топ користувачів"
+
+#: core/templates/core/leaderboard.html
+msgid "The RAFS viewers with the most frames: places, levels and frames earned for rating films, series and anime."
+msgstr "Глядачі RAFS з найбільшою кількістю кадрів: місця, рівні та кадри за оцінки фільмів, серіалів і аніме."
+
+#: core/templates/core/leaderboard.html
+msgid "Frames are earned for rating titles you have not rated before. The level grows with frames."
+msgstr "Кадри нараховуються за першу оцінку кожного фільму чи серіалу. Рівень зростає разом із кадрами."
+
+#: core/templates/core/leaderboard.html
+msgid "Place"
+msgstr "Місце"
+
+#: core/templates/core/leaderboard.html
+msgid "Nobody has earned frames yet"
+msgstr "Поки ніхто не заробив кадрів"
+
+#: core/templates/core/leaderboard.html
+msgid "Rate a title to be the first on the leaderboard."
+msgstr "Оцініть фільм – і станьте першим у топі."
+
+#: core/templates/core/leaderboard.html
+#, python-format
+msgid "<a href=\"%(url)s?next=%(next)s\">Log in</a> to see your place."
+msgstr "<a href=\"%(url)s?next=%(next)s\">Увійдіть</a>, щоб побачити своє місце."
+
+#: core/templates/core/leaderboard.html
+msgid "You have no frames yet. Rate a title to get a place."
+msgstr "У вас поки немає кадрів. Оцініть фільм, щоб отримати місце."
+
+#: core/templates/core/_leaderboard_row.html
+msgid "You"
+msgstr "Ви"

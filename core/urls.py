@@ -1,6 +1,6 @@
 from django.urls import path, include
 from .privacy import CONTACT_EMAIL, POLICY_DATE, POLICY_VERSION
-from .views import HomePageView
+from .views import HomePageView, leaderboard
 from django.views.generic import TemplateView
 
 app_name = "core"
@@ -8,6 +8,7 @@ app_name = "core"
 urlpatterns = [
     path("", HomePageView.as_view(), name="home"),
     path('i18n/', include('django.conf.urls.i18n')),
+    path("leaders/", leaderboard, name="leaderboard"),
     path("about_site/", TemplateView.as_view(template_name="core/about_site.html"), name="about"),
     path(
         "community-guidelines/",

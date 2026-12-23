@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static i18n humanize %}
+{% block title %}{% translate "Top users" %} · RAFS{% endblock %}
+{% block og_title %}{% translate "Top users" %} · RAFS{% endblock %}
+{% block meta_description %}
+    {% translate "The RAFS viewers with the most frames: places, levels and frames earned for rating films, series and anime." %}
+{% endblock %}
+{% block og_description %}
+    {% translate "The RAFS viewers with the most frames: places, levels and frames earned for rating films, series and anime." %}
+{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'core/css/leaderboard.css' %}">
+{% endblock %}
+{% block content %}
+    <main class="page-shell leaderboard-page">
+        <header class="leaderboard-heading">
+            <p class="page-kicker">RAFS · {% translate "Community" %}</p>
+            <h1 id="leaderboard-title">{% translate "Top users" %}</h1>
+            <p>{% translate "Frames are earned for rating titles you have not rated before. The level grows with frames." %}</p>
+        </header>
+        {% if rows %}
+            <table class="leaderboard" aria-labelledby="leaderboard-title">
+                <thead>
+                    <tr>
+                        <th scope="col" class="leaderboard-place">{% translate "Place" %}</th>
+                        <th scope="col">{% translate "User" %}</th>
+                        <th scope="col" class="leaderboard-number leaderboard-level">{% translate "Level" %}</th>
+                        <th scope="col" class="leaderboard-number">{% translate "Frames" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                        {% include "core/_leaderboard_row.html" %}
+                    {% endfor %}
+                </tbody>
+                {% if viewer_row %}
+                    <tbody class="leaderboard-viewer">
+                        {% include "core/_leaderboard_row.html" with row=viewer_row %}
+                    </tbody>
+                {% endif %}
+            </table>
+        {% else %}
+            <section class="leaderboard-empty" aria-labelledby="leaderboard-empty-title">
+                <h2 id="leaderboard-empty-title">{% translate "Nobody has earned frames yet" %}</h2>
+                <p>{% translate "Rate a title to be the first on the leaderboard." %}</p>
+                <a class="leaderboard-action" href="{% url 'movies:catalog' %}">{% translate "Open the catalog" %}</a>
+            </section>
+        {% endif %}
+        {% if not user.is_authenticated %}
+            {% url 'login' as login_url %}
+            <p class="leaderboard-note">
+                {% blocktranslate with url=login_url next=request.path|urlencode %}<a href="{{ url }}?next={{ next }}">Log in</a> to see your place.{% endblocktranslate %}
+            </p>
+        {% elif viewer_without_place and rows %}
+            <p class="leaderboard-note">
+                {% translate "You have no frames yet. Rate a title to get a place." %}
+                <a href="{% url 'movies:catalog' %}">{% translate "Open the catalog" %}</a>
+            </p>
+        {% endif %}
+    </main>
+{% endblock %}

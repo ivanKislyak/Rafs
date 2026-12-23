@@ -1295,3 +1295,12 @@
 .profile-playlist-dialog .profile-watch-dialog-actions {
   margin-top: 20px;
 }
+
+/* Next to the frames: the top users by frames. */
+.profile-meta-link {
+  margin-left: 8px;
+  color: var(--color-accent);
+  font-size: .8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}

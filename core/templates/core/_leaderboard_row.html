@@ -1,0 +1,19 @@
+{% load static i18n humanize %}
+<tr{% if user.is_authenticated and row.pk == user.pk %} class="is-viewer" aria-current="true"{% endif %}>
+    <td class="leaderboard-place">{{ row.place }}</td>
+    <th scope="row" class="leaderboard-user">
+        <a href="{% url 'profile' row.username %}">
+            <img class="leaderboard-avatar"
+                 src="{% if row.avatar_url %}{{ row.avatar_url }}{% else %}{% static 'images/default_profile_img.png' %}{% endif %}"
+                 data-fallback-src="{% static 'images/default_profile_img.png' %}"
+                 onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
+                 alt="" width="32" height="32" loading="lazy" decoding="async">
+            <span class="leaderboard-username">{{ row.username }}</span>
+        </a>
+        {% if user.is_authenticated and row.pk == user.pk %}<span class="leaderboard-you">{% translate "You" %}</span>{% endif %}
+        {# On a phone the level column is hidden and the level goes under the name. #}
+        <span class="leaderboard-level-inline">{% translate "Level" %} {{ row.user_lvl }}</span>
+    </th>
+    <td class="leaderboard-number leaderboard-level">{{ row.user_lvl }}</td>
+    <td class="leaderboard-number">{{ row.user_frames|intcomma }}</td>
+</tr>
