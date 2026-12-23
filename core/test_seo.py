@@ -222,20 +222,58 @@ class PublicSEOTests(TestCase):
         _, page = self.get_page("movies:catalog", data={"year_from": "2000", "page": "2"})
         self.assertEqual(page.canonical, ["https://rafs.app/movies/?year_from=2000&page=2"])
 
-    def test_sitemap_and_robots_have_public_urls_only_even_on_localhost(self):
+    SITEMAP_NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+
+    def sitemap_pages(self) -> list[str]:
+        """The /sitemap.xml index: absolute public addresses of every section page."""
         response = self.client.get(reverse("sitemap"), HTTP_HOST="localhost")
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["X-Robots-Tag"], "noindex, noodp, noarchive")
         root = ElementTree.fromstring(response.content)
-        ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-        locations = [node.text for node in root.findall("s:url/s:loc", ns)]
+        self.assertEqual(root.tag, "{http://www.sitemaps.org/schemas/sitemap/0.9}sitemapindex")
+        pages = [node.text for node in root.findall("s:sitemap/s:loc", self.SITEMAP_NS)]
+        for page in pages:
+            self.assertTrue(page.startswith(PUBLIC_ORIGIN + "/sitemap-"), page)
+        return pages
+
+    def sitemap_locations(self) -> list[str]:
+        locations = []
+        for page in self.sitemap_pages():
+            parts = urlsplit(page)
+            response = self.client.get(parts.path + ("?" + parts.query if parts.query else ""), HTTP_HOST="localhost")
+            self.assertEqual(response.status_code, 200, page)
+            root = ElementTree.fromstring(response.content)
+            self.assertFalse(root.findall("s:url/s:lastmod", self.SITEMAP_NS))
+            self.assertFalse(root.findall(".//{http://www.w3.org/1999/xhtml}link"))
+            locations += [node.text for node in root.findall("s:url/s:loc", self.SITEMAP_NS)]
+        return locations
+
+    def test_sitemap_index_lists_every_page_so_no_title_is_lost_past_the_page_limit(self):
+        for number in range(5):
+            Movie.objects.create(name=f"Extra {number}")
+        total = Movie.objects.count()
+        with patch("core.sitemaps.MovieSitemap.limit", 2):
+            pages = self.sitemap_pages()
+            movie_pages = [page for page in pages if "/sitemap-movies.xml" in page]
+            self.assertEqual(len(movie_pages), -(-total // 2))
+            self.assertEqual(movie_pages[1], PUBLIC_ORIGIN + "/sitemap-movies.xml?p=2")
+            locations = self.sitemap_locations()
+            past_the_end = self.client.get(f"/sitemap-movies.xml?p={len(movie_pages) + 1}", HTTP_HOST="localhost")
+        movies = [location for location in locations if "/movies/" in location and location.endswith("/")
+                  and location.removeprefix(PUBLIC_ORIGIN + "/movies/").rstrip("/").isdigit()]
+        self.assertEqual(sorted(movies), sorted(PUBLIC_ORIGIN + reverse("movies:detail", args=[pk])
+                                                for pk in Movie.objects.values_list("pk", flat=True)))
+        self.assertEqual(len(movies), len(set(movies)))
+        self.assertEqual(past_the_end.status_code, 404)
+
+    def test_sitemap_and_robots_have_public_urls_only_even_on_localhost(self):
+        locations = self.sitemap_locations()
         expected = {PUBLIC_ORIGIN + reverse(name) for name in
                     ("core:home", "core:about", "movies:catalog", "movies:show_reviews", "core:community_guidelines",
                      "core:privacy")}
         expected.update(PUBLIC_ORIGIN + reverse("movies:detail", args=[pk]) for pk in Movie.objects.values_list("pk", flat=True))
         self.assertEqual(set(locations), expected)
         self.assertEqual(len(locations), len(expected))
-        self.assertFalse(root.findall("s:url/s:lastmod", ns))
-        self.assertFalse(root.findall(".//{http://www.w3.org/1999/xhtml}link"))
         robots = self.client.get(reverse("robots"), HTTP_HOST="localhost")
         self.assertEqual(robots.status_code, 200)
         self.assertTrue(robots["Content-Type"].startswith("text/plain"))
