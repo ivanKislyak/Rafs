@@ -49,6 +49,7 @@ from .serializers import (
 from .services.wikidata import search_wikidata_media
 from .services.title_import import StaffImportError, import_qid, import_tmdb, search_tmdb
 from .services.search import search_documents, trigram_threshold, uses_trigrams
+from .services.playlist_visibility import public_playlists, visible_playlists
 from .services.search_index import searchable_playlists
 from .services.title_collections import collection_block
 from .services.title_universes import universe_block
@@ -354,12 +355,6 @@ class WatchStatusAPIView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-def visible_playlists(user):
-    if not user.is_authenticated:
-        return Playlist.objects.filter(is_public=True)
-    return Playlist.objects.filter(Q(is_public=True) | Q(owner=user))
-
-
 def prefetched_playlist_qs(playlist):
     return playlist.select_related("owner").prefetch_related(
             Prefetch(
@@ -551,7 +546,7 @@ class PlaylistItemAPIView(APIView):
 
 def library_queryset(user):
     return SavedPlaylist.objects.select_related('playlist').filter(
-                playlist__is_public=True, 
+                playlist__in=public_playlists(),
                 user=user).annotate(
                 movies_count=Count('playlist__items'),
                 owner_username=F('playlist__owner__username'),
@@ -564,10 +559,7 @@ class PlaylistSaveAPIView(APIView):
     throttle_scope = "playlist_save"
 
     def put(self, request, pl_external_id):
-        playlist = get_object_or_404(
-            Playlist, 
-            external_id=pl_external_id,
-            is_public=True)
+        playlist = get_object_or_404(public_playlists(), external_id=pl_external_id)
         
         if playlist.owner_id == request.user.pk:
             return Response(status=status.HTTP_400_BAD_REQUEST)
