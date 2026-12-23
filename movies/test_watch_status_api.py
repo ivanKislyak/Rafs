@@ -138,3 +138,17 @@ class WatchStatusWriteAPITests(APITestCase):
             movie=self.movie,
         )
         self.assertEqual(alien_record_watch_status.get().status, dropped_status)
+
+    def test_payload_cannot_change_another_users_status(self):
+        # Moved from the removed save/status/ endpoint: the user always comes from the session.
+        alien = User.objects.create_user(username="alien-payload", email="alien-payload@example.com")
+        alien_status = WatchStatus.objects.create(user=alien, movie=self.movie, status=WatchStatus.StatusChoice.DROPPED)
+        response = self.client.put(
+            self.url,
+            {"status": WatchStatus.StatusChoice.VIEWED, "user": alien.pk, "user_id": alien.pk, "username": alien.username},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        alien_status.refresh_from_db()
+        self.assertEqual(alien_status.status, WatchStatus.StatusChoice.DROPPED)
+        self.assertEqual(WatchStatus.objects.get(user=self.user, movie=self.movie).status, WatchStatus.StatusChoice.VIEWED)

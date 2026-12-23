@@ -15,7 +15,6 @@ urlpatterns = [
     path('wikidata/items/<str:qid>/save/', views.wikidata_save_item, name='wikidata_save_item'),
     path('wikidata/items/add/', views.wikidata_add_by_qid, name='wikidata_add_by_qid'),
     path('wikidata/tmdb/add/', views.tmdb_import_item, name='tmdb_import_item'),
-    path('save/status/', views.set_movie_status, name='set_movie_status'),
     path('reviews/', views.show_reviews, name='show_reviews'),
     path('search/', views.search_page, name='search_query'),
     path('playlist/<slug:pl_external_id>/', views.playlist_page, name='playlist'),

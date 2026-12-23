@@ -204,39 +204,6 @@ class SearchHistoryViewSet(viewsets.ModelViewSet):
         status_code = status.HTTP_201_CREATED if created else status.HTTP_200_OK
         return Response(serializer.data, status=status_code)
 
-class SearchHistoryAPIList(generics.ListCreateAPIView):
-    serializer_class = SearchHistorySerializer
-    permission_classes = [IsAuthenticated]
-
-    def get_queryset(self):
-        return SearchHistory.objects.filter(user=self.request.user)
-
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
-
-
-class SearchHistoryAPIUpdate(generics.UpdateAPIView):
-    serializer_class = SearchHistorySerializer
-    permission_classes = [IsAuthenticated]
-
-    def get_queryset(self):
-        return SearchHistory.objects.filter(user=self.request.user)
-
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
-
-
-class SearchHistoryAPIDetailView(generics.RetrieveUpdateDestroyAPIView):
-    serializer_class = SearchHistorySerializer
-    permission_classes = [IsAuthenticated]
-
-    def get_queryset(self):
-        return SearchHistory.objects.filter(user=self.request.user)
-
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user)    
-        
-
 class MeAPIView(generics.RetrieveUpdateAPIView):
     serializer_class = MeSerializer
     permission_classes = [IsAuthenticated]
