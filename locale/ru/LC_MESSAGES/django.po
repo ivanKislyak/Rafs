@@ -2914,3 +2914,56 @@ msgstr "Страница %(number)s из %(total)s"
 #: movies/templates/movies/person_detail.html
 msgid "Next"
 msgstr "Далее"
+
+#: templates/_header.html movies/templates/movies/my_reviews.html accounts/templates/accounts/profile.html
+msgid "My reviews"
+msgstr "Мои рецензии"
+
+#: movies/templates/movies/my_reviews.html
+msgid "Sort reviews"
+msgstr "Сортировка рецензий"
+
+#: movies/review_feed.py
+msgid "Newest"
+msgstr "Новые"
+
+#: movies/review_feed.py
+msgid "Oldest"
+msgstr "Старые"
+
+#: movies/review_feed.py
+msgid "Highest rating"
+msgstr "Оценка выше"
+
+#: movies/review_feed.py
+msgid "Lowest rating"
+msgstr "Оценка ниже"
+
+#: movies/templates/movies/my_reviews.html
+#, python-format
+msgid "%(counter)s review, ratings without text included"
+msgid_plural "%(counter)s reviews, ratings without text included"
+msgstr[0] "%(counter)s рецензия, включая оценки без текста"
+msgstr[1] "%(counter)s рецензии, включая оценки без текста"
+msgstr[2] "%(counter)s рецензий, включая оценки без текста"
+msgstr[3] "%(counter)s рецензии, включая оценки без текста"
+
+#: movies/templates/movies/my_reviews.html
+msgid "Your reviews and ratings will be collected here"
+msgstr "Здесь будут собраны ваши рецензии и оценки"
+
+#: movies/templates/movies/_my_reviews_empty.html
+msgid "You have not reviewed anything yet"
+msgstr "Вы ещё ничего не оценили"
+
+#: movies/templates/movies/_my_reviews_empty.html
+msgid "Rate a title or write a review on its page, and it will appear here."
+msgstr "Поставьте оценку или напишите рецензию на странице фильма – она появится здесь."
+
+#: movies/templates/movies/_review_card.html
+msgid "Only a rating, without review text."
+msgstr "Только оценка, без текста рецензии."
+
+#: movies/templates/movies/_review_card.html
+msgid "Add review text"
+msgstr "Добавить текст рецензии"

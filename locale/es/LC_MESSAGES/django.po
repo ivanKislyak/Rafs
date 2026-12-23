@@ -3006,3 +3006,55 @@ msgstr "Página %(number)s de %(total)s"
 #: movies/templates/movies/person_detail.html
 msgid "Next"
 msgstr "Siguiente"
+
+#: templates/_header.html movies/templates/movies/my_reviews.html accounts/templates/accounts/profile.html
+msgid "My reviews"
+msgstr "Mis reseñas"
+
+#: movies/templates/movies/my_reviews.html
+msgid "Sort reviews"
+msgstr "Ordenar reseñas"
+
+#: movies/review_feed.py
+msgid "Newest"
+msgstr "Más recientes"
+
+#: movies/review_feed.py
+msgid "Oldest"
+msgstr "Más antiguas"
+
+#: movies/review_feed.py
+msgid "Highest rating"
+msgstr "Valoración más alta"
+
+#: movies/review_feed.py
+msgid "Lowest rating"
+msgstr "Valoración más baja"
+
+#: movies/templates/movies/my_reviews.html
+#, python-format
+msgid "%(counter)s review, ratings without text included"
+msgid_plural "%(counter)s reviews, ratings without text included"
+msgstr[0] "%(counter)s reseña, incluidas las valoraciones sin texto"
+msgstr[1] "%(counter)s reseñas, incluidas las valoraciones sin texto"
+msgstr[2] "%(counter)s reseñas, incluidas las valoraciones sin texto"
+
+#: movies/templates/movies/my_reviews.html
+msgid "Your reviews and ratings will be collected here"
+msgstr "Aquí se reunirán tus reseñas y valoraciones"
+
+#: movies/templates/movies/_my_reviews_empty.html
+msgid "You have not reviewed anything yet"
+msgstr "Todavía no has valorado nada"
+
+#: movies/templates/movies/_my_reviews_empty.html
+msgid "Rate a title or write a review on its page, and it will appear here."
+msgstr "Valora una película o escribe una reseña en su página y aparecerá aquí."
+
+#: movies/templates/movies/_review_card.html
+msgid "Only a rating, without review text."
+msgstr "Solo una valoración, sin texto de reseña."
+
+#: movies/templates/movies/_review_card.html
+msgid "Add review text"
+msgstr "Añadir texto a la reseña"

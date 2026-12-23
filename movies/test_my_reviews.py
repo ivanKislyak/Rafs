@@ -216,3 +216,41 @@ class EmptyStateAndLinksTests(MyReviewsTestCase):
         self.assertContains(own, f'<a class="profile-button" href="{URL}">My reviews</a>', html=True)
         other = self.client.get(reverse("profile", args=[self.other.username]))
         self.assertNotContains(other, f'<a class="profile-button" href="{URL}">', html=False)
+
+
+class TranslationTests(MyReviewsTestCase):
+    ENGLISH = (
+        "My reviews", "Sort reviews", "Newest", "Oldest", "Highest rating", "Lowest rating",
+        "ratings without text included", "Only a rating, without review text.", "Add review text",
+    )
+    EMPTY_ENGLISH = (
+        "You have not reviewed anything yet", "Rate a title or write a review on its page",
+        "Open the catalog", "Your reviews and ratings will be collected here",
+    )
+
+    def test_page_is_translated(self):
+        from django.conf import settings
+        for count in (1, 2, 5, 21):  # every plural form of ru/uk (1, 2-4, 5+, 21)
+            Review.objects.filter(user=self.me).delete()
+            for index in range(count - 1):
+                self.review(f"Written {index}", "8", "Text")
+            self.review("Rated", "6")
+            for language, _name in settings.LANGUAGES:
+                if language == "en":
+                    continue
+                with self.subTest(count=count, language=language):
+                    html = self.client.get(URL, HTTP_ACCEPT_LANGUAGE=language).content.decode()
+                    strings = self.ENGLISH if count > 1 else [s for s in self.ENGLISH if s not in self.ENGLISH[1:6]]
+                    for english in strings:
+                        self.assertNotIn(english, html, f"{language}, {count} reviews: untranslated {english!r}")
+                    self.assertIn(f"{count} ", html)
+
+    def test_empty_state_is_translated(self):
+        from django.conf import settings
+        for language, _name in settings.LANGUAGES:
+            if language == "en":
+                continue
+            with self.subTest(language=language):
+                html = self.client.get(URL, HTTP_ACCEPT_LANGUAGE=language).content.decode()
+                for english in self.EMPTY_ENGLISH:
+                    self.assertNotIn(english, html, f"{language}: untranslated {english!r}")

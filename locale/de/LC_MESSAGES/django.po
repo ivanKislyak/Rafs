@@ -2999,3 +2999,54 @@ msgstr "Seite %(number)s von %(total)s"
 #: movies/templates/movies/person_detail.html
 msgid "Next"
 msgstr "Weiter"
+
+#: templates/_header.html movies/templates/movies/my_reviews.html accounts/templates/accounts/profile.html
+msgid "My reviews"
+msgstr "Meine Rezensionen"
+
+#: movies/templates/movies/my_reviews.html
+msgid "Sort reviews"
+msgstr "Rezensionen sortieren"
+
+#: movies/review_feed.py
+msgid "Newest"
+msgstr "Neueste"
+
+#: movies/review_feed.py
+msgid "Oldest"
+msgstr "Älteste"
+
+#: movies/review_feed.py
+msgid "Highest rating"
+msgstr "Höchste Bewertung"
+
+#: movies/review_feed.py
+msgid "Lowest rating"
+msgstr "Niedrigste Bewertung"
+
+#: movies/templates/movies/my_reviews.html
+#, python-format
+msgid "%(counter)s review, ratings without text included"
+msgid_plural "%(counter)s reviews, ratings without text included"
+msgstr[0] "%(counter)s Rezension, Bewertungen ohne Text eingeschlossen"
+msgstr[1] "%(counter)s Rezensionen, Bewertungen ohne Text eingeschlossen"
+
+#: movies/templates/movies/my_reviews.html
+msgid "Your reviews and ratings will be collected here"
+msgstr "Hier werden deine Rezensionen und Bewertungen gesammelt"
+
+#: movies/templates/movies/_my_reviews_empty.html
+msgid "You have not reviewed anything yet"
+msgstr "Du hast noch nichts bewertet"
+
+#: movies/templates/movies/_my_reviews_empty.html
+msgid "Rate a title or write a review on its page, and it will appear here."
+msgstr "Bewerte einen Film oder schreibe auf seiner Seite eine Rezension – sie erscheint dann hier."
+
+#: movies/templates/movies/_review_card.html
+msgid "Only a rating, without review text."
+msgstr "Nur eine Bewertung, ohne Rezensionstext."
+
+#: movies/templates/movies/_review_card.html
+msgid "Add review text"
+msgstr "Rezensionstext hinzufügen"
