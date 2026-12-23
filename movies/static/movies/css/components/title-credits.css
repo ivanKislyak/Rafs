@@ -1,0 +1,73 @@
+/* Cast and crew on a title page: one row per role, names link to the person pages. */
+.title-credits {
+  margin: 36px 0 44px;
+}
+
+.title-credits h2 {
+  margin: 0 0 16px;
+  font-size: 1.2rem;
+  font-weight: 750;
+}
+
+.title-credits-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.title-credits-row {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 4px 20px;
+}
+
+.title-credits-row dt {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.title-credits-row dd {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.title-credits-row a {
+  /* A name never breaks in the middle; the list wraps between names. */
+  white-space: nowrap;
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 3px;
+}
+
+.title-credits-row a:hover {
+  text-decoration-color: var(--color-accent);
+}
+
+.title-credits-row a:focus-visible,
+.title-credits-more summary:focus-visible {
+  outline: 2px solid var(--color-focus-visible-outline);
+  outline-offset: 2px;
+}
+
+.title-credits-more {
+  margin-top: 6px;
+}
+
+.title-credits-more summary {
+  width: fit-content;
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.title-credits-more[open] summary {
+  margin-bottom: 6px;
+}
+
+@media (max-width: 600px) {
+  .title-credits-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

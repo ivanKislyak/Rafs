@@ -1,17 +1,20 @@
-"""Person pages (/people/<id>/): filmography, SEO and which of them are indexed."""
+"""Person pages (/people/<id>/), the cast and crew block of a title page and people in search."""
 
 import json
 import re
 from xml.etree import ElementTree
 
+from django.contrib.contenttypes.models import ContentType
 from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import translation
 
 from core.perf import QueryBudget
-from movies.models import Movie
+from movies.models import GlobalSearchIndex, Movie
 from movies.movie_models import Person
-from movies.services.people import TITLES_PER_PAGE, indexable_person_ids, person_name
+from movies.serializers import SearchResultSerializer
+from movies.services.people import CAST_PREVIEW, TITLES_PER_PAGE, indexable_person_ids, person_name
 
 PHOTO = "https://image.tmdb.org/t/p/w185/portrait.jpg"
 
@@ -172,3 +175,73 @@ class IndexingRuleTests(PeopleTestCase):
         locations = [node.text for node in root.findall("s:url/s:loc", ns)]
         self.assertEqual(locations, [f"https://rafs.app/people/{listed.pk}/"])
         self.assertNotIn(f"https://rafs.app/people/{hidden.pk}/", locations)
+
+
+class TitleCreditsTests(PeopleTestCase):
+    def setUp(self):
+        super().setUp()
+        self.movie = make_movie("Blade Runner", 8.0)
+        self.director = make_person("Q100", en="Ridley Scott", ru="Ридли Скотт")
+        self.movie.director.add(self.director)
+        self.composer = make_person("Q101", en="Vangelis")
+        self.movie.composer.add(self.composer)
+
+    def detail(self, language: str = "en") -> str:
+        response = self.client.get(reverse("movies:detail", args=[self.movie.pk]), HTTP_ACCEPT_LANGUAGE=language)
+        self.assertEqual(response.status_code, 200)
+        return response.content.decode()
+
+    def add_cast(self, count: int, start: int = 0) -> list[Person]:
+        people = [make_person(f"Q{2000 + start + number}", en=f"Actor {start + number:02d}") for number in range(count)]
+        self.movie.actors.add(*people)
+        return people
+
+    def test_names_link_to_person_pages_in_the_site_language(self):
+        html = self.detail("ru")
+        self.assertIn(f'<a href="/people/{self.director.pk}/">Ридли Скотт</a>', html)
+        self.assertIn(f'<a href="/people/{self.composer.pk}/">Vangelis</a>', html)
+        with translation.override("ru"):
+            self.assertIn(translation.gettext("Directed by"), html)
+
+    def test_cast_shows_the_best_known_first_and_the_rest_folded(self):
+        people = self.add_cast(CAST_PREVIEW + 3)
+        content_type = ContentType.objects.get_for_model(Person)
+        star = people[-1]
+        GlobalSearchIndex.objects.create(content_type=content_type, object_id=star.pk, tmdb_popularity=99.0)
+        html = self.detail()
+        cast = html[html.index("<dt>Cast</dt>"):]
+        preview, folded = cast.split('<details class="title-credits-more">', 1)
+        self.assertLess(preview.index(star.translations.get().name), preview.index("Actor 00"))
+        self.assertEqual(preview.count('href="/people/'), CAST_PREVIEW)
+        self.assertEqual(folded.split("</details>")[0].count('href="/people/'), 3)
+        self.assertIn(f"Show all {CAST_PREVIEW + 3}", folded)
+
+    def test_no_people_no_block(self):
+        movie = make_movie("Nobody")
+        html = self.client.get(reverse("movies:detail", args=[movie.pk])).content.decode()
+        self.assertNotIn("title-credits", html)
+
+    def test_queries_do_not_grow_with_the_cast(self):
+        self.add_cast(2)
+        self.detail()  # warm the content type cache
+        with QueryBudget(40) as small:
+            self.detail()
+        self.add_cast(40, start=10)
+        for number in range(5):
+            self.movie.producer.add(make_person(f"Q{3000 + number}", en=f"Producer {number}"))
+        with QueryBudget(small.count):
+            html = self.detail()
+        self.assertEqual(html.count('href="/people/'), 2 + 2 + 40 + 5)
+
+
+class SearchResultTests(PeopleTestCase):
+    def test_a_person_result_links_to_the_page_and_shows_a_proxied_portrait(self):
+        person = make_person("Q500", en="Sigourney Weaver", photo_url=PHOTO)
+        document = GlobalSearchIndex.objects.create(
+            content_type=ContentType.objects.get_for_model(Person), object_id=person.pk,
+        )
+        data = SearchResultSerializer(document).data
+        self.assertEqual(data["url"], reverse("people:detail", args=[person.pk]))
+        self.assertEqual(data["image"], PHOTO)  # tests run without the proxy prefix
+        with self.settings(TMDB_IMAGE_PROXY_PREFIX="/tmdb-media/"):
+            self.assertEqual(SearchResultSerializer(document).data["image"], "/tmdb-media/w185/portrait.jpg")

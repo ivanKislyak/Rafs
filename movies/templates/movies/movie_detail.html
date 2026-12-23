@@ -11,6 +11,10 @@
     <link rel="stylesheet"
           href="{% static 'movies/css/components/buttons.css' %}">
     <link rel="stylesheet" href="{% static 'movies/css/movie-detail.css' %}">
+    {% if credits %}
+        <link rel="stylesheet"
+              href="{% static 'movies/css/components/title-credits.css' %}">
+    {% endif %}
     {% if collection_block or universe_block %}
         <link rel="stylesheet"
               href="{% static 'movies/css/components/movie-card.css' %}">
@@ -146,6 +150,9 @@
                     data-value="{{ choice.0 }}">{{ choice.1 }}</button>
         {% endfor %}
     </div>
+    {% if credits %}
+        {% include "movies/_title_credits.html" %}
+    {% endif %}
     {% if collection_block %}
         {% include "movies/_title_collection.html" %}
     {% endif %}

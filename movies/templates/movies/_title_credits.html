@@ -1,0 +1,27 @@
+{% load i18n %}
+{# Cast and crew: people come in by movies.services.people.title_credits (three queries in all). #}
+<section class="title-credits" aria-labelledby="title-credits-title">
+    <h2 id="title-credits-title">{% translate "Cast and crew" %}</h2>
+    <dl class="title-credits-list">
+        {% for row in credits %}
+            <div class="title-credits-row">
+                <dt>{{ row.role.credit_label }}</dt>
+                <dd>
+                    {% for person in row.preview %}<a href="{% url 'people:detail' person.pk %}">{{ person.display_name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+                    {% if row.rest %}
+                        <details class="title-credits-more">
+                            <summary>
+                                {% blocktranslate count counter=row.people|length trimmed %}
+                                    Show all {{ counter }}
+                                {% plural %}
+                                    Show all {{ counter }}
+                                {% endblocktranslate %}
+                            </summary>
+                            {% for person in row.rest %}<a href="{% url 'people:detail' person.pk %}">{{ person.display_name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+                        </details>
+                    {% endif %}
+                </dd>
+            </div>
+        {% endfor %}
+    </dl>
+</section>
