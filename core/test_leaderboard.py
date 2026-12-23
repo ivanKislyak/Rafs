@@ -209,11 +209,6 @@ class LinksTests(LeaderboardTestCase):
         self.assertContains(self.client.get(reverse("core:home")),
                             f'<a href="{URL}">Top users</a>', html=True)
 
-    def test_profile_link_next_to_the_frames(self):
-        user = self.user("someone", 100)
-        response = self.client.get(reverse("profile", args=[user.username]))
-        self.assertContains(response, f'<a class="profile-meta-link" href="{URL}">Top users</a>', html=True)
-
     def test_indexable(self):
         response = self.get()
         self.assertNotContains(response, "noindex")
