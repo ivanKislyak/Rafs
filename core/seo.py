@@ -42,6 +42,9 @@ def canonical_url(context):
         # normalization. Page one has the clean URL; later pages self-canonicalize.
         if page is not None and page.number > 1:
             parameters.append(("page", page.number))
+    if view_name == "movies:show_reviews" and context.get("feed_sort"):
+        # A popular sort is self-canonical (and noindex): it is not a copy of the newest feed.
+        parameters.append(("sort", context["feed_sort"]))
     query = "?" + urlencode(parameters) if parameters else ""
     return PUBLIC_ORIGIN + iri_to_uri("/" + path.lstrip("/")) + query
 

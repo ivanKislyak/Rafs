@@ -3066,3 +3066,55 @@ msgstr "Лише оцінка, без тексту рецензії."
 #: movies/templates/movies/_review_card.html
 msgid "Add review text"
 msgstr "Додати текст рецензії"
+
+#: movies/review_feed.py
+msgid "Week"
+msgstr "Тиждень"
+
+#: movies/review_feed.py
+msgid "Month"
+msgstr "Місяць"
+
+#: movies/review_feed.py
+msgid "All time"
+msgstr "Весь час"
+
+#: movies/review_feed.py
+msgid "Popular"
+msgstr "Популярні"
+
+#: movies/templates/movies/reviews.html
+msgid "Popular reviews"
+msgstr "Популярні рецензії"
+
+#: movies/templates/movies/reviews.html
+msgid "The most liked reviews: likes minus dislikes, the author's own vote is not counted"
+msgstr "Найулюбленіші рецензії: вподобайки мінус дизлайки, голос автора за свою рецензію не враховується"
+
+#: movies/templates/movies/reviews.html
+msgid "Period"
+msgstr "Період"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "No popular reviews this week yet"
+msgstr "Цього тижня популярних рецензій поки немає"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "No popular reviews this month yet"
+msgstr "Цього місяця популярних рецензій поки немає"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "No popular reviews yet"
+msgstr "Популярних рецензій поки немає"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "A review gets here once it has more likes than dislikes from other viewers."
+msgstr "Рецензія потрапляє сюди, коли від інших глядачів у неї більше вподобайок, ніж дизлайків."
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "Popular of all time"
+msgstr "Популярні за весь час"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "Newest reviews"
+msgstr "Нові рецензії"

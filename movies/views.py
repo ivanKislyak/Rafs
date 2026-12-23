@@ -45,7 +45,10 @@ from .serializers import (
     PlaylistItemSerializer, PlaylistShortSerializer,
     PlaylistOrderSerializer, LibraryPlaylistSerializer
     )
-from .review_feed import MY_FEED, MY_REVIEWS_SORTS, PUBLIC_FEED, feed_queryset, feed_return_url, render_feed
+from .review_feed import (
+    MY_FEED, MY_REVIEWS_SORTS, PUBLIC_FEED, feed_queryset, feed_return_url, public_feed_context, public_feed_reviews,
+    render_feed,
+)
 from .services.wikidata import search_wikidata_media
 from .services.title_import import StaffImportError, import_qid, import_tmdb, search_tmdb
 from .services.search import search_documents, trigram_threshold, uses_trigrams
@@ -765,8 +768,10 @@ def wikidata_add_by_qid(request):
     return _run_staff_import(request, form, lambda data: import_qid(data["qid"]))
 
 def show_reviews(request):
-    reviews = feed_queryset(request.user).exclude(text="").order_by("-created_at", "-pk")
-    return render_feed(request, PUBLIC_FEED, reviews, "movies/reviews.html")
+    """Reviews with text: the newest, or with ?sort=top-week|top-month|top-all the popular ones."""
+    sort = PUBLIC_FEED.clean_sort(request.GET.get("sort"))
+    return render_feed(request, PUBLIC_FEED, public_feed_reviews(request.user, sort), "movies/reviews.html",
+                       sort=sort, context=public_feed_context(sort))
 
 
 @login_required

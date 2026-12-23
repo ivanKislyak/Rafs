@@ -3050,3 +3050,55 @@ msgstr "Nur eine Bewertung, ohne Rezensionstext."
 #: movies/templates/movies/_review_card.html
 msgid "Add review text"
 msgstr "Rezensionstext hinzufügen"
+
+#: movies/review_feed.py
+msgid "Week"
+msgstr "Woche"
+
+#: movies/review_feed.py
+msgid "Month"
+msgstr "Monat"
+
+#: movies/review_feed.py
+msgid "All time"
+msgstr "Gesamt"
+
+#: movies/review_feed.py
+msgid "Popular"
+msgstr "Beliebt"
+
+#: movies/templates/movies/reviews.html
+msgid "Popular reviews"
+msgstr "Beliebte Rezensionen"
+
+#: movies/templates/movies/reviews.html
+msgid "The most liked reviews: likes minus dislikes, the author's own vote is not counted"
+msgstr "Die beliebtesten Rezensionen: ‚Gefällt mir‘ minus ‚Gefällt mir nicht‘, die eigene Stimme des Autors zählt nicht"
+
+#: movies/templates/movies/reviews.html
+msgid "Period"
+msgstr "Zeitraum"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "No popular reviews this week yet"
+msgstr "Diese Woche gibt es noch keine beliebten Rezensionen"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "No popular reviews this month yet"
+msgstr "Diesen Monat gibt es noch keine beliebten Rezensionen"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "No popular reviews yet"
+msgstr "Noch keine beliebten Rezensionen"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "A review gets here once it has more likes than dislikes from other viewers."
+msgstr "Eine Rezension erscheint hier, sobald sie von anderen mehr ‚Gefällt mir‘ als ‚Gefällt mir nicht‘ bekommt."
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "Popular of all time"
+msgstr "Beliebteste aller Zeiten"
+
+#: movies/templates/movies/_popular_reviews_empty.html
+msgid "Newest reviews"
+msgstr "Neueste Rezensionen"

@@ -177,15 +177,20 @@
   display: none !important;
 }
 
-/* My reviews: sort links, a rating without text and the empty state. */
-.my-reviews-sort {
+/* Sort links of a feed (Newest / Popular, the sorts of My reviews), the period of Popular,
+   a rating without text and the empty state. */
+.feed-sort {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin: -12px 0 28px;
 }
 
-.my-reviews-sort a {
+.feed-sort:has(+ .feed-period) {
+  margin-bottom: 12px;
+}
+
+.feed-sort a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -198,14 +203,45 @@
   text-decoration: none;
 }
 
-.my-reviews-sort a:hover {
+.feed-sort a:hover {
   background: var(--color-surface-hover);
 }
 
-.my-reviews-sort a[aria-current='page'] {
+.feed-sort a[aria-current='page'] {
   border-color: var(--color-action);
   background: var(--color-action);
   color: var(--color-action-text);
+}
+
+/* The period: one segmented control under the sort links. */
+.feed-period {
+  display: inline-flex;
+  margin: 0 0 28px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.feed-period a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  font-size: .82rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.feed-period a:hover {
+  color: var(--color-text);
+}
+
+.feed-period a[aria-current='page'] {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
 }
 
 .review-comment-text--rating-only {
@@ -251,12 +287,36 @@
   color: var(--color-action-text);
 }
 
+.reviews-feed-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.reviews-feed-empty-action--secondary {
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text);
+}
+
+.reviews-feed-empty-action--secondary:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
 @media (max-width: 520px) {
   /* Four sorts on a phone: an even 2 x 2 grid instead of a ragged 3 + 1 row. */
   .my-reviews-sort {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
+  }
+  .feed-period {
+    display: flex;
+  }
+  .feed-period a {
+    flex: 1;
+    padding-inline: 8px;
   }
   .my-reviews-sort a {
     justify-content: center;
