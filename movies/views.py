@@ -73,7 +73,12 @@ def catalog(request):
     filter_form = MovieFilterForm(request.GET or None)
     
     all_movies = (
-        Movie.objects.annotate(reviews_count=Count("reviews"), review_avg_rating=Avg("reviews__avg_rating")).order_by("-rank_score"))
+        Movie.objects.prefetch_related("translations").annotate(
+            reviews_count=Count("reviews"),
+            review_avg_rating=Avg("reviews__avg_rating")).order_by(
+                F("rank_score").desc(nulls_last=True), 
+                F("year").desc(nulls_last=True), 
+                "pk"))
 
     if filter_form.is_valid():
         query = filter_form.cleaned_data.get("query")
