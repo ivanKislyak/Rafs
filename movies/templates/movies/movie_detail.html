@@ -30,6 +30,9 @@
 {% block og_title %}{{ movie.wikidata_name|default:movie.name }}{% if movie.year %} ({{ movie.year }}){% endif %} – RAFS{% endblock %}
 {% block og_description %}{% with movie_title=movie.wikidata_name|default:movie.name movie_description=movie.wikidata_description|default:movie.description %}{{ movie_title }}{% if movie.year %} ({{ movie.year }}){% endif %} – {% if movie_description %}{{ movie_description|striptags|truncatechars:200 }}{% else %}{% translate "Viewer ratings and reviews on RAFS. Share your opinion" %}{% endif %}{% endwith %}{% endblock %}
 {% block og_image %}{% if movie.cover and movie.image_exists %}{{ movie.cover.url|public_image_url }}{% else %}{{ movie.cover_url|public_image_url }}{% endif %}{% endblock %}
+{% block structured_data %}
+    {% json_ld json_ld %}
+{% endblock %}
 {% block content %}
     {% with movie_title=movie.wikidata_name|default:movie.name movie_description=movie.wikidata_description|default:movie.description %}
         <main class="page-shell movie-page"
@@ -66,7 +69,7 @@
                     <div class="movie-detail-meta">
                         {% if movie.year %}<span>{{ movie.year }}</span>{% endif %}
                         {% with movie_rating=movie.avg_rating %}
-                            {% if movie_rating %}<span class="movie-detail-rating">{% translate "RAFS rating:" %} <strong>{{ movie_rating }}</strong> / 10</span>
+                            {% if movie.reviews_count %}<span class="movie-detail-rating">{% translate "RAFS rating:" %} <strong>{{ movie_rating }}</strong> / 10</span>
                         {% else %}
                             <span>{% translate "Not rated yet" %}</span>
                         {% endif %}
