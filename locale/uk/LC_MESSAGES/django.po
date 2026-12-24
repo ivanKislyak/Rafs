@@ -3256,3 +3256,18 @@ msgstr "%(name)s на RAFS: %(stats)s. Оцінки та рецензії на �
 #, python-format
 msgid "%(name)s has not written any reviews yet"
 msgstr "У %(name)s поки немає рецензій"
+
+# DRAFT
+#: templates/_footer.html
+msgid "Find us online"
+msgstr "Ми в мережі"
+
+# DRAFT
+#: templates/_footer.html
+msgid "Developer channel"
+msgstr "Канал розробника"
+
+# DRAFT
+#: templates/_footer.html
+msgid "Source code"
+msgstr "Вихідний код"

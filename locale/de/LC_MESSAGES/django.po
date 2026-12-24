@@ -3234,3 +3234,18 @@ msgstr "%(name)s auf RAFS: %(stats)s. Bewertungen und Rezensionen zu Filmen, Ser
 #, python-format
 msgid "%(name)s has not written any reviews yet"
 msgstr "%(name)s hat noch keine Rezensionen geschrieben"
+
+# DRAFT
+#: templates/_footer.html
+msgid "Find us online"
+msgstr "Wir im Netz"
+
+# DRAFT
+#: templates/_footer.html
+msgid "Developer channel"
+msgstr "Entwicklerkanal"
+
+# DRAFT
+#: templates/_footer.html
+msgid "Source code"
+msgstr "Quellcode"

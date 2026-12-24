@@ -18,6 +18,12 @@
   gap: 48px;
 }
 
+/* The social column moves to its own line when it does not fit next to the navigation. */
+.top-info {
+  flex-wrap: wrap;
+  row-gap: 24px;
+}
+
 .child-left-info {
   width: 240px;
   max-width: 100%;
@@ -44,25 +50,52 @@ html[data-theme="light"] .footer-logo.footer-logo--dark {
   line-height: 1.6;
 }
 
-.child-right-info {
+.child-right-info,
+.main-right-info {
   display: grid;
   align-content: start;
   gap: 2px;
 }
 
-.child-right-info > * {
+.child-right-info > *,
+.main-right-info > * {
   margin: 0;
 }
 
-.child-right-info > a {
+.child-right-info > a,
+.main-right-info > a {
   display: flex;
   align-items: center;
   min-height: 28px;
 }
 
-.child-right-info > .navigation-label {
+.child-right-info > .navigation-label,
+.main-right-info > .navigation-label {
   margin-bottom: 4px;
   font-weight: 700;
+}
+
+.main-right-info > .social-link {
+  justify-self: start;
+  gap: 8px;
+}
+
+/* Simple Icons (CC0), unmodified files. Used as a mask, so an icon always has the colour of its link. */
+.social-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background-color: currentColor;
+  -webkit-mask: var(--social-icon) center / contain no-repeat;
+  mask: var(--social-icon) center / contain no-repeat;
+}
+
+.social-icon--telegram {
+  --social-icon: url("../../images/social/telegram.svg");
+}
+
+.social-icon--github {
+  --social-icon: url("../../images/social/github.svg");
 }
 
 .feedback-info {
@@ -109,6 +142,7 @@ html[data-theme="light"] .footer-logo.footer-logo--dark {
 .about-site-footer,
 .community-guidelines-footer,
 .privacy-footer,
+.social-link,
 .bottom-related-info {
   color: var(--color-text);
   text-decoration: none;
@@ -118,12 +152,14 @@ html[data-theme="light"] .footer-logo.footer-logo--dark {
 .about-site-footer:hover,
 .community-guidelines-footer:hover,
 .privacy-footer:hover,
+.social-link:hover,
 .bottom-related-info:hover {
   color: var(--color-accent);
 }
 
 @media (pointer: coarse) {
-  .child-right-info > a {
+  .child-right-info > a,
+  .main-right-info > a {
     min-height: 44px;
   }
 }
@@ -148,5 +184,8 @@ html[data-theme="light"] .footer-logo.footer-logo--dark {
   .child-right-info {
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+  .main-right-info > .social-link {
+    min-height: 44px;
   }
 }

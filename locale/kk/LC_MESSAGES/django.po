@@ -3234,3 +3234,18 @@ msgstr "%(name)s RAFS сайтында: %(stats)s. Фильмдерге, сер�
 #, python-format
 msgid "%(name)s has not written any reviews yet"
 msgstr "%(name)s әлі рецензия жазбаған"
+
+# DRAFT
+#: templates/_footer.html
+msgid "Find us online"
+msgstr "Біз желідеміз"
+
+# DRAFT
+#: templates/_footer.html
+msgid "Developer channel"
+msgstr "Әзірлеуші арнасы"
+
+# DRAFT
+#: templates/_footer.html
+msgid "Source code"
+msgstr "Бастапқы код"
