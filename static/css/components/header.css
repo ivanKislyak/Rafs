@@ -507,6 +507,21 @@
     margin-left: auto;
     gap: 4px;
   }
+  /* A long "Log in" (Kazakh, Spanish) wraps to a second line instead of pushing the menu button off
+     a narrow screen. Where the text fits, nothing shrinks and the header looks the same. */
+  .header-controls,
+  .header-account {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .header-controls > .header-icon-button {
+    flex-shrink: 0;
+  }
+  .header-login-link {
+    padding-block: 4px;
+    line-height: 1.2;
+    text-align: center;
+  }
   .header-search-toggle {
     display: inline-flex;
   }
