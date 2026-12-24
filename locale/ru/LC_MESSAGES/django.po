@@ -2583,8 +2583,8 @@ msgid "<strong>Search history.</strong> If you are signed in, your search querie
 msgstr "<strong>История поиска.</strong> Если вы вошли в аккаунт, поисковые запросы сохраняются, чтобы их можно было быстро повторить. Удалить их можно в окне поиска."
 
 #: core/templates/core/privacy.html
-msgid "<strong>Technical data.</strong> Your IP address, to limit how often requests can be sent (for example, sign-ups, reviews and feedback) and to protect sign-in from password guessing. After a failed sign-in we keep the IP address, the username entered and the browser identification (User-Agent)."
-msgstr "<strong>Технические данные.</strong> IP-адрес – чтобы ограничивать частоту запросов (например, регистраций, рецензий и сообщений обратной связи) и защищать вход от подбора пароля. После неудачной попытки входа мы сохраняем IP-адрес, введённое имя пользователя и данные о браузере (User-Agent)."
+msgid "<strong>Technical data.</strong> Your IP address, to limit how often requests can be sent (for example, sign-ups, reviews and feedback), to protect sign-in from password guessing and to investigate failures and attacks using the server logs. After a failed sign-in we keep the IP address, the username entered and the browser identification (User-Agent)."
+msgstr "<strong>Технические данные.</strong> IP-адрес – чтобы ограничивать частоту запросов (например, регистраций, рецензий и сообщений обратной связи), защищать вход от подбора пароля и разбираться в сбоях и атаках по журналам сервера. После неудачной попытки входа мы сохраняем IP-адрес, введённое имя пользователя и данные о браузере (User-Agent)."
 
 #: core/templates/core/privacy.html
 msgid "What other people can see"
@@ -2727,8 +2727,8 @@ msgid "<strong>Account.</strong> When you sign up: a username, an email address 
 msgstr "<strong>Аккаунт.</strong> При регистрации: имя пользователя, адрес почты и пароль. Пароль хранится только в виде хеша – необратимого преобразования, поэтому прочитать его не может никто. Ещё мы записываем дату регистрации, а также когда вы приняли эту политику и какую её редакцию. Это нужно, чтобы создать аккаунт и чтобы вы могли входить на сайт. Если вы восстанавливаете пароль, ссылка для этого приходит на адрес почты вашего аккаунта."
 
 #: core/templates/core/privacy.html
-msgid "Data is kept in the database and files on the RAFS server in Astana, Kazakhstan."
-msgstr "Данные хранятся в базе данных и файлах на сервере RAFS в Астане, Казахстан."
+msgid "Data is kept in the database and files on the RAFS server in Astana, Kazakhstan. The server in Almaty keeps only the request log described below under “Server logs”."
+msgstr "Данные хранятся в базе данных и файлах на сервере RAFS в Астане, Казахстан. На сервере в Алматы хранится только журнал запросов, описанный ниже в пункте «Журналы сервера»."
 
 #: core/templates/core/privacy.html
 #, python-format
@@ -2745,12 +2745,12 @@ msgid "Failed sign-in records – until 15 minutes have passed since the last fa
 msgstr "Записи о неудачных попытках входа – пока не пройдут 15 минут с последней неудачной попытки. После этого они удаляются, когда кто-либо на сайте в следующий раз входит, неудачно пытается войти или выходит из аккаунта."
 
 #: core/templates/core/privacy.html
-msgid "<strong>Server logs.</strong> The web server and the application record each request: the page address (including a search query in it), the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days, the application log for 30 days."
-msgstr "<strong>Журналы сервера.</strong> Веб-сервер и приложение записывают каждый запрос: адрес страницы (вместе с поисковым запросом, если он в адресе), страницу, с которой вы пришли (Referer), данные браузера (User-Agent) и время. Вашего IP-адреса в этих журналах нет. Журнал веб-сервера хранится 14 дней, журнал приложения – 30 дней."
+msgid "<strong>Server logs.</strong> The server in Almaty records each request: your IP address, the country determined from it, the page address (including a search query in it) and the time. These records are kept for 7 days. On the server in Astana, the web server and the application record the page address, the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days, the application log for 30 days."
+msgstr "<strong>Журналы сервера.</strong> Сервер в Алматы записывает каждый запрос: ваш IP-адрес, определённую по нему страну, адрес страницы (вместе с поисковым запросом, если он в адресе) и время. Эти записи хранятся 7 дней. На сервере в Астане веб-сервер и приложение записывают адрес страницы, страницу, с которой вы пришли (Referer), данные браузера (User-Agent) и время. Вашего IP-адреса в этих журналах нет. Журнал веб-сервера хранится 14 дней, журнал приложения – 30 дней."
 
 #: core/templates/core/privacy.html
-msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server for 30 days. The 7 most recent copies are always kept, even if they are older. Data deleted from the site stays in backups until the copies that contain it are deleted, normally within 30 days."
-msgstr "<strong>Резервные копии.</strong> Каждый день мы делаем резервную копию базы данных и загруженных файлов и храним её на том же сервере 30 дней. Последние 7 копий сохраняются всегда, даже если они старше. Данные, удалённые с сайта, остаются в резервных копиях, пока не удалятся копии, в которых они есть, – обычно в течение 30 дней."
+msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server for 30 days. The 7 most recent copies are always kept, even if they are older. Data deleted from the site, including failed sign-in records with an IP address, stays in backups until the copies that contain it are deleted, normally within 30 days."
+msgstr "<strong>Резервные копии.</strong> Каждый день мы делаем резервную копию базы данных и загруженных файлов и храним её на том же сервере 30 дней. Последние 7 копий сохраняются всегда, даже если они старше. Данные, удалённые с сайта, в том числе записи о неудачных попытках входа с IP-адресом, остаются в резервных копиях, пока не удалятся копии, в которых они есть, – обычно в течение 30 дней."
 
 #: core/templates/core/privacy.html
 msgid "Deleting an account removes it for good together with the avatar, reviews, ratings, replies, votes, watch statuses, playlists and their covers, achievements, search history, notifications and feedback messages. Replies of other people under your reviews are deleted with the reviews. In backups the data stays longer, normally up to 30 days, until those backups are deleted."
@@ -2767,9 +2767,13 @@ msgid "<strong>Feedback.</strong> Your message and the page it was sent from. If
 msgstr "<strong>Обратная связь.</strong> Ваше сообщение и страница, с которой оно отправлено. Если вы вошли в аккаунт, сообщение связывается с ним и сохраняется вместе с адресом почты аккаунта; если нет – мы сохраняем адрес почты, который вы укажете. Сообщение приходит нам письмом на %(email)s. Это нужно, чтобы ответить вам и исправить проблему."
 
 #: core/templates/core/privacy.html
+msgid "<strong>Servercore.</strong> Traffic to rafs.app normally passes through our server, rented from the hosting provider Servercore in Almaty, Kazakhstan. It receives your IP address and the requests your browser sends, and forwards them to the RAFS server in Astana."
+msgstr "<strong>Servercore.</strong> Обычно трафик к rafs.app проходит через наш сервер, арендованный у хостинг-провайдера Servercore в Алматы, Казахстан. Он получает ваш IP-адрес и запросы, которые отправляет браузер, и передаёт их на сервер RAFS в Астане."
+
+#: core/templates/core/privacy.html
 #, python-format
-msgid "<strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers the site and protects it from attacks. Cloudflare sees your IP address and the requests your browser sends. Cloudflare also receives emails sent to %(email)s and forwards them to the operator's Gmail mailbox."
-msgstr "<strong>Cloudflare.</strong> Весь трафик к rafs.app проходит через Cloudflare, который доставляет сайт и защищает его от атак. Cloudflare видит ваш IP-адрес и запросы, которые отправляет браузер. Ещё Cloudflare принимает письма на адрес %(email)s и пересылает их в почтовый ящик оператора в Gmail."
+msgid "<strong>Cloudflare.</strong> During a failure or an attack, traffic to rafs.app may temporarily pass through Cloudflare instead of the server in Almaty. Cloudflare then sees your IP address and the requests your browser sends. Cloudflare also runs the DNS of rafs.app, receives emails sent to %(email)s and forwards them to the operator's Gmail mailbox."
+msgstr "<strong>Cloudflare.</strong> При сбое или атаке трафик к rafs.app может временно идти через Cloudflare, а не через сервер в Алматы. Тогда Cloudflare видит ваш IP-адрес и запросы, которые отправляет браузер. Ещё Cloudflare обслуживает DNS домена rafs.app, принимает письма на адрес %(email)s и пересылает их в почтовый ящик оператора в Gmail."
 
 #: core/templates/core/privacy.html
 #, python-format

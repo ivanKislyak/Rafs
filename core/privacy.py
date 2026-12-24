@@ -6,6 +6,6 @@ in substance: sign-up stores the version a user accepted (User.privacy_policy_ve
 
 from datetime import date
 
-POLICY_VERSION = "1.0"
-POLICY_DATE = date(2026, 12, 22)
+POLICY_VERSION = "1.1"
+POLICY_DATE = date(2026, 12, 24)
 CONTACT_EMAIL = "hello@rafs.app"

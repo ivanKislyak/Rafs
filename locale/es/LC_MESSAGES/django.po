@@ -2603,8 +2603,8 @@ msgstr "<strong>Historial de búsqueda.</strong> Si has iniciado sesión, tus b�
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Technical data.</strong> Your IP address, to limit how often requests can be sent (for example, sign-ups, reviews and feedback) and to protect sign-in from password guessing. After a failed sign-in we keep the IP address, the username entered and the browser identification (User-Agent)."
-msgstr "<strong>Datos técnicos.</strong> Tu dirección IP, para limitar la frecuencia de las solicitudes (por ejemplo, registros, reseñas y mensajes de contacto) y para proteger el inicio de sesión frente a intentos de adivinar contraseñas. Tras un inicio de sesión fallido guardamos la dirección IP, el nombre de usuario introducido y la identificación del navegador (User-Agent)."
+msgid "<strong>Technical data.</strong> Your IP address, to limit how often requests can be sent (for example, sign-ups, reviews and feedback), to protect sign-in from password guessing and to investigate failures and attacks using the server logs. After a failed sign-in we keep the IP address, the username entered and the browser identification (User-Agent)."
+msgstr "<strong>Datos técnicos.</strong> Tu dirección IP, para limitar la frecuencia de las solicitudes (por ejemplo, registros, reseñas y mensajes de contacto), para proteger el inicio de sesión frente a intentos de adivinar contraseñas y para investigar fallos y ataques con los registros del servidor. Tras un inicio de sesión fallido guardamos la dirección IP, el nombre de usuario introducido y la identificación del navegador (User-Agent)."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
@@ -2783,8 +2783,8 @@ msgstr "<strong>Cuenta.</strong> Al registrarte: un nombre de usuario, una direc
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "Data is kept in the database and files on the RAFS server in Astana, Kazakhstan."
-msgstr "Los datos se guardan en la base de datos y en archivos del servidor de RAFS en Astaná, Kazajistán."
+msgid "Data is kept in the database and files on the RAFS server in Astana, Kazakhstan. The server in Almaty keeps only the request log described below under “Server logs”."
+msgstr "Los datos se guardan en la base de datos y en archivos del servidor de RAFS en Astaná, Kazajistán. El servidor de Almaty guarda solo el registro de solicitudes descrito más abajo en «Registros del servidor»."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
@@ -2805,13 +2805,13 @@ msgstr "Registros de inicios de sesión fallidos: hasta que pasan 15 minutos des
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Server logs.</strong> The web server and the application record each request: the page address (including a search query in it), the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days, the application log for 30 days."
-msgstr "<strong>Registros del servidor.</strong> El servidor web y la aplicación registran cada solicitud: la dirección de la página (incluida la búsqueda si está en ella), la página de la que vienes (Referer), la identificación del navegador (User-Agent) y la hora. Tu dirección IP no figura en estos registros. El registro del servidor web se guarda 14 días y el de la aplicación, 30 días."
+msgid "<strong>Server logs.</strong> The server in Almaty records each request: your IP address, the country determined from it, the page address (including a search query in it) and the time. These records are kept for 7 days. On the server in Astana, the web server and the application record the page address, the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days, the application log for 30 days."
+msgstr "<strong>Registros del servidor.</strong> El servidor de Almaty registra cada solicitud: tu dirección IP, el país determinado a partir de ella, la dirección de la página (incluida la búsqueda si está en ella) y la hora. Estos datos se guardan 7 días. En el servidor de Astaná, el servidor web y la aplicación registran la dirección de la página, la página de la que vienes (Referer), la identificación del navegador (User-Agent) y la hora. Tu dirección IP no figura en estos últimos registros. El registro del servidor web se guarda 14 días y el de la aplicación, 30 días."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server for 30 days. The 7 most recent copies are always kept, even if they are older. Data deleted from the site stays in backups until the copies that contain it are deleted, normally within 30 days."
-msgstr "<strong>Copias de seguridad.</strong> Cada día hacemos una copia de seguridad de la base de datos y de los archivos subidos y la guardamos en el mismo servidor durante 30 días. Las 7 copias más recientes se conservan siempre, aunque sean más antiguas. Los datos eliminados del sitio siguen en las copias de seguridad hasta que se eliminan las copias que los contienen, normalmente en 30 días."
+msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server for 30 days. The 7 most recent copies are always kept, even if they are older. Data deleted from the site, including failed sign-in records with an IP address, stays in backups until the copies that contain it are deleted, normally within 30 days."
+msgstr "<strong>Copias de seguridad.</strong> Cada día hacemos una copia de seguridad de la base de datos y de los archivos subidos y la guardamos en el mismo servidor durante 30 días. Las 7 copias más recientes se conservan siempre, aunque sean más antiguas. Los datos eliminados del sitio, incluidos los registros de inicios de sesión fallidos con una dirección IP, siguen en las copias de seguridad hasta que se eliminan las copias que los contienen, normalmente en 30 días."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
@@ -2832,9 +2832,14 @@ msgstr "<strong>Contacto.</strong> Tu mensaje y la página desde la que se envi�
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
+msgid "<strong>Servercore.</strong> Traffic to rafs.app normally passes through our server, rented from the hosting provider Servercore in Almaty, Kazakhstan. It receives your IP address and the requests your browser sends, and forwards them to the RAFS server in Astana."
+msgstr "<strong>Servercore.</strong> Normalmente, el tráfico hacia rafs.app pasa por nuestro servidor, alquilado al proveedor de alojamiento Servercore en Almaty, Kazajistán. Este recibe tu dirección IP y las solicitudes que envía tu navegador, y las reenvía al servidor de RAFS en Astaná."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
 #, python-format
-msgid "<strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers the site and protects it from attacks. Cloudflare sees your IP address and the requests your browser sends. Cloudflare also receives emails sent to %(email)s and forwards them to the operator's Gmail mailbox."
-msgstr "<strong>Cloudflare.</strong> Todo el tráfico hacia rafs.app pasa por Cloudflare, que entrega el sitio y lo protege de ataques. Cloudflare ve tu dirección IP y las solicitudes que envía tu navegador. Cloudflare también recibe los correos enviados a %(email)s y los reenvía al buzón de Gmail del responsable."
+msgid "<strong>Cloudflare.</strong> During a failure or an attack, traffic to rafs.app may temporarily pass through Cloudflare instead of the server in Almaty. Cloudflare then sees your IP address and the requests your browser sends. Cloudflare also runs the DNS of rafs.app, receives emails sent to %(email)s and forwards them to the operator's Gmail mailbox."
+msgstr "<strong>Cloudflare.</strong> Durante un fallo o un ataque, el tráfico hacia rafs.app puede pasar temporalmente por Cloudflare en lugar del servidor de Almaty. En ese caso, Cloudflare ve tu dirección IP y las solicitudes que envía tu navegador. Cloudflare también gestiona el DNS de rafs.app, recibe los correos enviados a %(email)s y los reenvía al buzón de Gmail del responsable."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html

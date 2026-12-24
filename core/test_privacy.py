@@ -1,7 +1,7 @@
 """Privacy: no third-party trackers or CDNs, the /privacy/ page, consent at sign-up."""
 
 import inspect
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.conf import settings
 from django.contrib.staticfiles import finders
@@ -13,7 +13,7 @@ from django.urls import reverse
 from django.utils import timezone, translation
 
 from accounts.models import User
-from core.privacy import CONTACT_EMAIL, POLICY_VERSION
+from core.privacy import CONTACT_EMAIL, POLICY_DATE, POLICY_VERSION
 from feedback.models import Feedback
 from feedback.tasks import send_feedback_email
 from notifications.tasks import cleanup_read_notifications
@@ -91,6 +91,39 @@ class PrivacyPageTests(TestCase):
         # The page promises password reset by email and deletion on request: both must exist.
         self.assertEqual(reverse("password_reset"), "/accounts/password_reset/")
         self.assertIn("erase_user", get_commands())
+
+    def test_edition_1_1_names_the_new_traffic_path_in_every_language(self):
+        """Since 23 December 2026: visitor -> VPS in Almaty -> server in Astana, Cloudflare only as a fallback."""
+        self.assertEqual((POLICY_VERSION, POLICY_DATE), ("1.1", date(2026, 12, 24)))
+        paragraphs = ("<strong>Technical data.</strong>", "<strong>Servercore.</strong>",
+                      "<strong>Cloudflare.</strong>", "Data is kept in the database", "<strong>Server logs.</strong>",
+                      "<strong>Backups.</strong>")
+        english = self.get("en")
+        for text in paragraphs:
+            self.assertIn(text, english)
+        self.assertNotIn("All traffic to rafs.app passes through Cloudflare", english)
+        for language, _name in settings.LANGUAGES:
+            if language == "en":
+                continue
+            with self.subTest(language=language):
+                html = self.get(language)
+                self.assertIn("<strong>Servercore.</strong>", html)
+                # An untranslated paragraph would fall back to English.
+                for text in ("Traffic to rafs.app normally passes", "During a failure or an attack",
+                             "The server in Almaty records", "investigate failures and attacks",
+                             "The server in Almaty keeps only", "including failed sign-in records"):
+                    self.assertIn(text, " ".join(english.split()))
+                    self.assertNotIn(text, html)
+
+    def test_russian_text_says_where_ip_addresses_are_logged(self):
+        russian = self.get("ru")
+        for text in ("арендованный у хостинг-провайдера Servercore в Алматы, Казахстан",
+                     "При сбое или атаке трафик к rafs.app может временно идти через Cloudflare",
+                     "ваш IP-адрес, определённую по нему страну", "Эти записи хранятся 7 дней",
+                     "На сервере в Алматы хранится только журнал запросов",
+                     "записи о неудачных попытках входа с IP-адресом, остаются в резервных копиях"):
+            self.assertIn(text, russian)
+        self.assertNotIn("Весь трафик к rafs.app проходит через Cloudflare", russian)
 
     def test_footer_links_to_the_policy(self):
         html = self.client.get(reverse("core:home")).content.decode()
