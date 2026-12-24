@@ -101,9 +101,9 @@ class SearchResultSerializer(serializers.Serializer):
         user = obj.content_object.user
         if user.is_deleted:
             return {'name': _('Deleted user'), 'url': None,
-                    'image': static('images/default_profile_img.png'), 'is_deleted': True}
+                    'image': static('images/default-avatar.svg'), 'is_deleted': True}
         avatar = user.avatar_image
-        image = avatar.url if avatar and avatar.storage.exists(avatar.name) else static('images/default_profile_img.png')
+        image = avatar.url if avatar and avatar.storage.exists(avatar.name) else static('images/default-avatar.svg')
         return {'name': user.username, 'url': reverse('profile', kwargs={'username': user.username}),
                 'image': image, 'is_deleted': False}
 
@@ -189,7 +189,7 @@ class SearchResultSerializer(serializers.Serializer):
         if model == 'movie':
             return static('movies/images/nocover.png')
         elif model == 'user':
-            return static('images/default_profile_img.png')
+            return static('images/default-avatar.svg')
         else:
             return None
 

@@ -144,8 +144,8 @@
 
                     <a class="playlist-owner" href="{% url 'profile' playlist.owner.username %}">
                         <img class="profile-playlist-author-avatar"
-                            src="{% if playlist.owner.avatar_image %}{{ playlist.owner.avatar_image.url }}{% else %}{% static 'images/default_profile_img.png' %}{% endif %}"
-                            data-fallback-src="{% static 'images/default_profile_img.png' %}"
+                            src="{% if playlist.owner.avatar_image %}{{ playlist.owner.avatar_image.url }}{% else %}{% static 'images/default-avatar.svg' %}{% endif %}"
+                            data-fallback-src="{% static 'images/default-avatar.svg' %}"
                             onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
                             width="32"
                             height="32"

@@ -78,7 +78,7 @@ class WhoAndOrderTests(LeaderboardTestCase):
         self.assertContains(response, '<td class="leaderboard-number leaderboard-level">11</td>', html=True)
         self.assertContains(response, '<span class="leaderboard-level-inline">Level 11</span>', html=True)
         self.assertContains(response, '<td class="leaderboard-number">12,500</td>', html=True)
-        self.assertContains(response, "images/default_profile_img.png")
+        self.assertContains(response, "images/default-avatar.svg")
 
     def test_uploaded_avatar(self):
         user = self.user("pictured", 10)

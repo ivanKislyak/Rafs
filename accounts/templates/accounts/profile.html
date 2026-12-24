@@ -20,15 +20,15 @@
             <div class="profile-avatar-column">
                 {% if profile_user.avatar_image %}
                     <img class="profile-avatar"
-                         data-fallback-src="{% static 'images/default_profile_img.png' %}"
+                         data-fallback-src="{% static 'images/default-avatar.svg' %}"
                          onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
                          src="{{ profile_user.avatar_image.url }}"
                          alt="{% translate 'Avatar of user' %} {{ profile_user.username }}">
                 {% else %}
                     <img class="profile-avatar"
-                         data-fallback-src="{% static 'images/default_profile_img.png' %}"
+                         data-fallback-src="{% static 'images/default-avatar.svg' %}"
                          onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
-                         src="{% static 'images/default_profile_img.png' %}"
+                         src="{% static 'images/default-avatar.svg' %}"
                          alt="{% translate 'Avatar of user' %} {{ profile_user.username }}">
                 {% endif %}
 
@@ -321,8 +321,8 @@
                             {% if card.owner_username != profile_user.username %}
                                 <a class="profile-playlist-author" href="{% url 'profile' card.owner_username %}">
                                     <img class="profile-playlist-author-avatar"
-                                         src="{% if card.owner_avatar_url %}{{ card.owner_avatar_url }}{% else %}{% static 'images/default_profile_img.png' %}{% endif %}"
-                                         data-fallback-src="{% static 'images/default_profile_img.png' %}"
+                                         src="{% if card.owner_avatar_url %}{{ card.owner_avatar_url }}{% else %}{% static 'images/default-avatar.svg' %}{% endif %}"
+                                         data-fallback-src="{% static 'images/default-avatar.svg' %}"
                                          onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
                                          width="18"
                                          height="18"

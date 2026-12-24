@@ -4,8 +4,8 @@
     <th scope="row" class="leaderboard-user">
         <a href="{% url 'profile' row.username %}">
             <img class="leaderboard-avatar"
-                 src="{% if row.avatar_url %}{{ row.avatar_url }}{% else %}{% static 'images/default_profile_img.png' %}{% endif %}"
-                 data-fallback-src="{% static 'images/default_profile_img.png' %}"
+                 src="{% if row.avatar_url %}{{ row.avatar_url }}{% else %}{% static 'images/default-avatar.svg' %}{% endif %}"
+                 data-fallback-src="{% static 'images/default-avatar.svg' %}"
                  onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
                  alt="" width="32" height="32" loading="lazy" decoding="async">
             <span class="leaderboard-username">{{ row.username }}</span>

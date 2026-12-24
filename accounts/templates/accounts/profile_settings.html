@@ -7,7 +7,7 @@
 {% endblock %}
 {% block content %}
 <main class="profile-settings-page" data-profile-settings
-      data-default-avatar="{% static 'images/default_profile_img.png' %}"
+      data-default-avatar="{% static 'images/default-avatar.svg' %}"
       data-has-avatar="{{ profile_user.avatar_image|yesno:'true,false' }}"
       data-saving="{% translate 'Saving...' %}" data-saved="{% translate 'Profile saved' %}"
       data-loading="{% translate 'Loading...' %}"
@@ -27,7 +27,7 @@
                 <h2 id="settings-avatar-title">{% translate "Avatar" %}</h2>
                 <div class="profile-settings-avatar">
                     <img class="profile-avatar" width="96" height="96" alt="" data-avatar-preview
-                         src="{% if profile_user.avatar_image %}{{ profile_user.avatar_image.url }}{% else %}{% static 'images/default_profile_img.png' %}{% endif %}"
+                         src="{% if profile_user.avatar_image %}{{ profile_user.avatar_image.url }}{% else %}{% static 'images/default-avatar.svg' %}{% endif %}"
                          onerror="this.onerror=null; this.src=document.querySelector('[data-profile-settings]').dataset.defaultAvatar;">
                     <div class="profile-settings-actions">
                         <div hidden>{{ avatar_form.avatar_image }}</div>

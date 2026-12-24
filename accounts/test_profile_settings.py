@@ -440,6 +440,12 @@ class UnifiedSettingsTests(APITestCase):
         self.assertEqual(response.status_code,200)
         self.owner.refresh_from_db();self.assertFalse(self.owner.avatar_image)
         self.assertFalse(old.storage.exists(old_name))
+        # The page shows the shared default picture again: in the answer (the script uses it) and after a reload.
+        self.assertEqual((response.data['avatar_url'],response.data['has_avatar']),('/static/images/default-avatar.svg',False))
+        page=self.client.get(reverse('profile_settings'))
+        self.assertContains(page,'data-default-avatar="/static/images/default-avatar.svg"')
+        self.assertContains(page,' src="/static/images/default-avatar.svg"',count=2)  # the preview and the header
+        self.assertNotContains(page,old_name)
 
     def test_storage_failure_rolls_back_profile_fields(self):
         from unittest.mock import patch

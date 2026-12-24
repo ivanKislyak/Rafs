@@ -55,7 +55,7 @@ class ProfileSettingsSerializer(serializers.ModelSerializer):
 
     def get_avatar_url(self, obj):
         from django.templatetags.static import static
-        return obj.avatar_image.url if obj.avatar_image else static('images/default_profile_img.png')
+        return obj.avatar_image.url if obj.avatar_image else static('images/default-avatar.svg')
 
     def get_has_avatar(self, obj):
         return bool(obj.avatar_image)
