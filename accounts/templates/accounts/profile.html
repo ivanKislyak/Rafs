@@ -3,6 +3,13 @@
 {% load humanize %}
 {% load i18n %}
 {% block title %}{{ profile_user.username }} · {% translate "Profile" %} · RAFS{% endblock %}
+{% block meta_description %}{{ description }}{% endblock %}
+{% block og_type %}profile{% endblock %}
+{% block og_title %}{{ profile_user.username }} · {% translate "Profile" %} · RAFS{% endblock %}
+{% block og_description %}{{ description }}{% endblock %}
+{% block robots_meta %}
+    {% if not profile_user.is_indexable %}<meta name="robots" content="noindex, follow">{% endif %}
+{% endblock %}
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'accounts/css/profile.css' %}">
     <link rel="stylesheet" href="{% static 'accounts/css/profile-playlists.css' %}">

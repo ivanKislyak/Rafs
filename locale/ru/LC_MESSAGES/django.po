@@ -3117,6 +3117,25 @@ msgstr[1] "%(counter)s рецензии"
 msgstr[2] "%(counter)s рецензий"
 msgstr[3] "%(counter)s рецензии"
 
+#: accounts/views.py
+#, python-format
+msgid "%(counter)s public playlist"
+msgid_plural "%(counter)s public playlists"
+msgstr[0] "%(counter)s публичный плейлист"
+msgstr[1] "%(counter)s публичных плейлиста"
+msgstr[2] "%(counter)s публичных плейлистов"
+msgstr[3] "%(counter)s публичных плейлистов"
+
+#: accounts/views.py
+#, python-format
+msgid "%(name)s on RAFS, a site for ratings and reviews of films, series and anime."
+msgstr "%(name)s на RAFS – сайте оценок и рецензий на фильмы, сериалы и аниме."
+
+#: accounts/views.py
+#, python-format
+msgid "%(name)s on RAFS: %(stats)s. Ratings and reviews of films, series and anime."
+msgstr "%(name)s на RAFS: %(stats)s. Оценки и рецензии на фильмы, сериалы и аниме."
+
 #: movies/templates/movies/_user_reviews_empty.html
 #, python-format
 msgid "%(name)s has not written any reviews yet"

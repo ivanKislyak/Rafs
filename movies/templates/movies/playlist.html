@@ -5,6 +5,10 @@
 {% block og_title %}{{ playlist.display_name }} – {% translate "Playlist" %} · RAFS{% endblock %}
 {% block og_description %}{% blocktranslate with name=playlist.display_name username=playlist.owner.username %}Playlist {{ name }} by @{{ username }} on RAFS{% endblocktranslate %}{% endblock %}
 {% block og_image %}{% if playlist.cover %}{{ playlist.cover.url|public_image_url }}{% else %}{% with first_movie=items.0.movie %}{% if first_movie.cover and first_movie.image_exists %}{{ first_movie.cover.url|public_image_url }}{% else %}{{ first_movie.cover_url|poster_size:'w500'|public_image_url }}{% endif %}{% endwith %}{% endif %}{% endblock %}
+{% block robots_meta %}
+    {# The same rule as in the sitemap: core.indexing.indexable_playlists. #}
+    {% if not playlist.is_public or not items %}<meta name="robots" content="noindex, follow">{% endif %}
+{% endblock %}
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'movies/css/playlist.css' %}">
     {% if is_owner %}

@@ -63,6 +63,7 @@ from core.throttling import (
 )
 from accounts.models import User
 from .movie_models import Person, Studio
+from .services.movie_schema import movie_json_ld
 from .services.people import title_credits
 from accounts.services.achievements import award_review_or_treat
 from accounts.services.frames import award_frames
@@ -127,7 +128,13 @@ def catalog(request):
     return render(request, "movies/catalog.html", context)
 
 def movie_detail(request, movie_id):
-    movie = get_object_or_404(Movie, pk=movie_id)
+    movie = get_object_or_404(
+        # One query for the title, its RAFS rating (Movie.avg_rating reads the annotation) and its type.
+        Movie.objects.select_related("type_of_work").annotate(
+            reviews_count=Count("reviews"), review_avg_rating=Avg("reviews__avg_rating"),
+        ),
+        pk=movie_id,
+    )
     replies = ReviewReply.objects.select_related("user").order_by("created_at")
     reviews = list(
         Review.objects.filter(movie=movie)
@@ -174,6 +181,8 @@ def movie_detail(request, movie_id):
     # Titles already in "Other parts" are not repeated in "From the same universe".
     in_series = [part.movie_id for part in series_block.parts if part.movie_id] if series_block else []
 
+    credits = title_credits(movie, language)
+
     return render(request, "movies/movie_detail.html",
                   {"movie": movie, 
                    "reviews": reviews,
@@ -183,7 +192,8 @@ def movie_detail(request, movie_id):
                    "open_replies_id": open_replies_id,
                    "collection_block": series_block,
                    "universe_block": universe_block(movie, language, exclude=in_series),
-                   "credits": title_credits(movie, language),
+                   "credits": credits,
+                   "json_ld": movie_json_ld(movie, credits),
                    "playlist_item_url_template": url_template(
                        "movies:playlist_item_api", pl_external_id="__PL__", movie_id="__MOVIE__",
                    ),

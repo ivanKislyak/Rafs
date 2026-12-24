@@ -185,7 +185,7 @@ class PublicSEOTests(TestCase):
                     self.assertEqual(page.language, language)
                     self.assertNotIn("noindex", response.get("X-Robots-Tag", "").lower())
                     self.assert_public_meta(page)
-                    if name != "core:home":
+                    if name not in ("core:home", "movies:detail"):  # the title page: movies/test_movie_schema.py
                         self.assertEqual(page.schemas, [])
 
     def test_new_descriptions_are_translated_and_specific_to_each_page(self):
@@ -272,6 +272,7 @@ class PublicSEOTests(TestCase):
                     ("core:home", "core:about", "movies:catalog", "movies:show_reviews", "core:leaderboard",
                      "core:community_guidelines", "core:privacy")}
         expected.update(PUBLIC_ORIGIN + reverse("movies:detail", args=[pk]) for pk in Movie.objects.values_list("pk", flat=True))
+        expected.add(PUBLIC_ORIGIN + reverse("profile", args=[self.author.username]))  # the author of reviews
         self.assertEqual(set(locations), expected)
         self.assertEqual(len(locations), len(expected))
         robots = self.client.get(reverse("robots"), HTTP_HOST="localhost")
