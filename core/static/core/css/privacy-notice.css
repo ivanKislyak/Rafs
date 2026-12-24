@@ -1,0 +1,89 @@
+/* "The privacy policy has changed": a strip under the header, in the page flow, so it never covers the content. */
+.privacy-notice {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.privacy-notice-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  width: min(1120px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 16px 0;
+}
+
+.privacy-notice-text {
+  max-width: 78ch;
+  font-size: 0.9rem;
+}
+
+.privacy-notice-text p {
+  margin: 0 0 6px;
+}
+
+.privacy-notice-text p:last-child {
+  margin-bottom: 0;
+}
+
+.privacy-notice-text .privacy-notice-title {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.privacy-notice-text a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.privacy-notice-error {
+  font-weight: 600;
+}
+
+.privacy-notice-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+}
+
+.privacy-notice-button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.privacy-notice-button:hover {
+  background: var(--color-surface-hover);
+}
+
+.privacy-notice-button.is-primary {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-action-text);
+}
+
+.privacy-notice-button.is-primary:hover {
+  border-color: var(--color-action-hover);
+  background: var(--color-action-hover);
+}
+
+@media (max-width: 760px) {
+  .privacy-notice-inner {
+    flex-direction: column;
+    align-items: stretch;
+    width: calc(100% - 28px);
+  }
+
+  .privacy-notice-button {
+    flex: 1;
+  }
+}

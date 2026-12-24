@@ -2599,8 +2599,8 @@ msgstr "<strong>Suchverlauf.</strong> Wenn du angemeldet bist, werden deine Such
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Technical data.</strong> Your IP address, to limit how often requests can be sent (for example, sign-ups, reviews and feedback) and to protect sign-in from password guessing. After a failed sign-in we keep the IP address, the username entered and the browser identification (User-Agent)."
-msgstr "<strong>Technische Daten.</strong> Deine IP-Adresse, um zu begrenzen, wie oft Anfragen gesendet werden können (zum Beispiel Registrierungen, Rezensionen und Feedback), und um die Anmeldung vor dem Erraten von Passwörtern zu schützen. Nach einer fehlgeschlagenen Anmeldung speichern wir die IP-Adresse, den eingegebenen Benutzernamen und die Browserkennung (User-Agent)."
+msgid "<strong>Technical data.</strong> Your IP address, to limit how often requests can be sent (for example, sign-ups, reviews and feedback), to protect sign-in from password guessing and to investigate failures and attacks using the server logs. After a failed sign-in we keep the IP address, the username entered and the browser identification (User-Agent)."
+msgstr "<strong>Technische Daten.</strong> Deine IP-Adresse, um zu begrenzen, wie oft Anfragen gesendet werden können (zum Beispiel Registrierungen, Rezensionen und Feedback), um die Anmeldung vor dem Erraten von Passwörtern zu schützen und um Störungen und Angriffe anhand der Serverprotokolle zu untersuchen. Nach einer fehlgeschlagenen Anmeldung speichern wir die IP-Adresse, den eingegebenen Benutzernamen und die Browserkennung (User-Agent)."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
@@ -2749,8 +2749,44 @@ msgstr "Änderungen dieser Datenschutzerklärung"
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "A new version of the policy is published on this page with a new number and date. At sign-up we record which version you accepted."
-msgstr "Eine neue Fassung wird auf dieser Seite mit neuer Nummer und neuem Datum veröffentlicht. Bei der Registrierung speichern wir, welche Fassung du akzeptiert hast."
+msgid "A new version of the policy is published on this page with a new number and date. When you accept it, at sign-up or in a notice on the site, we record the version and the date."
+msgstr "Eine neue Fassung wird auf dieser Seite mit neuer Nummer und neuem Datum veröffentlicht. Wenn du sie bei der Registrierung oder in einem Hinweis auf der Website akzeptierst, speichern wir die Fassung und das Datum."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "Could not save your choice. Please try again."
+msgstr "Deine Auswahl konnte nicht gespeichert werden. Bitte versuche es erneut."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "The policy has just been updated. Reload the page to see the new version."
+msgstr "Die Datenschutzerklärung wurde gerade aktualisiert. Lade die Seite neu, um die neue Fassung zu sehen."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "The privacy policy has changed"
+msgstr "Die Datenschutzerklärung hat sich geändert"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "Traffic to the site now goes through our server in Almaty. It keeps a request log with your IP address and country for 3 days. Cloudflare carries the traffic only during a failure or an attack."
+msgstr "Der Datenverkehr der Website läuft jetzt über unseren Server in Almaty. Dort wird 3 Tage lang ein Anfrageprotokoll mit deiner IP-Adresse und deinem Land gespeichert. Über Cloudflare läuft der Datenverkehr nur bei einer Störung oder einem Angriff."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+#, python-format
+msgid "By pressing “I agree”, you agree to the processing of your personal data, including its transfer outside Kazakhstan, as described in the <a href=\"%(privacy_url)s\">privacy policy</a>."
+msgstr "Mit „Ich stimme zu“ willigst du in die Verarbeitung deiner personenbezogenen Daten ein, einschließlich ihrer Übermittlung außerhalb Kasachstans, wie in der <a href=\"%(privacy_url)s\">Datenschutzerklärung</a> beschrieben."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "I agree"
+msgstr "Ich stimme zu"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "Later"
+msgstr "Später"
 
 # DRAFT: to be checked by a native speaker.
 #: accounts/forms.py
@@ -2779,14 +2815,25 @@ msgstr "<strong>Konto.</strong> Bei der Registrierung: ein Benutzername, eine E-
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "Data is kept in the database and files on the RAFS server in Astana, Kazakhstan."
-msgstr "Die Daten werden in der Datenbank und in Dateien auf dem RAFS-Server in Astana, Kasachstan, gespeichert."
+msgid "Data is kept in the database and files on the RAFS server in Astana, Kazakhstan. The server in Almaty keeps only the request log described below under “Server logs”."
+msgstr "Die Daten werden in der Datenbank und in Dateien auf dem RAFS-Server in Astana, Kasachstan, gespeichert. Auf dem Server in Almaty liegt nur das Anfrageprotokoll, das unten unter „Serverprotokolle“ beschrieben ist."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
 #, python-format
-msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
-msgstr "Um eine Kopie deiner Daten zu erhalten, zu berichtigen, was du nicht selbst ändern kannst, oder dein Konto und deine Daten zu löschen, schreib von der E-Mail-Adresse deines Kontos an <a href=\"mailto:%(email)s\">%(email)s</a>. Wir antworten innerhalb von 15 Arbeitstagen."
+msgid "To get a copy of your data or to correct what you cannot change yourself, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
+msgstr "Um eine Kopie deiner Daten zu erhalten oder zu berichtigen, was du nicht selbst ändern kannst, schreib von der E-Mail-Adresse deines Kontos an <a href=\"mailto:%(email)s\">%(email)s</a>. Wir antworten innerhalb von 15 Arbeitstagen."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "How to delete your account"
+msgstr "So löschst du dein Konto"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "Write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account and ask us to delete the account and its data. We answer within 15 working days."
+msgstr "Schreib von der E-Mail-Adresse deines Kontos an <a href=\"mailto:%(email)s\">%(email)s</a> und bitte uns, das Konto und seine Daten zu löschen. Wir antworten innerhalb von 15 Arbeitstagen."
 
 # DRAFT: to be checked by a native speaker.
 #: accounts/templates/accounts/register.html
@@ -2801,13 +2848,13 @@ msgstr "Einträge zu fehlgeschlagenen Anmeldungen – bis 15 Minuten seit dem le
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Server logs.</strong> The web server and the application record each request: the page address (including a search query in it), the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days, the application log for 30 days."
-msgstr "<strong>Serverprotokolle.</strong> Der Webserver und die Anwendung protokollieren jede Anfrage: die Seitenadresse (einschließlich einer darin enthaltenen Suchanfrage), die Seite, von der du kommst (Referer), die Browserkennung (User-Agent) und die Uhrzeit. Deine IP-Adresse steht nicht in diesen Protokollen. Das Webserver-Protokoll wird 14 Tage aufbewahrt, das Anwendungsprotokoll 30 Tage."
+msgid "<strong>Server logs.</strong> The server in Almaty records each request: your IP address, the country determined from it, the page address (including a search query in it) and the time. These records are kept for 3 days. On the server in Astana, the web server and the application record the page address, the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days, the application log for 30 days."
+msgstr "<strong>Serverprotokolle.</strong> Der Server in Almaty protokolliert jede Anfrage: deine IP-Adresse, das daraus ermittelte Land, die Seitenadresse (einschließlich einer darin enthaltenen Suchanfrage) und die Uhrzeit. Diese Einträge werden 3 Tage aufbewahrt. Auf dem Server in Astana protokollieren der Webserver und die Anwendung die Seitenadresse, die Seite, von der du kommst (Referer), die Browserkennung (User-Agent) und die Uhrzeit. In diesen Protokollen steht deine IP-Adresse nicht. Das Webserver-Protokoll wird 14 Tage aufbewahrt, das Anwendungsprotokoll 30 Tage."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server for 30 days. The 7 most recent copies are always kept, even if they are older. Data deleted from the site stays in backups until the copies that contain it are deleted, normally within 30 days."
-msgstr "<strong>Sicherungskopien.</strong> Jeden Tag erstellen wir eine Sicherungskopie der Datenbank und der hochgeladenen Dateien und bewahren sie 30 Tage auf demselben Server auf. Die 7 neuesten Kopien werden immer behalten, auch wenn sie älter sind. Von der Website gelöschte Daten bleiben in Sicherungen, bis die Kopien, die sie enthalten, gelöscht werden, in der Regel innerhalb von 30 Tagen."
+msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server for 30 days. The 7 most recent copies are always kept, even if they are older. Data deleted from the site, including failed sign-in records with an IP address, stays in backups until the copies that contain it are deleted, normally within 30 days."
+msgstr "<strong>Sicherungskopien.</strong> Jeden Tag erstellen wir eine Sicherungskopie der Datenbank und der hochgeladenen Dateien und bewahren sie 30 Tage auf demselben Server auf. Die 7 neuesten Kopien werden immer behalten, auch wenn sie älter sind. Von der Website gelöschte Daten, darunter Einträge zu fehlgeschlagenen Anmeldungen mit IP-Adresse, bleiben in Sicherungen, bis die Kopien, die sie enthalten, gelöscht werden, in der Regel innerhalb von 30 Tagen."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
@@ -2828,9 +2875,14 @@ msgstr "<strong>Feedback.</strong> Deine Nachricht und die Seite, von der sie ge
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
+msgid "<strong>Servercore.</strong> Traffic to rafs.app normally passes through our server, rented from the hosting provider Servercore in Almaty, Kazakhstan. It receives your IP address and the requests your browser sends, and forwards them to the RAFS server in Astana."
+msgstr "<strong>Servercore.</strong> Normalerweise läuft der Datenverkehr zu rafs.app über unseren Server, den wir beim Hosting-Anbieter Servercore in Almaty, Kasachstan, mieten. Er empfängt deine IP-Adresse und die Anfragen, die dein Browser sendet, und leitet sie an den RAFS-Server in Astana weiter."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
 #, python-format
-msgid "<strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers the site and protects it from attacks. Cloudflare sees your IP address and the requests your browser sends. Cloudflare also receives emails sent to %(email)s and forwards them to the operator's Gmail mailbox."
-msgstr "<strong>Cloudflare.</strong> Der gesamte Datenverkehr zu rafs.app läuft über Cloudflare, das die Website ausliefert und vor Angriffen schützt. Cloudflare sieht deine IP-Adresse und die Anfragen, die dein Browser sendet. Außerdem nimmt Cloudflare E-Mails an %(email)s entgegen und leitet sie an das Gmail-Postfach des Verantwortlichen weiter."
+msgid "<strong>Cloudflare.</strong> During a failure or an attack, traffic to rafs.app may temporarily pass through Cloudflare instead of the server in Almaty. Cloudflare then sees your IP address and the requests your browser sends. Cloudflare also runs the DNS of rafs.app, receives emails sent to %(email)s and forwards them to the operator's Gmail mailbox."
+msgstr "<strong>Cloudflare.</strong> Bei einer Störung oder einem Angriff kann der Datenverkehr zu rafs.app vorübergehend über Cloudflare statt über den Server in Almaty laufen. Cloudflare sieht dann deine IP-Adresse und die Anfragen, die dein Browser sendet. Außerdem betreibt Cloudflare das DNS von rafs.app, nimmt E-Mails an %(email)s entgegen und leitet sie an das Gmail-Postfach des Verantwortlichen weiter."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html

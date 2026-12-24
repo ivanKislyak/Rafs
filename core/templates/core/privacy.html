@@ -3,6 +3,8 @@
 {% comment %}
     Written from what the code does (cookies, models, services); see core/privacy.py.
     A change in substance needs a new POLICY_VERSION and POLICY_DATE there.
+    Not visible from this code: the request log with IP addresses is kept by Pangolin on the VPS in Almaty,
+    3 days = its organization setting for request log retention. Change the page together with that setting.
 {% endcomment %}
 {% block title %}{% translate "Privacy policy" %} · RAFS{% endblock %}
 {% block meta_description %}
@@ -89,9 +91,9 @@
                 <li>
                     {% blocktranslate trimmed %}
                         <strong>Technical data.</strong> Your IP address, to limit how often requests can be sent
-                        (for example, sign-ups, reviews and feedback) and to protect sign-in from password guessing.
-                        After a failed sign-in we keep the IP address, the username entered and the browser
-                        identification (User-Agent).
+                        (for example, sign-ups, reviews and feedback), to protect sign-in from password guessing and
+                        to investigate failures and attacks using the server logs. After a failed sign-in we keep the
+                        IP address, the username entered and the browser identification (User-Agent).
                     {% endblocktranslate %}
                 </li>
             </ul>
@@ -165,11 +167,18 @@
             <h2 id="privacy-recipients">{% translate "Who receives your data" %}</h2>
             <ul>
                 <li>
+                    {% blocktranslate trimmed %}
+                        <strong>Servercore.</strong> Traffic to rafs.app normally passes through our server, rented
+                        from the hosting provider Servercore in Almaty, Kazakhstan. It receives your IP address and
+                        the requests your browser sends, and forwards them to the RAFS server in Astana.
+                    {% endblocktranslate %}
+                </li>
+                <li>
                     {% blocktranslate trimmed with email=contact_email %}
-                        <strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers
-                        the site and protects it from attacks. Cloudflare sees your IP address and the requests your
-                        browser sends. Cloudflare also receives emails sent to {{ email }} and forwards them to the
-                        operator's Gmail mailbox.
+                        <strong>Cloudflare.</strong> During a failure or an attack, traffic to rafs.app may temporarily
+                        pass through Cloudflare instead of the server in Almaty. Cloudflare then sees your IP address
+                        and the requests your browser sends. Cloudflare also runs the DNS of rafs.app, receives emails
+                        sent to {{ email }} and forwards them to the operator's Gmail mailbox.
                     {% endblocktranslate %}
                 </li>
                 <li>
@@ -205,7 +214,8 @@
             <h2 id="privacy-storage">{% translate "Where and how long data is kept" %}</h2>
             <p>
                 {% blocktranslate trimmed %}
-                    Data is kept in the database and files on the RAFS server in Astana, Kazakhstan.
+                    Data is kept in the database and files on the RAFS server in Astana, Kazakhstan. The server in
+                    Almaty keeps only the request log described below under “Server logs”.
                 {% endblocktranslate %}
             </p>
             <ul>
@@ -228,18 +238,20 @@
             </ul>
             <p>
                 {% blocktranslate trimmed %}
-                    <strong>Server logs.</strong> The web server and the application record each request: the page
-                    address (including a search query in it), the page you came from (Referer), the browser
-                    identification (User-Agent) and the time. Your IP address is not in these logs. The web server
-                    log is kept for 14 days, the application log for 30 days.
+                    <strong>Server logs.</strong> The server in Almaty records each request: your IP address, the
+                    country determined from it, the page address (including a search query in it) and the time. These
+                    records are kept for 3 days. On the server in Astana, the web server and the application record
+                    the page address, the page you came from (Referer), the browser identification (User-Agent) and
+                    the time. Your IP address is not in these logs. The web server log is kept for 14 days, the
+                    application log for 30 days.
                 {% endblocktranslate %}
             </p>
             <p>
                 {% blocktranslate trimmed %}
                     <strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files
                     and keep it on the same server for 30 days. The 7 most recent copies are always kept, even if they
-                    are older. Data deleted from the site stays in backups until the copies that contain it are
-                    deleted, normally within 30 days.
+                    are older. Data deleted from the site, including failed sign-in records with an IP address, stays
+                    in backups until the copies that contain it are deleted, normally within 30 days.
                 {% endblocktranslate %}
             </p>
         </section>
@@ -253,9 +265,16 @@
             </p>
             <p>
                 {% blocktranslate trimmed with email=contact_email %}
-                    To get a copy of your data, to correct what you cannot change yourself or to delete your account
-                    and data, write to <a href="mailto:{{ email }}">{{ email }}</a> from the email address of your
-                    account. We answer within 15 working days.
+                    To get a copy of your data or to correct what you cannot change yourself, write to
+                    <a href="mailto:{{ email }}">{{ email }}</a> from the email address of your account. We answer
+                    within 15 working days.
+                {% endblocktranslate %}
+            </p>
+            <h3 id="privacy-delete">{% translate "How to delete your account" %}</h3>
+            <p>
+                {% blocktranslate trimmed with email=contact_email %}
+                    Write to <a href="mailto:{{ email }}">{{ email }}</a> from the email address of your account and ask
+                    us to delete the account and its data. We answer within 15 working days.
                 {% endblocktranslate %}
             </p>
             <p>
@@ -277,8 +296,8 @@
             <h2 id="privacy-changes">{% translate "Changes to this policy" %}</h2>
             <p>
                 {% blocktranslate trimmed %}
-                    A new version of the policy is published on this page with a new number and date. At sign-up we
-                    record which version you accepted.
+                    A new version of the policy is published on this page with a new number and date. When you accept
+                    it, at sign-up or in a notice on the site, we record the version and the date.
                 {% endblocktranslate %}
             </p>
         </section>

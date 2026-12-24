@@ -2599,8 +2599,8 @@ msgstr "<strong>Іздеу тарихы.</strong> Аккаунтқа кірге�
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Technical data.</strong> Your IP address, to limit how often requests can be sent (for example, sign-ups, reviews and feedback) and to protect sign-in from password guessing. After a failed sign-in we keep the IP address, the username entered and the browser identification (User-Agent)."
-msgstr "<strong>Техникалық деректер.</strong> IP мекенжайы – сұрау жиілігін шектеу (мысалы, тіркелу, рецензия және кері байланыс хабарламалары) және кіруді құпиясөзді таңдап табудан қорғау үшін. Сәтсіз кіру әрекетінен кейін IP мекенжайын, енгізілген пайдаланушы атын және браузер туралы деректерді (User-Agent) сақтаймыз."
+msgid "<strong>Technical data.</strong> Your IP address, to limit how often requests can be sent (for example, sign-ups, reviews and feedback), to protect sign-in from password guessing and to investigate failures and attacks using the server logs. After a failed sign-in we keep the IP address, the username entered and the browser identification (User-Agent)."
+msgstr "<strong>Техникалық деректер.</strong> IP мекенжайы – сұрау жиілігін шектеу (мысалы, тіркелу, рецензия және кері байланыс хабарламалары), кіруді құпиясөзді таңдап табудан қорғау және сервер журналдары арқылы ақаулар мен шабуылдардың себебін анықтау үшін. Сәтсіз кіру әрекетінен кейін IP мекенжайын, енгізілген пайдаланушы атын және браузер туралы деректерді (User-Agent) сақтаймыз."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
@@ -2749,8 +2749,44 @@ msgstr "Саясаттағы өзгерістер"
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "A new version of the policy is published on this page with a new number and date. At sign-up we record which version you accepted."
-msgstr "Саясаттың жаңа редакциясы осы бетте жаңа нөмірімен және күнімен жарияланады. Тіркелу кезінде қай редакцияны қабылдағаныңызды жазып аламыз."
+msgid "A new version of the policy is published on this page with a new number and date. When you accept it, at sign-up or in a notice on the site, we record the version and the date."
+msgstr "Саясаттың жаңа редакциясы осы бетте жаңа нөмірімен және күнімен жарияланады. Оны тіркелу кезінде немесе сайттағы хабарландыруда қабылдағаныңызда, редакция нөмірі мен күнін жазып аламыз."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "Could not save your choice. Please try again."
+msgstr "Таңдауыңызды сақтау мүмкін болмады. Қайталап көріңіз."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "The policy has just been updated. Reload the page to see the new version."
+msgstr "Саясат жаңа ғана жаңартылды. Жаңа редакцияны көру үшін бетті қайта жүктеңіз."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "The privacy policy has changed"
+msgstr "Құпиялылық саясаты өзгерді"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "Traffic to the site now goes through our server in Almaty. It keeps a request log with your IP address and country for 3 days. Cloudflare carries the traffic only during a failure or an attack."
+msgstr "Сайт трафигі енді Алматыдағы серверіміз арқылы өтеді. Онда IP мекенжайыңыз бен еліңіз жазылған сұраулар журналы 3 күн сақталады. Cloudflare арқылы трафик тек ақау немесе шабуыл кезінде өтеді."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+#, python-format
+msgid "By pressing “I agree”, you agree to the processing of your personal data, including its transfer outside Kazakhstan, as described in the <a href=\"%(privacy_url)s\">privacy policy</a>."
+msgstr "«Келісемін» түймесін басу арқылы сіз <a href=\"%(privacy_url)s\">құпиялылық саясатында</a> сипатталғандай, дербес деректеріңізді өңдеуге, соның ішінде оларды Қазақстаннан тыс жерге беруге келісесіз."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "I agree"
+msgstr "Келісемін"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "Later"
+msgstr "Кейінірек"
 
 # DRAFT: to be checked by a native speaker.
 #: accounts/forms.py
@@ -2779,14 +2815,25 @@ msgstr "<strong>Аккаунт.</strong> Тіркелу кезінде: пайд
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "Data is kept in the database and files on the RAFS server in Astana, Kazakhstan."
-msgstr "Деректер Астанадағы (Қазақстан) RAFS серверіндегі дерекқорда және файлдарда сақталады."
+msgid "Data is kept in the database and files on the RAFS server in Astana, Kazakhstan. The server in Almaty keeps only the request log described below under “Server logs”."
+msgstr "Деректер Астанадағы (Қазақстан) RAFS серверіндегі дерекқорда және файлдарда сақталады. Алматыдағы серверде төмендегі «Сервер журналдары» тармағында сипатталған сұраулар журналы ғана сақталады."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
 #, python-format
-msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
-msgstr "Деректеріңіздің көшірмесін алу, өзіңіз өзгерте алмайтын нәрсені түзету немесе аккаунт пен деректерді жою үшін аккаунтыңыздың пошта мекенжайынан <a href=\"mailto:%(email)s\">%(email)s</a> мекенжайына жазыңыз. Біз 15 жұмыс күні ішінде жауап береміз."
+msgid "To get a copy of your data or to correct what you cannot change yourself, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
+msgstr "Деректеріңіздің көшірмесін алу немесе өзіңіз өзгерте алмайтын нәрсені түзету үшін аккаунтыңыздың пошта мекенжайынан <a href=\"mailto:%(email)s\">%(email)s</a> мекенжайына жазыңыз. Біз 15 жұмыс күні ішінде жауап береміз."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "How to delete your account"
+msgstr "Аккаунтты қалай жоюға болады"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "Write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account and ask us to delete the account and its data. We answer within 15 working days."
+msgstr "Аккаунтыңыздың пошта мекенжайынан <a href=\"mailto:%(email)s\">%(email)s</a> мекенжайына жазып, аккаунт пен деректерді жоюды сұраңыз. Біз 15 жұмыс күні ішінде жауап береміз."
 
 # DRAFT: to be checked by a native speaker.
 #: accounts/templates/accounts/register.html
@@ -2801,13 +2848,13 @@ msgstr "Сәтсіз кіру әрекеттері туралы жазбалар
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Server logs.</strong> The web server and the application record each request: the page address (including a search query in it), the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days, the application log for 30 days."
-msgstr "<strong>Сервер журналдары.</strong> Веб-сервер мен қолданба әр сұрауды жазып алады: бет мекенжайын (егер мекенжайда болса, іздеу сұрауымен бірге), сіз келген бетті (Referer), браузер деректерін (User-Agent) және уақытты. Бұл журналдарда IP мекенжайыңыз жоқ. Веб-сервер журналы 14 күн, қолданба журналы 30 күн сақталады."
+msgid "<strong>Server logs.</strong> The server in Almaty records each request: your IP address, the country determined from it, the page address (including a search query in it) and the time. These records are kept for 3 days. On the server in Astana, the web server and the application record the page address, the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days, the application log for 30 days."
+msgstr "<strong>Сервер журналдары.</strong> Алматыдағы сервер әр сұрауды жазып алады: IP мекенжайыңызды, сол бойынша анықталған елді, бет мекенжайын (егер мекенжайда болса, іздеу сұрауымен бірге) және уақытты. Бұл жазбалар 3 күн сақталады. Астанадағы серверде веб-сервер мен қолданба бет мекенжайын, сіз келген бетті (Referer), браузер деректерін (User-Agent) және уақытты жазып алады. Бұл журналдарда IP мекенжайыңыз жоқ. Веб-сервер журналы 14 күн, қолданба журналы 30 күн сақталады."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server for 30 days. The 7 most recent copies are always kept, even if they are older. Data deleted from the site stays in backups until the copies that contain it are deleted, normally within 30 days."
-msgstr "<strong>Сақтық көшірмелер.</strong> Біз күн сайын дерекқор мен жүктелген файлдардың сақтық көшірмесін жасап, оны сол серверде 30 күн сақтаймыз. Соңғы 7 көшірме, тіпті ескірек болса да, әрқашан сақталады. Сайттан жойылған деректер өздері бар көшірмелер жойылғанша сақтық көшірмелерде қалады – әдетте 30 күн ішінде."
+msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server for 30 days. The 7 most recent copies are always kept, even if they are older. Data deleted from the site, including failed sign-in records with an IP address, stays in backups until the copies that contain it are deleted, normally within 30 days."
+msgstr "<strong>Сақтық көшірмелер.</strong> Біз күн сайын дерекқор мен жүктелген файлдардың сақтық көшірмесін жасап, оны сол серверде 30 күн сақтаймыз. Соңғы 7 көшірме, тіпті ескірек болса да, әрқашан сақталады. Сайттан жойылған деректер, соның ішінде IP мекенжайы бар сәтсіз кіру әрекеттері туралы жазбалар, өздері бар көшірмелер жойылғанша сақтық көшірмелерде қалады – әдетте 30 күн ішінде."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
@@ -2828,9 +2875,14 @@ msgstr "<strong>Кері байланыс.</strong> Хабарламаңыз ж�
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
+msgid "<strong>Servercore.</strong> Traffic to rafs.app normally passes through our server, rented from the hosting provider Servercore in Almaty, Kazakhstan. It receives your IP address and the requests your browser sends, and forwards them to the RAFS server in Astana."
+msgstr "<strong>Servercore.</strong> Әдетте rafs.app сайтына трафик Алматыдағы (Қазақстан) Servercore хостинг-провайдерінен жалға алынған серверіміз арқылы өтеді. Ол сіздің IP мекенжайыңызды және браузер жіберетін сұрауларды қабылдап, оларды Астанадағы RAFS серверіне жібереді."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
 #, python-format
-msgid "<strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers the site and protects it from attacks. Cloudflare sees your IP address and the requests your browser sends. Cloudflare also receives emails sent to %(email)s and forwards them to the operator's Gmail mailbox."
-msgstr "<strong>Cloudflare.</strong> rafs.app сайтына барлық трафик Cloudflare арқылы өтеді: ол сайтты жеткізеді және оны шабуылдардан қорғайды. Cloudflare сіздің IP мекенжайыңызды және браузер жіберетін сұрауларды көреді. Сондай-ақ Cloudflare %(email)s мекенжайына келген хаттарды қабылдап, оларды оператордың Gmail-дегі пошта жәшігіне жібереді."
+msgid "<strong>Cloudflare.</strong> During a failure or an attack, traffic to rafs.app may temporarily pass through Cloudflare instead of the server in Almaty. Cloudflare then sees your IP address and the requests your browser sends. Cloudflare also runs the DNS of rafs.app, receives emails sent to %(email)s and forwards them to the operator's Gmail mailbox."
+msgstr "<strong>Cloudflare.</strong> Ақау немесе шабуыл кезінде rafs.app сайтына трафик Алматыдағы сервердің орнына уақытша Cloudflare арқылы өтуі мүмкін. Ондай кезде Cloudflare сіздің IP мекенжайыңызды және браузер жіберетін сұрауларды көреді. Сондай-ақ Cloudflare rafs.app доменінің DNS қызметін қамтамасыз етеді, %(email)s мекенжайына келген хаттарды қабылдап, оларды оператордың Gmail-дегі пошта жәшігіне жібереді."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html

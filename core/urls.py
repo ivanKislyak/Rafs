@@ -1,6 +1,6 @@
 from django.urls import path, include
 from .privacy import CONTACT_EMAIL, POLICY_DATE, POLICY_VERSION
-from .views import HomePageView, leaderboard
+from .views import HomePageView, PrivacyNoticeAPIView, leaderboard
 from django.views.generic import TemplateView
 
 app_name = "core"
@@ -23,4 +23,5 @@ urlpatterns = [
         ),
         name="privacy",
     ),
+    path("privacy/notice/", PrivacyNoticeAPIView.as_view(), name="privacy_notice"),
 ]

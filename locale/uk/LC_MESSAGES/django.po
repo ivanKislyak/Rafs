@@ -2607,8 +2607,8 @@ msgstr "<strong>Історія пошуку.</strong> Якщо ви увійшл
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Technical data.</strong> Your IP address, to limit how often requests can be sent (for example, sign-ups, reviews and feedback) and to protect sign-in from password guessing. After a failed sign-in we keep the IP address, the username entered and the browser identification (User-Agent)."
-msgstr "<strong>Технічні дані.</strong> IP-адреса – щоб обмежувати частоту запитів (наприклад, реєстрацій, рецензій і повідомлень зворотного зв’язку) та захищати вхід від підбору пароля. Після невдалої спроби входу ми зберігаємо IP-адресу, введене ім’я користувача і дані про браузер (User-Agent)."
+msgid "<strong>Technical data.</strong> Your IP address, to limit how often requests can be sent (for example, sign-ups, reviews and feedback), to protect sign-in from password guessing and to investigate failures and attacks using the server logs. After a failed sign-in we keep the IP address, the username entered and the browser identification (User-Agent)."
+msgstr "<strong>Технічні дані.</strong> IP-адреса – щоб обмежувати частоту запитів (наприклад, реєстрацій, рецензій і повідомлень зворотного зв’язку), захищати вхід від підбору пароля та з’ясовувати причини збоїв і атак за журналами сервера. Після невдалої спроби входу ми зберігаємо IP-адресу, введене ім’я користувача і дані про браузер (User-Agent)."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
@@ -2757,8 +2757,44 @@ msgstr "Зміни політики"
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "A new version of the policy is published on this page with a new number and date. At sign-up we record which version you accepted."
-msgstr "Нова редакція політики публікується на цій сторінці з новим номером і датою. Під час реєстрації ми записуємо, яку редакцію ви прийняли."
+msgid "A new version of the policy is published on this page with a new number and date. When you accept it, at sign-up or in a notice on the site, we record the version and the date."
+msgstr "Нова редакція політики публікується на цій сторінці з новим номером і датою. Коли ви приймаєте її під час реєстрації або в повідомленні на сайті, ми записуємо номер редакції і дату."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "Could not save your choice. Please try again."
+msgstr "Не вдалося зберегти ваш вибір. Спробуйте ще раз."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "The policy has just been updated. Reload the page to see the new version."
+msgstr "Політика щойно оновилася. Перезавантажте сторінку, щоб побачити нову редакцію."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "The privacy policy has changed"
+msgstr "Політика конфіденційності змінилася"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "Traffic to the site now goes through our server in Almaty. It keeps a request log with your IP address and country for 3 days. Cloudflare carries the traffic only during a failure or an attack."
+msgstr "Трафік сайту тепер іде через наш сервер в Алмати. На ньому 3 дні зберігається журнал запитів із вашою IP-адресою і країною. Через Cloudflare трафік іде лише під час збою або атаки."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+#, python-format
+msgid "By pressing “I agree”, you agree to the processing of your personal data, including its transfer outside Kazakhstan, as described in the <a href=\"%(privacy_url)s\">privacy policy</a>."
+msgstr "Натискаючи «Погоджуюся», ви погоджуєтеся на обробку ваших персональних даних, зокрема на їх передачу за межі Казахстану, як описано в <a href=\"%(privacy_url)s\">політиці конфіденційності</a>."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "I agree"
+msgstr "Погоджуюся"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "Later"
+msgstr "Пізніше"
 
 # DRAFT: to be checked by a native speaker.
 #: accounts/forms.py
@@ -2787,14 +2823,25 @@ msgstr "<strong>Обліковий запис.</strong> Під час реєст
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "Data is kept in the database and files on the RAFS server in Astana, Kazakhstan."
-msgstr "Дані зберігаються в базі даних і файлах на сервері RAFS в Астані, Казахстан."
+msgid "Data is kept in the database and files on the RAFS server in Astana, Kazakhstan. The server in Almaty keeps only the request log described below under “Server logs”."
+msgstr "Дані зберігаються в базі даних і файлах на сервері RAFS в Астані, Казахстан. На сервері в Алмати зберігається лише журнал запитів, описаний нижче в пункті «Журнали сервера»."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
 #, python-format
-msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
-msgstr "Щоб отримати копію своїх даних, виправити те, що не можна змінити самому, або видалити обліковий запис і дані, напишіть на <a href=\"mailto:%(email)s\">%(email)s</a> з адреси пошти вашого облікового запису. Ми відповідаємо протягом 15 робочих днів."
+msgid "To get a copy of your data or to correct what you cannot change yourself, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
+msgstr "Щоб отримати копію своїх даних або виправити те, що не можна змінити самому, напишіть на <a href=\"mailto:%(email)s\">%(email)s</a> з адреси пошти вашого облікового запису. Ми відповідаємо протягом 15 робочих днів."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "How to delete your account"
+msgstr "Як видалити обліковий запис"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "Write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account and ask us to delete the account and its data. We answer within 15 working days."
+msgstr "Напишіть на <a href=\"mailto:%(email)s\">%(email)s</a> з адреси пошти вашого облікового запису і попросіть видалити обліковий запис і дані. Ми відповідаємо протягом 15 робочих днів."
 
 # DRAFT: to be checked by a native speaker.
 #: accounts/templates/accounts/register.html
@@ -2809,13 +2856,13 @@ msgstr "Записи про невдалі спроби входу – доки 
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Server logs.</strong> The web server and the application record each request: the page address (including a search query in it), the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days, the application log for 30 days."
-msgstr "<strong>Журнали сервера.</strong> Вебсервер і застосунок записують кожен запит: адресу сторінки (разом із пошуковим запитом, якщо він в адресі), сторінку, з якої ви прийшли (Referer), дані браузера (User-Agent) і час. Вашої IP-адреси в цих журналах немає. Журнал вебсервера зберігається 14 днів, журнал застосунку – 30 днів."
+msgid "<strong>Server logs.</strong> The server in Almaty records each request: your IP address, the country determined from it, the page address (including a search query in it) and the time. These records are kept for 3 days. On the server in Astana, the web server and the application record the page address, the page you came from (Referer), the browser identification (User-Agent) and the time. Your IP address is not in these logs. The web server log is kept for 14 days, the application log for 30 days."
+msgstr "<strong>Журнали сервера.</strong> Сервер в Алмати записує кожен запит: вашу IP-адресу, визначену за нею країну, адресу сторінки (разом із пошуковим запитом, якщо він в адресі) і час. Ці записи зберігаються 3 дні. На сервері в Астані вебсервер і застосунок записують адресу сторінки, сторінку, з якої ви прийшли (Referer), дані браузера (User-Agent) і час. Вашої IP-адреси в цих журналах немає. Журнал вебсервера зберігається 14 днів, журнал застосунку – 30 днів."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server for 30 days. The 7 most recent copies are always kept, even if they are older. Data deleted from the site stays in backups until the copies that contain it are deleted, normally within 30 days."
-msgstr "<strong>Резервні копії.</strong> Щодня ми робимо резервну копію бази даних і завантажених файлів і зберігаємо її на тому самому сервері 30 днів. Останні 7 копій зберігаються завжди, навіть якщо вони старші. Дані, видалені із сайту, залишаються в резервних копіях, доки не буде видалено копії, у яких вони є, – зазвичай протягом 30 днів."
+msgid "<strong>Backups.</strong> Every day we make a backup copy of the database and the uploaded files and keep it on the same server for 30 days. The 7 most recent copies are always kept, even if they are older. Data deleted from the site, including failed sign-in records with an IP address, stays in backups until the copies that contain it are deleted, normally within 30 days."
+msgstr "<strong>Резервні копії.</strong> Щодня ми робимо резервну копію бази даних і завантажених файлів і зберігаємо її на тому самому сервері 30 днів. Останні 7 копій зберігаються завжди, навіть якщо вони старші. Дані, видалені із сайту, зокрема записи про невдалі спроби входу з IP-адресою, залишаються в резервних копіях, доки не буде видалено копії, у яких вони є, – зазвичай протягом 30 днів."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
@@ -2836,9 +2883,14 @@ msgstr "<strong>Зворотний зв’язок.</strong> Ваше повід
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
+msgid "<strong>Servercore.</strong> Traffic to rafs.app normally passes through our server, rented from the hosting provider Servercore in Almaty, Kazakhstan. It receives your IP address and the requests your browser sends, and forwards them to the RAFS server in Astana."
+msgstr "<strong>Servercore.</strong> Зазвичай трафік до rafs.app проходить через наш сервер, орендований у хостинг-провайдера Servercore в Алмати, Казахстан. Він отримує вашу IP-адресу і запити, які надсилає браузер, і передає їх на сервер RAFS в Астані."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
 #, python-format
-msgid "<strong>Cloudflare.</strong> All traffic to rafs.app passes through Cloudflare, which delivers the site and protects it from attacks. Cloudflare sees your IP address and the requests your browser sends. Cloudflare also receives emails sent to %(email)s and forwards them to the operator's Gmail mailbox."
-msgstr "<strong>Cloudflare.</strong> Увесь трафік до rafs.app проходить через Cloudflare, який доставляє сайт і захищає його від атак. Cloudflare бачить вашу IP-адресу і запити, які надсилає браузер. Також Cloudflare приймає листи на адресу %(email)s і пересилає їх у поштову скриньку оператора в Gmail."
+msgid "<strong>Cloudflare.</strong> During a failure or an attack, traffic to rafs.app may temporarily pass through Cloudflare instead of the server in Almaty. Cloudflare then sees your IP address and the requests your browser sends. Cloudflare also runs the DNS of rafs.app, receives emails sent to %(email)s and forwards them to the operator's Gmail mailbox."
+msgstr "<strong>Cloudflare.</strong> Під час збою або атаки трафік до rafs.app може тимчасово йти через Cloudflare, а не через сервер в Алмати. Тоді Cloudflare бачить вашу IP-адресу і запити, які надсилає браузер. Також Cloudflare обслуговує DNS домену rafs.app, приймає листи на адресу %(email)s і пересилає їх у поштову скриньку оператора в Gmail."
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html

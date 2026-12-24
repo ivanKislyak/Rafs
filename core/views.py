@@ -1,12 +1,18 @@
 from django.db.models import Prefetch
 from django.shortcuts import render
 from django.views.generic import TemplateView
+from rest_framework import serializers, status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from accounts.models import User
 from movies.models import Movie
 from movies.services.cache import top_movies
 from .leaderboard import place_of, top_users
 from .models import HomepageCollection, HomepageCollectionItem
+from .privacy import POLICY_VERSION, accept_policy, snooze_notice
 
 class HomePageView(TemplateView):
     template_name = "core/home.html"
@@ -76,3 +82,26 @@ def leaderboard(request):
         "viewer_in_top": viewer_in_top,
         "viewer_without_place": viewer.is_authenticated and not viewer_in_top and viewer_row is None,
     })
+
+
+class PrivacyNoticeSerializer(serializers.Serializer):
+    action = serializers.ChoiceField(choices=("accept", "later"))
+    version = serializers.CharField(max_length=20)
+
+
+class PrivacyNoticeAPIView(APIView):
+    """The two buttons of the "privacy policy has changed" notice."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request: Request) -> Response:
+        serializer = PrivacyNoticeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        # A tab opened before an update shows the old text: never record consent to a version the user has not seen.
+        if serializer.validated_data["version"] != POLICY_VERSION:
+            return Response({"detail": "outdated"}, status=status.HTTP_409_CONFLICT)
+        if serializer.validated_data["action"] == "accept":
+            accept_policy(request)
+        else:
+            snooze_notice(request)
+        return Response(status=status.HTTP_204_NO_CONTENT)
