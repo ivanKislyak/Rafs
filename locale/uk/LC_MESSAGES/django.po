@@ -3229,6 +3229,28 @@ msgstr[1] "%(counter)s рецензії"
 msgstr[2] "%(counter)s рецензій"
 msgstr[3] "%(counter)s рецензії"
 
+# DRAFT: to be checked by a native speaker.
+#: accounts/views.py
+#, python-format
+msgid "%(counter)s public playlist"
+msgid_plural "%(counter)s public playlists"
+msgstr[0] "%(counter)s публічний плейлист"
+msgstr[1] "%(counter)s публічні плейлисти"
+msgstr[2] "%(counter)s публічних плейлистів"
+msgstr[3] "%(counter)s публічних плейлистів"
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/views.py
+#, python-format
+msgid "%(name)s on RAFS, a site for ratings and reviews of films, series and anime."
+msgstr "%(name)s на RAFS – сайті оцінок і рецензій на фільми, серіали та аніме."
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/views.py
+#, python-format
+msgid "%(name)s on RAFS: %(stats)s. Ratings and reviews of films, series and anime."
+msgstr "%(name)s на RAFS: %(stats)s. Оцінки та рецензії на фільми, серіали й аніме."
+
 # DRAFT
 #: movies/templates/movies/_user_reviews_empty.html
 #, python-format

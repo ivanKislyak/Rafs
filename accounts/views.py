@@ -10,7 +10,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Count, IntegerField, OuterRef, Prefetch, Subquery, Value
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, ngettext
 from django.utils.formats import get_format
 
 from movies.models import (
@@ -18,6 +18,7 @@ from movies.models import (
     PLAYLIST_NAME_MAX_LENGTH,
 )
 from movies.utils import url_template
+from core.indexing import IS_INDEXABLE_PROFILE
 from core.throttling import retry_after, retry_message, throttle_wait
 from movies.services.profile_playlists import profile_playlists
 from movies.services.review_visibility import reviews_visible_to
@@ -50,6 +51,22 @@ def register(request):
     return render(request, "accounts/register.html", {"register_form": register_form})
 
 
+def describe_profile(profile_user: User, review_count: int, playlist_count: int) -> str:
+    """The search description of a profile: only what every visitor sees on it."""
+    name = f"{profile_user.name} (@{profile_user.username})" if profile_user.name else f"@{profile_user.username}"
+    stats = []
+    if review_count:
+        stats.append(ngettext("%(counter)s review", "%(counter)s reviews", review_count) % {"counter": review_count})
+    if playlist_count:
+        stats.append(ngettext("%(counter)s public playlist", "%(counter)s public playlists", playlist_count)
+                     % {"counter": playlist_count})
+    if not stats:
+        return _("%(name)s on RAFS, a site for ratings and reviews of films, series and anime.") % {"name": name}
+    return _("%(name)s on RAFS: %(stats)s. Ratings and reviews of films, series and anime.") % {
+        "name": name, "stats": ", ".join(stats),
+    }
+
+
 def profile(request, username):
     reply_count = (
         ReviewReply.objects.filter(user_id=OuterRef("pk"))
@@ -64,6 +81,7 @@ def profile(request, username):
                 Subquery(reply_count, output_field=IntegerField()),
                 Value(0),
             ),
+            is_indexable=IS_INDEXABLE_PROFILE,
         )
         .prefetch_related(
             Prefetch(
@@ -113,6 +131,10 @@ def profile(request, username):
     playlist_cards = profile_playlists(profile_user, request.user)
     # The Reviews card links to /@<username>/reviews/: its number is what that page lists for this viewer.
     review_count = reviews_visible_to(request.user, profile_user).count()
+    # Saved playlists of other people and private ones are listed only for the owner: not part of the description.
+    public_playlist_count = sum(
+        card.owner_username == profile_user.username and not card.is_private for card in playlist_cards
+    )
 
     return render(
         request,
@@ -120,6 +142,7 @@ def profile(request, username):
         {
             "profile_user": profile_user,
             "is_owner": is_owner,
+            "description": describe_profile(profile_user, review_count, public_playlist_count),
             "review_count": review_count,
             "profile_role": _("Newcomer"),
             "watch_statuses": watch_statuses,

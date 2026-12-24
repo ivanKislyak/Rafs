@@ -3209,6 +3209,26 @@ msgid_plural "%(counter)s reviews"
 msgstr[0] "%(counter)s рецензия"
 msgstr[1] "%(counter)s рецензия"
 
+# DRAFT: to be checked by a native speaker.
+#: accounts/views.py
+#, python-format
+msgid "%(counter)s public playlist"
+msgid_plural "%(counter)s public playlists"
+msgstr[0] "%(counter)s ашық плейлист"
+msgstr[1] "%(counter)s ашық плейлист"
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/views.py
+#, python-format
+msgid "%(name)s on RAFS, a site for ratings and reviews of films, series and anime."
+msgstr "%(name)s RAFS сайтында – фильмдерге, сериалдарға және анимеге арналған бағалар мен рецензиялар сайты."
+
+# DRAFT: to be checked by a native speaker.
+#: accounts/views.py
+#, python-format
+msgid "%(name)s on RAFS: %(stats)s. Ratings and reviews of films, series and anime."
+msgstr "%(name)s RAFS сайтында: %(stats)s. Фильмдерге, сериалдарға және анимеге берілген бағалар мен рецензиялар."
+
 # DRAFT
 #: movies/templates/movies/_user_reviews_empty.html
 #, python-format
