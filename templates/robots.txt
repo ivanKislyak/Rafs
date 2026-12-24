@@ -1,4 +1,6 @@
 User-agent: *
 Disallow: /admin/
+Disallow: /accounts/
+Disallow: /feedback/?
 
 Sitemap: https://rafs.app/sitemap.xml
