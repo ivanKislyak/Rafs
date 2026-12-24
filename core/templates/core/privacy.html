@@ -4,7 +4,7 @@
     Written from what the code does (cookies, models, services); see core/privacy.py.
     A change in substance needs a new POLICY_VERSION and POLICY_DATE there.
     Not visible from this code: the request log with IP addresses is kept by Pangolin on the VPS in Almaty,
-    7 days = its organization setting for request log retention. Change the page together with that setting.
+    3 days = its organization setting for request log retention. Change the page together with that setting.
 {% endcomment %}
 {% block title %}{% translate "Privacy policy" %} · RAFS{% endblock %}
 {% block meta_description %}
@@ -240,7 +240,7 @@
                 {% blocktranslate trimmed %}
                     <strong>Server logs.</strong> The server in Almaty records each request: your IP address, the
                     country determined from it, the page address (including a search query in it) and the time. These
-                    records are kept for 7 days. On the server in Astana, the web server and the application record
+                    records are kept for 3 days. On the server in Astana, the web server and the application record
                     the page address, the page you came from (Referer), the browser identification (User-Agent) and
                     the time. Your IP address is not in these logs. The web server log is kept for 14 days, the
                     application log for 30 days.
