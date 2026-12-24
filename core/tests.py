@@ -1,8 +1,9 @@
+from xml.etree import ElementTree
+
 from django.contrib.auth import get_user_model
 from django.contrib.staticfiles import finders
 from django.core.cache import cache
 from django.test import SimpleTestCase, TestCase
-from PIL import Image
 from core.perf import QueryBudget
 from movies.models import Movie, Review
 from django.urls import reverse
@@ -10,10 +11,13 @@ from django.urls import reverse
 
 class DefaultAvatarTests(SimpleTestCase):
     def test_shared_default_avatar_has_one_valid_source(self):
-        sources = finders.find("images/default_profile_img.png", find_all=True)
+        sources = finders.find("images/default-avatar.svg", find_all=True)
         self.assertEqual(len(sources), 1, sources)
-        with Image.open(sources[0]) as image:
-            image.verify()
+        # Pillow does not open SVG: parse it as XML (a broken file raises ParseError) and check the root.
+        svg = ElementTree.parse(sources[0]).getroot()
+        self.assertEqual(svg.tag, "{http://www.w3.org/2000/svg}svg")
+        self.assertEqual(svg.get("viewBox"), "0 0 100 100")
+        self.assertGreater(len(svg), 0, "the picture is empty")
 
 
 class TestHomePageView(TestCase):

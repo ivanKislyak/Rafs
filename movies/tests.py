@@ -98,7 +98,7 @@ class SearchResultsAPITests(TestCase):
         self.assertEqual(review["title"], self.movies[0].name)
         self.assertEqual(review["description"], self.review.text)
         self.assertEqual(review["author"]["url"], "/@search-author/")
-        self.assertEqual(review["author"]["image"], "/static/images/default_profile_img.png")
+        self.assertEqual(review["author"]["image"], "/static/images/default-avatar.svg")
         self.assertTrue(review["created_at"])
         user = next(r for r in results if r["type"] == "user" and not r["is_deleted"])
         self.assertEqual(user["url"], "/@search-author/")

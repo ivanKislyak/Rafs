@@ -7,9 +7,9 @@
                     <img loading="lazy"
                          decoding="async"
                          class="review-comment-avatar"
-                         data-fallback-src="{% static 'images/default_profile_img.png' %}"
+                         data-fallback-src="{% static 'images/default-avatar.svg' %}"
                          onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
-                         src="{% static 'images/default_profile_img.png' %}"
+                         src="{% static 'images/default-avatar.svg' %}"
                          alt="">
                 </span>
                 <span class="review-comment-author">{% translate "Deleted user" %}</span>
@@ -21,7 +21,7 @@
                         <img loading="lazy"
                              decoding="async"
                              class="review-comment-avatar"
-                             data-fallback-src="{% static 'images/default_profile_img.png' %}"
+                             data-fallback-src="{% static 'images/default-avatar.svg' %}"
                              onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
                              src="{{ review.user.avatar_image.url }}"
                              alt="{{ review.user.username }}">
@@ -29,9 +29,9 @@
                         <img loading="lazy"
                              decoding="async"
                              class="review-comment-avatar"
-                             data-fallback-src="{% static 'images/default_profile_img.png' %}"
+                             data-fallback-src="{% static 'images/default-avatar.svg' %}"
                              onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
-                             src="{% static 'images/default_profile_img.png' %}"
+                             src="{% static 'images/default-avatar.svg' %}"
                              alt="{{ review.user.username }}">
                     {% endif %}
                 </a>
@@ -215,9 +215,9 @@
                                     <img loading="lazy"
                                          decoding="async"
                                          class="review-reply-avatar"
-                                         data-fallback-src="{% static 'images/default_profile_img.png' %}"
+                                         data-fallback-src="{% static 'images/default-avatar.svg' %}"
                                          onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
-                                         src="{% static 'images/default_profile_img.png' %}"
+                                         src="{% static 'images/default-avatar.svg' %}"
                                          alt="">
                                 </span>
                                 <span class="review-reply-author">{% translate "Deleted user" %}</span>
@@ -229,7 +229,7 @@
                                         <img loading="lazy"
                                              decoding="async"
                                              class="review-reply-avatar"
-                                             data-fallback-src="{% static 'images/default_profile_img.png' %}"
+                                             data-fallback-src="{% static 'images/default-avatar.svg' %}"
                                              onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
                                              src="{{ reply.user.avatar_image.url }}"
                                              alt="{{ reply.user.username }}">
@@ -237,9 +237,9 @@
                                         <img loading="lazy"
                                              decoding="async"
                                              class="review-reply-avatar"
-                                             data-fallback-src="{% static 'images/default_profile_img.png' %}"
+                                             data-fallback-src="{% static 'images/default-avatar.svg' %}"
                                              onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
-                                             src="{% static 'images/default_profile_img.png' %}"
+                                             src="{% static 'images/default-avatar.svg' %}"
                                              alt="{{ reply.user.username }}">
                                     {% endif %}
                                 </a>

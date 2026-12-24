@@ -122,8 +122,8 @@
                                 aria-controls="header-profile-panel">
                             <span class="header-username" data-current-username>{{ user.username }}</span>
                             <img class="header-user-avatar"
-                                 src="{% if user.avatar_image %}{{ user.avatar_image.url }}{% else %}{% static 'images/default_profile_img.png' %}{% endif %}"
-                                 data-fallback-src="{% static 'images/default_profile_img.png' %}"
+                                 src="{% if user.avatar_image %}{{ user.avatar_image.url }}{% else %}{% static 'images/default-avatar.svg' %}{% endif %}"
+                                 data-fallback-src="{% static 'images/default-avatar.svg' %}"
                                  onerror="this.onerror=null; this.src=this.dataset.fallbackSrc;"
                                  alt="">
                             <span class="header-profile-chevron" aria-hidden="true"></span>
