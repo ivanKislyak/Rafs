@@ -3140,3 +3140,15 @@ msgstr "%(name)s на RAFS: %(stats)s. Оценки и рецензии на ф�
 #, python-format
 msgid "%(name)s has not written any reviews yet"
 msgstr "У %(name)s пока нет рецензий"
+
+#: templates/_footer.html
+msgid "Find us online"
+msgstr "Мы в сети"
+
+#: templates/_footer.html
+msgid "Developer channel"
+msgstr "Канал разработчика"
+
+#: templates/_footer.html
+msgid "Source code"
+msgstr "Исходный код"
