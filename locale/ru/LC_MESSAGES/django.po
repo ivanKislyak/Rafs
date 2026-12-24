@@ -2703,8 +2703,37 @@ msgid "Changes to this policy"
 msgstr "Изменения политики"
 
 #: core/templates/core/privacy.html
-msgid "A new version of the policy is published on this page with a new number and date. At sign-up we record which version you accepted."
-msgstr "Новая редакция политики публикуется на этой странице с новым номером и датой. При регистрации мы записываем, какую редакцию вы приняли."
+msgid "A new version of the policy is published on this page with a new number and date. When you accept it, at sign-up or in a notice on the site, we record the version and the date."
+msgstr "Новая редакция политики публикуется на этой странице с новым номером и датой. Когда вы принимаете её при регистрации или в уведомлении на сайте, мы записываем номер редакции и дату."
+
+#: core/templates/core/_privacy_notice.html
+msgid "Could not save your choice. Please try again."
+msgstr "Не удалось сохранить ваш выбор. Попробуйте ещё раз."
+
+#: core/templates/core/_privacy_notice.html
+msgid "The policy has just been updated. Reload the page to see the new version."
+msgstr "Политика только что обновилась. Перезагрузите страницу, чтобы увидеть новую редакцию."
+
+#: core/templates/core/_privacy_notice.html
+msgid "The privacy policy has changed"
+msgstr "Политика конфиденциальности изменилась"
+
+#: core/templates/core/_privacy_notice.html
+msgid "Traffic to the site now goes through our server in Almaty. It keeps a request log with your IP address and country for 3 days. Cloudflare carries the traffic only during a failure or an attack."
+msgstr "Трафик сайта теперь идёт через наш сервер в Алматы. На нём 3 дня хранится журнал запросов с вашим IP-адресом и страной. Через Cloudflare трафик идёт только при сбое или атаке."
+
+#: core/templates/core/_privacy_notice.html
+#, python-format
+msgid "By pressing “I agree”, you agree to the processing of your personal data, including its transfer outside Kazakhstan, as described in the <a href=\"%(privacy_url)s\">privacy policy</a>."
+msgstr "Нажимая «Согласен», вы соглашаетесь на обработку ваших персональных данных, в том числе на их передачу за пределы Казахстана, как описано в <a href=\"%(privacy_url)s\">политике конфиденциальности</a>."
+
+#: core/templates/core/_privacy_notice.html
+msgid "I agree"
+msgstr "Согласен"
+
+#: core/templates/core/_privacy_notice.html
+msgid "Later"
+msgstr "Позже"
 
 #: accounts/forms.py
 msgid "To create an account, agree to the processing of your personal data"
@@ -2732,8 +2761,17 @@ msgstr "Данные хранятся в базе данных и файлах �
 
 #: core/templates/core/privacy.html
 #, python-format
-msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
-msgstr "Чтобы получить копию своих данных, исправить то, что нельзя изменить самому, или удалить аккаунт и данные, напишите на <a href=\"mailto:%(email)s\">%(email)s</a> с адреса почты вашего аккаунта. Мы отвечаем в течение 15 рабочих дней."
+msgid "To get a copy of your data or to correct what you cannot change yourself, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
+msgstr "Чтобы получить копию своих данных или исправить то, что нельзя изменить самому, напишите на <a href=\"mailto:%(email)s\">%(email)s</a> с адреса почты вашего аккаунта. Мы отвечаем в течение 15 рабочих дней."
+
+#: core/templates/core/privacy.html
+msgid "How to delete your account"
+msgstr "Как удалить аккаунт"
+
+#: core/templates/core/privacy.html
+#, python-format
+msgid "Write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account and ask us to delete the account and its data. We answer within 15 working days."
+msgstr "Напишите на <a href=\"mailto:%(email)s\">%(email)s</a> с адреса почты вашего аккаунта и попросите удалить аккаунт и данные. Мы отвечаем в течение 15 рабочих дней."
 
 #: accounts/templates/accounts/register.html
 #, python-format

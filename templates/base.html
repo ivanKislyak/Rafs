@@ -61,6 +61,9 @@ images are never downloaded. See css/halloween.css for the handoff.
               href="{% static 'css/components/profile-menu.css' %}" />
         <link rel="stylesheet" href="{% static 'css/components/checkbox.css' %}" />
         <link rel="stylesheet" href="{% static 'css/components/like-heart.css' %}" />
+        {% if privacy_notice_version %}
+            <link rel="stylesheet" href="{% static 'core/css/privacy-notice.css' %}" />
+        {% endif %}
         {% if user.is_authenticated %}
             <link rel="stylesheet" href="{% static 'notifications/css/bell.css' %}" />
         {% endif %}
@@ -96,6 +99,9 @@ images are never downloaded. See css/halloween.css for the handoff.
                 {% endfor %}
             </div>
         {% endif %}
+        {% if privacy_notice_version %}
+            {% include "core/_privacy_notice.html" %}
+        {% endif %}
         <div class="main-container">
             {% block content %}{% endblock %}
         </div>
@@ -115,6 +121,9 @@ images are never downloaded. See css/halloween.css for the handoff.
         {% if user.is_authenticated %}
             <script src="{% static 'movies/js/liked-titles.js' %}" defer></script>
             <script src="{% static 'notifications/js/bell.js' %}" defer></script>
+        {% endif %}
+        {% if privacy_notice_version %}
+            <script src="{% static 'core/js/privacy-notice.js' %}" defer></script>
         {% endif %}
         <script src="{% static 'js/halloween-award.js' %}" defer></script>
         <script src="{% static 'js/notifications.js' %}" defer></script>

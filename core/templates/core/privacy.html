@@ -265,9 +265,16 @@
             </p>
             <p>
                 {% blocktranslate trimmed with email=contact_email %}
-                    To get a copy of your data, to correct what you cannot change yourself or to delete your account
-                    and data, write to <a href="mailto:{{ email }}">{{ email }}</a> from the email address of your
-                    account. We answer within 15 working days.
+                    To get a copy of your data or to correct what you cannot change yourself, write to
+                    <a href="mailto:{{ email }}">{{ email }}</a> from the email address of your account. We answer
+                    within 15 working days.
+                {% endblocktranslate %}
+            </p>
+            <h3 id="privacy-delete">{% translate "How to delete your account" %}</h3>
+            <p>
+                {% blocktranslate trimmed with email=contact_email %}
+                    Write to <a href="mailto:{{ email }}">{{ email }}</a> from the email address of your account and ask
+                    us to delete the account and its data. We answer within 15 working days.
                 {% endblocktranslate %}
             </p>
             <p>
@@ -289,8 +296,8 @@
             <h2 id="privacy-changes">{% translate "Changes to this policy" %}</h2>
             <p>
                 {% blocktranslate trimmed %}
-                    A new version of the policy is published on this page with a new number and date. At sign-up we
-                    record which version you accepted.
+                    A new version of the policy is published on this page with a new number and date. When you accept
+                    it, at sign-up or in a notice on the site, we record the version and the date.
                 {% endblocktranslate %}
             </p>
         </section>

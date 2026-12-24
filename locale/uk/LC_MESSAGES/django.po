@@ -2757,8 +2757,44 @@ msgstr "Зміни політики"
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "A new version of the policy is published on this page with a new number and date. At sign-up we record which version you accepted."
-msgstr "Нова редакція політики публікується на цій сторінці з новим номером і датою. Під час реєстрації ми записуємо, яку редакцію ви прийняли."
+msgid "A new version of the policy is published on this page with a new number and date. When you accept it, at sign-up or in a notice on the site, we record the version and the date."
+msgstr "Нова редакція політики публікується на цій сторінці з новим номером і датою. Коли ви приймаєте її під час реєстрації або в повідомленні на сайті, ми записуємо номер редакції і дату."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "Could not save your choice. Please try again."
+msgstr "Не вдалося зберегти ваш вибір. Спробуйте ще раз."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "The policy has just been updated. Reload the page to see the new version."
+msgstr "Політика щойно оновилася. Перезавантажте сторінку, щоб побачити нову редакцію."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "The privacy policy has changed"
+msgstr "Політика конфіденційності змінилася"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "Traffic to the site now goes through our server in Almaty. It keeps a request log with your IP address and country for 3 days. Cloudflare carries the traffic only during a failure or an attack."
+msgstr "Трафік сайту тепер іде через наш сервер в Алмати. На ньому 3 дні зберігається журнал запитів із вашою IP-адресою і країною. Через Cloudflare трафік іде лише під час збою або атаки."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+#, python-format
+msgid "By pressing “I agree”, you agree to the processing of your personal data, including its transfer outside Kazakhstan, as described in the <a href=\"%(privacy_url)s\">privacy policy</a>."
+msgstr "Натискаючи «Погоджуюся», ви погоджуєтеся на обробку ваших персональних даних, зокрема на їх передачу за межі Казахстану, як описано в <a href=\"%(privacy_url)s\">політиці конфіденційності</a>."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "I agree"
+msgstr "Погоджуюся"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "Later"
+msgstr "Пізніше"
 
 # DRAFT: to be checked by a native speaker.
 #: accounts/forms.py
@@ -2793,8 +2829,19 @@ msgstr "Дані зберігаються в базі даних і файлах
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
 #, python-format
-msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
-msgstr "Щоб отримати копію своїх даних, виправити те, що не можна змінити самому, або видалити обліковий запис і дані, напишіть на <a href=\"mailto:%(email)s\">%(email)s</a> з адреси пошти вашого облікового запису. Ми відповідаємо протягом 15 робочих днів."
+msgid "To get a copy of your data or to correct what you cannot change yourself, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
+msgstr "Щоб отримати копію своїх даних або виправити те, що не можна змінити самому, напишіть на <a href=\"mailto:%(email)s\">%(email)s</a> з адреси пошти вашого облікового запису. Ми відповідаємо протягом 15 робочих днів."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "How to delete your account"
+msgstr "Як видалити обліковий запис"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "Write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account and ask us to delete the account and its data. We answer within 15 working days."
+msgstr "Напишіть на <a href=\"mailto:%(email)s\">%(email)s</a> з адреси пошти вашого облікового запису і попросіть видалити обліковий запис і дані. Ми відповідаємо протягом 15 робочих днів."
 
 # DRAFT: to be checked by a native speaker.
 #: accounts/templates/accounts/register.html

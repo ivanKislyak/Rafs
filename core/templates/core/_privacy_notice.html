@@ -1,0 +1,40 @@
+{% load i18n %}
+{% comment %}
+    For signed-in users whose accepted policy version is not the current one (core.privacy.needs_privacy_notice).
+    "What has changed" is about version 1.1: rewrite it together with POLICY_VERSION.
+{% endcomment %}
+<section class="privacy-notice"
+         aria-labelledby="privacy-notice-title"
+         data-privacy-notice
+         data-url="{% url 'core:privacy_notice' %}"
+         data-version="{{ privacy_notice_version }}"
+         data-msg-error="{% translate 'Could not save your choice. Please try again.' %}"
+         data-msg-outdated="{% translate 'The policy has just been updated. Reload the page to see the new version.' %}">
+    <div class="privacy-notice-inner">
+        <div class="privacy-notice-text">
+            <p class="privacy-notice-title" id="privacy-notice-title">{% translate "The privacy policy has changed" %}</p>
+            <p>
+                {% blocktranslate trimmed %}
+                    Traffic to the site now goes through our server in Almaty. It keeps a request log with your IP
+                    address and country for 3 days. Cloudflare carries the traffic only during a failure or an attack.
+                {% endblocktranslate %}
+            </p>
+            <p>
+                {% url 'core:privacy' as privacy_url %}
+                {% blocktranslate trimmed %}
+                    By pressing “I agree”, you agree to the processing of your personal data, including its transfer
+                    outside Kazakhstan, as described in the <a href="{{ privacy_url }}">privacy policy</a>.
+                {% endblocktranslate %}
+            </p>
+            <p class="privacy-notice-error" data-privacy-notice-error role="alert" hidden></p>
+        </div>
+        <div class="privacy-notice-actions">
+            <button class="privacy-notice-button is-primary" type="button" data-privacy-notice-action="accept">
+                {% translate "I agree" %}
+            </button>
+            <button class="privacy-notice-button" type="button" data-privacy-notice-action="later">
+                {% translate "Later" %}
+            </button>
+        </div>
+    </div>
+</section>

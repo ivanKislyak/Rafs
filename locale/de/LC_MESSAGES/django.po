@@ -2749,8 +2749,44 @@ msgstr "Änderungen dieser Datenschutzerklärung"
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
-msgid "A new version of the policy is published on this page with a new number and date. At sign-up we record which version you accepted."
-msgstr "Eine neue Fassung wird auf dieser Seite mit neuer Nummer und neuem Datum veröffentlicht. Bei der Registrierung speichern wir, welche Fassung du akzeptiert hast."
+msgid "A new version of the policy is published on this page with a new number and date. When you accept it, at sign-up or in a notice on the site, we record the version and the date."
+msgstr "Eine neue Fassung wird auf dieser Seite mit neuer Nummer und neuem Datum veröffentlicht. Wenn du sie bei der Registrierung oder in einem Hinweis auf der Website akzeptierst, speichern wir die Fassung und das Datum."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "Could not save your choice. Please try again."
+msgstr "Deine Auswahl konnte nicht gespeichert werden. Bitte versuche es erneut."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "The policy has just been updated. Reload the page to see the new version."
+msgstr "Die Datenschutzerklärung wurde gerade aktualisiert. Lade die Seite neu, um die neue Fassung zu sehen."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "The privacy policy has changed"
+msgstr "Die Datenschutzerklärung hat sich geändert"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "Traffic to the site now goes through our server in Almaty. It keeps a request log with your IP address and country for 3 days. Cloudflare carries the traffic only during a failure or an attack."
+msgstr "Der Datenverkehr der Website läuft jetzt über unseren Server in Almaty. Dort wird 3 Tage lang ein Anfrageprotokoll mit deiner IP-Adresse und deinem Land gespeichert. Über Cloudflare läuft der Datenverkehr nur bei einer Störung oder einem Angriff."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+#, python-format
+msgid "By pressing “I agree”, you agree to the processing of your personal data, including its transfer outside Kazakhstan, as described in the <a href=\"%(privacy_url)s\">privacy policy</a>."
+msgstr "Mit „Ich stimme zu“ willigst du in die Verarbeitung deiner personenbezogenen Daten ein, einschließlich ihrer Übermittlung außerhalb Kasachstans, wie in der <a href=\"%(privacy_url)s\">Datenschutzerklärung</a> beschrieben."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "I agree"
+msgstr "Ich stimme zu"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/_privacy_notice.html
+msgid "Later"
+msgstr "Später"
 
 # DRAFT: to be checked by a native speaker.
 #: accounts/forms.py
@@ -2785,8 +2821,19 @@ msgstr "Die Daten werden in der Datenbank und in Dateien auf dem RAFS-Server in 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html
 #, python-format
-msgid "To get a copy of your data, to correct what you cannot change yourself or to delete your account and data, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
-msgstr "Um eine Kopie deiner Daten zu erhalten, zu berichtigen, was du nicht selbst ändern kannst, oder dein Konto und deine Daten zu löschen, schreib von der E-Mail-Adresse deines Kontos an <a href=\"mailto:%(email)s\">%(email)s</a>. Wir antworten innerhalb von 15 Arbeitstagen."
+msgid "To get a copy of your data or to correct what you cannot change yourself, write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account. We answer within 15 working days."
+msgstr "Um eine Kopie deiner Daten zu erhalten oder zu berichtigen, was du nicht selbst ändern kannst, schreib von der E-Mail-Adresse deines Kontos an <a href=\"mailto:%(email)s\">%(email)s</a>. Wir antworten innerhalb von 15 Arbeitstagen."
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+msgid "How to delete your account"
+msgstr "So löschst du dein Konto"
+
+# DRAFT: to be checked by a native speaker.
+#: core/templates/core/privacy.html
+#, python-format
+msgid "Write to <a href=\"mailto:%(email)s\">%(email)s</a> from the email address of your account and ask us to delete the account and its data. We answer within 15 working days."
+msgstr "Schreib von der E-Mail-Adresse deines Kontos an <a href=\"mailto:%(email)s\">%(email)s</a> und bitte uns, das Konto und seine Daten zu löschen. Wir antworten innerhalb von 15 Arbeitstagen."
 
 # DRAFT: to be checked by a native speaker.
 #: accounts/templates/accounts/register.html
