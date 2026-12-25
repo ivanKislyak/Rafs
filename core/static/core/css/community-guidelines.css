@@ -1,4 +1,4 @@
-/* A single reading column, using the site's light and dark theme tokens. */
+/* A single reading column, using the site's colour tokens. */
 .community-guidelines {
   width: min(76ch, calc(100% - 40px));
   margin: 0 auto;

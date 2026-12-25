@@ -1,5 +1,5 @@
 /* Playlist page: heading, owner controls and a numbered movie list.
- * Colours come from base.css tokens, so light/dark themes follow [data-theme]. */
+ * Colours come from base.css tokens, so the seasonal theme works here too. */
 .playlist-page {
   max-width: 820px;
 }

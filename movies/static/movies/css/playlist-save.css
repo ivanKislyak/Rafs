@@ -1,5 +1,5 @@
 /* Playlist page, someone else's public playlist: "Save" / "Saved" toggle (a sign-in link for guests).
- * Loaded after playlist.css; colours come from base.css tokens, so light/dark themes follow [data-theme]. */
+ * Loaded after playlist.css; colours come from base.css tokens, so the seasonal theme works here too. */
 .playlist-save {
   display: inline-flex;
   align-items: center;

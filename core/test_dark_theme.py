@@ -1,7 +1,10 @@
 """RAFS has one dark interface: no light theme, no switch and no stored choice, also in the seasonal theme."""
 
 from datetime import date
+from pathlib import Path
 
+from django.apps import apps
+from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.core.cache import cache
 from django.test import RequestFactory, TestCase, override_settings
@@ -14,6 +17,15 @@ from core.privacy import POLICY_DATE, POLICY_VERSION
 GUEST_PAGES = ("core:home", "core:about", "movies:catalog", "movies:show_reviews", "feedback:page", "core:privacy",
                "login", "accounts:register")
 MEMBER_PAGES = ("core:home", "movies:catalog", "profile_settings", "movies:library")
+
+
+def own_css() -> dict[str, str]:
+    """Path -> text of the project's stylesheets (not vendor files or installed packages)."""
+    root = Path(settings.BASE_DIR)
+    folders = [root / "static"] + [Path(config.path) / "static" for config in apps.get_app_configs()
+                                   if Path(config.path).parent == root]
+    return {str(path.relative_to(root)): path.read_text(encoding="utf-8")
+            for folder in folders for path in folder.rglob("*.css") if "vendor" not in path.parts}
 
 
 class DarkOnlyPagesTests(TestCase):
@@ -51,6 +63,14 @@ class DarkOnlyPagesTests(TestCase):
 
 
 class DarkOnlySourcesTests(TestCase):
+    def test_own_css_has_no_rules_for_a_theme_attribute(self):
+        css = own_css()
+        # Without this the loop could silently check nothing.
+        self.assertLessEqual({"static/css/base.css", "static/css/halloween.css"}, set(css))
+        for path, text in css.items():
+            with self.subTest(path=path):
+                self.assertNotIn("[data-theme", text)
+
     def test_theme_script_is_gone_and_the_header_clears_the_old_choice(self):
         self.assertIsNone(finders.find("js/theme.js"))
         with open(finders.find("js/header.js"), encoding="utf-8") as stream:

@@ -48,21 +48,6 @@ html[data-event="halloween-2026"] {
   --halloween-danger-hover: #843fc0;
 }
 
-html[data-event="halloween-2026"][data-theme="light"] {
-  color-scheme: light;
-  --color-bg: #f4f1ec;
-  --color-surface: #fcfaf7;
-  --color-surface-raised: #ffffff;
-  --color-border: #d3cec6;
-  --color-text: #201e1c;
-  --color-text-muted: #66615c;
-  --color-accent-glow: rgb(113 48 165 / 5%);
-  --halloween-orange-text: #934812;
-  --halloween-purple: #7130a5;
-  --halloween-green: #516e31;
-  --halloween-error: #a51d1d;
-}
-
 /* Existing logo dimensions and ordinary hover rules remain untouched. */
 html[data-event="halloween-2026"] .header-inner > .logo > :is(.logo-img, .red-logo-img, .blue-logo-img),
 html[data-event="halloween-2026"] .footer-logo:not(.halloween-art) {
@@ -269,11 +254,6 @@ html[data-event="halloween-2026"] .review-live-score-value {
 }
 html[data-event="halloween-2026"] .review-range-value {
   color: var(--color-accent);
-}
-/* Darker orange keeps native selected controls and slider tracks distinct in
- * light appearance. Button fills stay pumpkin, with dark text in both modes. */
-html[data-event="halloween-2026"] .form-range {
-  --color-action: var(--halloween-orange-text);
 }
 html[data-event="halloween-2026"] .review-rating-item--primary {
   border-color: var(--halloween-orange-text);

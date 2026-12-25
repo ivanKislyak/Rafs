@@ -111,10 +111,6 @@
   color: var(--color-text);
 }
 
-[data-theme="light"] .profile-edit-dialog {
-  color-scheme: light;
-}
-
 .profile-edit-dialog::backdrop {
   background: rgb(4 5 7 / 70%);
 }
