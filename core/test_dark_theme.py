@@ -61,6 +61,14 @@ class DarkOnlyPagesTests(TestCase):
         self.assertIn('data-event="halloween-2026"', self.client.get(reverse("core:home")).content.decode())
         self.assert_no_theme_choice()
 
+    def test_pages_are_declared_dark_before_the_stylesheets(self):
+        """The browser reads the meta tag before any CSS, so there is no white flash while the page loads."""
+        for page, html in self.pages().items():
+            with self.subTest(page=page):
+                meta = '<meta name="color-scheme" content="dark">'
+                self.assertEqual(html.count(meta), 1)
+                self.assertLess(html.index(meta), html.index('rel="stylesheet"'))
+
 
 class DarkOnlySourcesTests(TestCase):
     def test_own_css_has_no_rules_for_a_theme_attribute(self):
@@ -70,6 +78,11 @@ class DarkOnlySourcesTests(TestCase):
         for path, text in css.items():
             with self.subTest(path=path):
                 self.assertNotIn("[data-theme", text)
+
+    def test_color_scheme_is_set_once(self):
+        declared = [path for path, text in own_css().items() for _ in range(text.count("color-scheme:"))]
+        self.assertEqual(declared, ["static/css/base.css"])
+        self.assertIn("color-scheme: dark;", own_css()["static/css/base.css"])
 
     def test_theme_script_is_gone_and_the_header_clears_the_old_choice(self):
         self.assertIsNone(finders.find("js/theme.js"))

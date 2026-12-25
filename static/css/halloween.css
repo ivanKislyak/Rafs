@@ -13,7 +13,6 @@
  */
 
 html[data-event="halloween-2026"] {
-  color-scheme: dark;
   --rafs-logo-red: #7130a5;
   --rafs-red-deep: var(--color-action-active);
   --rafs-red-action: var(--color-action);

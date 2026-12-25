@@ -7,6 +7,9 @@
 }
 
 :root {
+  /* The site is dark only: native fields, menus, the date picker and scrollbars are dark too. */
+  color-scheme: dark;
+
   --rafs-logo-red: #a9241d;
 
   --rafs-red-deep: #681010;
