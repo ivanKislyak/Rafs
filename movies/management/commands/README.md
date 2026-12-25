@@ -6,12 +6,11 @@ data. All commands run from the project root: `python manage.py <command>`.
 
 ## Before you run anything
 
-- **These lose data for good:** `erase_user --apply`, `import_movies`,
-  `sync_wikidata_movie`. The last two are obsolete; do not run them.
+- **This loses data for good:** `erase_user --apply`.
 - `optimize_media` replaces image files with smaller, lossy ones. Originals
   survive only in `--backup-dir`.
-- `rebuild_search_index`, `recalculate_rank_scores`, `import_movies` and
-  `sync_wikidata_movie` have no preview: they write as soon as they start.
+- `rebuild_search_index` and `recalculate_rank_scores` have no preview: they
+  write as soon as they start.
 - `--dry-run` never changes the Django database, but it is not free: importers
   still call TMDB and Wikidata and save their cache, candidates and skipped rows
   in the state directory.
@@ -44,21 +43,15 @@ sites. "Interrupt" means `Ctrl+C`.
 | `optimize_media` | Shrinks stored avatars and movie covers | Yes, file names; also the files | No | Yes | **No**; a file can be lost from `media/` | [below](#optimize_media) |
 | `erase_user` | Erases an account and all its data | **Only with `--apply`; irreversible** | No | No; a list is the default | Safe until the deletion commits | [guide](../../../accounts/management/commands/README_erase_user.md) |
 | `check_wikidata` | Queues a Celery task that logs one title's name | No | Yes, in the worker | No | Safe | [below](#check_wikidata) |
-| `import_movies` | **Obsolete.** Loads `movies/movies.json` | **Yes, overwrites** | No | No | Leaves part of the list loaded | [below](#import_movies-obsolete) |
-| `sync_wikidata_movie` | **Obsolete.** Loads one title from Wikidata | **Yes, overwrites and damages the name** | Yes | No | Safe | [below](#sync_wikidata_movie-obsolete) |
 
 What the commands need:
 
 - **PostgreSQL:** `reindex_search`, `rebuild_search_index`, `import_animation`,
   `import_series`, `import_country_movies`, `import_all_movies`.
-- **`TMDB_READ_TOKEN` or `TMDB_API_KEY` in `.env`:** every `import_*` except
-  `import_movies`, plus `fill_collections`, `fill_person_photos`,
-  `link_legacy_tmdb` and `backfill_tmdb_popularity --resolve-missing`.
+- **`TMDB_READ_TOKEN` or `TMDB_API_KEY` in `.env`:** every `import_*`,
+  `fill_collections`, `fill_person_photos`, `link_legacy_tmdb` and
+  `backfill_tmdb_popularity --resolve-missing`.
 - **A Celery broker and a running worker:** `check_wikidata`.
-
-`fill_universes --help` currently fails with a `TypeError` (a `%` in the help
-text of one option). The command itself is not affected; its options are in
-[its guide](README_fill_universes.md) and at the top of its code.
 
 ## The scheduled import (`import_daily`)
 
@@ -200,18 +193,3 @@ writes its name to the **worker's** log. It changes nothing.
 ```bash
 python manage.py check_wikidata Q172241
 ```
-
-## `import_movies` (obsolete)
-
-Do not run it. It loads the 135 titles of `movies/movies.json`, an early sample
-list, matching by exact name and year. For a title that already exists it
-replaces the rating and description and **clears the uploaded cover**, because
-the file has no `cover` values. Use the importers in the table instead.
-
-## `sync_wikidata_movie` (obsolete)
-
-Do not run it. It saves the names in all languages as one piece of text, so the
-title's English name becomes `{'ru': '…', 'en': '…'}`; the English description is
-damaged in the same way. Its warning recommends `migrate_movies`,
-which does not exist. To add one title, use the staff page
-`/movies/wikidata/search/`.

@@ -73,7 +73,7 @@ TMDB заполняются сообществом: возможны пропу�
 Из корня текущего репозитория, сначала dry-run на **20 кандидатов всего**:
 
 ```bash
-cd /home/server/apps/Rafs
+cd <папка проекта>
 .venv/bin/python manage.py import_anime --media-type both --limit 20 --dry-run
 ```
 
@@ -87,7 +87,7 @@ cd /home/server/apps/Rafs
 
 ```bash
 tmux new-session -s rafs-anime
-cd /home/server/apps/Rafs
+cd <папка проекта>
 .venv/bin/python manage.py import_anime --media-type both --limit 10000
 ```
 
