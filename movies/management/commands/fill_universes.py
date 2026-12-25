@@ -60,7 +60,7 @@ class Command(BaseCommand):
         parser.add_argument("--max-age-days", type=float, default=7.0, help="Cached answers older than this are requested again.")
         parser.add_argument("--sparql-delay", type=float, default=MIN_DELAYS["sparql"])
         parser.add_argument("--allow-mass-delete", action="store_true",
-                            help=f"Delete stale universes even when they are more than {DELETE_SHARE_GUARD:.0%} of the stored ones.")
+                            help=f"Delete stale universes even when they are more than {DELETE_SHARE_GUARD:.0%}% of the stored ones.")
 
     def handle(self, *args, **options):
         if not math.isfinite(options["sparql_delay"]) or options["sparql_delay"] < MIN_DELAYS["sparql"]:
