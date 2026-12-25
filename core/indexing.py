@@ -12,7 +12,7 @@ from movies.services.playlist_visibility import public_playlists
 # A live account with a review that has text or with a public playlist. Ratings without text are not
 # shown to other people, so on their own they leave the profile empty for a visitor.
 INDEXABLE_PROFILE = Q(is_active=True, is_deleted=False) & (
-    Q(Exists(Review.objects.filter(user=OuterRef("pk")).exclude(text="")))
+    Q(Exists(Review.objects.filter(user=OuterRef("pk")).with_text()))
     | Q(Exists(Playlist.objects.filter(owner=OuterRef("pk"), is_public=True)))
 )
 # The same rule as a column: User.objects.annotate(is_indexable=IS_INDEXABLE_PROFILE).

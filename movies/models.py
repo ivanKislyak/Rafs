@@ -5,6 +5,7 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 from decimal import Decimal
 from taggit.managers import TaggableManager
 from .movie_models import TypeOfWork, Genre, Country, Studio, Person
+from .querysets import ReviewQuerySet
 from parler.models import TranslatableModel, TranslatedFields
 from django.contrib.postgres.indexes import GinIndex
 from django.contrib.contenttypes.models import ContentType
@@ -145,6 +146,8 @@ class Review(models.Model):
     contains_spoiler = models.BooleanField(blank=True, default=False, verbose_name=_("Contains spoilers"))
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created at"))
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated at"))
+
+    objects = ReviewQuerySet.as_manager()
 
     def save(self, *args, **kwargs):
         rating_sides = [self.rating]

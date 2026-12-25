@@ -10,4 +10,4 @@ def reviews_visible_to(viewer: User | AnonymousUser, author: User) -> QuerySet[R
     if viewer == author:
         return reviews
     else:
-        return reviews.exclude(text="")
+        return reviews.with_text()

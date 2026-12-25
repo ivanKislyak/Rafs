@@ -138,7 +138,7 @@ def movie_detail(request, movie_id):
     replies = ReviewReply.objects.select_related("user").order_by("created_at")
     reviews = list(
         Review.objects.filter(movie=movie)
-        .exclude(text="")
+        .with_text()
         .select_related("user")
         .prefetch_related(
             "votes",

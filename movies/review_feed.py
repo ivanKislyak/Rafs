@@ -116,7 +116,7 @@ def popular_ranking(period=None):
     then to the newer review. Cards still show the full counts (feed_queryset), the author's vote included.
     """
     others = ~Q(votes__user=F("user"))
-    reviews = Review.objects.exclude(text="")
+    reviews = Review.objects.with_text()
     if period is not None:
         reviews = reviews.filter(created_at__gte=timezone.now() - period)
     return (
@@ -165,7 +165,7 @@ class RankedReviews:
 
 def public_feed_reviews(viewer, sort):
     """Cards of the public feed in a sort of PUBLIC_FEED: reviews with text only."""
-    cards = feed_queryset(viewer).exclude(text="")
+    cards = feed_queryset(viewer).with_text()
     if sort in POPULAR_SORTS:
         return RankedReviews(popular_review_ids(sort), cards)
     return cards.order_by("-created_at", "-pk")
