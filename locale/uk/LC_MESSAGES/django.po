@@ -1032,14 +1032,6 @@ msgstr "Кадри – ваші очки досвіду"
 msgid "Open profile"
 msgstr "Відкрити профіль"
 
-#: .\templates\_header.html:221 .\templates\_header.html:234
-msgid "Light theme"
-msgstr "Світла тема"
-
-#: .\templates\_header.html:222
-msgid "Dark theme"
-msgstr "Темна тема"
-
 #: .\templates\_header.html:247
 msgid "Log out"
 msgstr "Вийти"
@@ -2684,16 +2676,6 @@ msgstr "Показує одноразове повідомлення після 
 #: core/templates/core/privacy.html
 msgid "Until the message is shown"
 msgstr "Доки повідомлення не буде показано"
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "Remembers the light or dark theme. Stored in the browser (localStorage) and never sent to the server"
-msgstr "Запам’ятовує світлу або темну тему. Зберігається в браузері (localStorage) і не надсилається на сервер"
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "Until you clear the browser data"
-msgstr "Доки ви не очистите дані браузера"
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html

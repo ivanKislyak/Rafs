@@ -1032,14 +1032,6 @@ msgstr "Los fotogramas son tus puntos de experiencia"
 msgid "Open profile"
 msgstr "Abrir perfil"
 
-#: .\templates\_header.html:221 .\templates\_header.html:234
-msgid "Light theme"
-msgstr "Tema claro"
-
-#: .\templates\_header.html:222
-msgid "Dark theme"
-msgstr "Tema oscuro"
-
 #: .\templates\_header.html:247
 msgid "Log out"
 msgstr "Cerrar sesión"
@@ -2680,16 +2672,6 @@ msgstr "Muestra un mensaje único tras una acción"
 #: core/templates/core/privacy.html
 msgid "Until the message is shown"
 msgstr "Hasta que se muestra el mensaje"
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "Remembers the light or dark theme. Stored in the browser (localStorage) and never sent to the server"
-msgstr "Recuerda el tema claro u oscuro. Se guarda en el navegador (localStorage) y nunca se envía al servidor"
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "Until you clear the browser data"
-msgstr "Hasta que borres los datos del navegador"
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html

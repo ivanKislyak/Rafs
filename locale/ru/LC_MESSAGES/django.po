@@ -1032,14 +1032,6 @@ msgstr "Кадры – ваши очки опыта"
 msgid "Open profile"
 msgstr "Открыть профиль"
 
-#: .\templates\_header.html:221 .\templates\_header.html:234
-msgid "Light theme"
-msgstr "Светлая тема"
-
-#: .\templates\_header.html:222
-msgid "Dark theme"
-msgstr "Тёмная тема"
-
 #: .\templates\_header.html:247
 msgid "Log out"
 msgstr "Выйти"
@@ -2645,14 +2637,6 @@ msgstr "Показывает разовое сообщение после дей
 #: core/templates/core/privacy.html
 msgid "Until the message is shown"
 msgstr "Пока сообщение не будет показано"
-
-#: core/templates/core/privacy.html
-msgid "Remembers the light or dark theme. Stored in the browser (localStorage) and never sent to the server"
-msgstr "Запоминает светлую или тёмную тему. Хранится в браузере (localStorage) и не отправляется на сервер"
-
-#: core/templates/core/privacy.html
-msgid "Until you clear the browser data"
-msgstr "Пока вы не очистите данные браузера"
 
 #: core/templates/core/privacy.html
 msgid "Who receives your data"
