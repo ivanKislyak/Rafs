@@ -163,35 +163,6 @@
   margin: 0;
 }
 
-.header-theme-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  width: 100%;
-  padding: 9px 12px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: .9rem;
-  cursor: pointer;
-}
-
-.header-theme-toggle:hover {
-  background: var(--color-surface-hover);
-  color: var(--color-text);
-}
-
-.theme-icon-moon, [data-theme="light"] .theme-icon-sun {
-  display: none;
-}
-
-[data-theme="light"] .theme-icon-moon {
-  display: block;
-}
-
 @media (max-width: 900px) {
   .header-username, .header-profile-chevron {
     display: none;

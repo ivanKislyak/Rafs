@@ -1,4 +1,4 @@
-/* Notification bell in the header. Colours come from the base.css theme tokens (light and dark). */
+/* Notification bell in the header. Colours come from the base.css tokens. */
 .notification-bell {
   position: relative;
 }

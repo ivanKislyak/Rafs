@@ -1032,14 +1032,6 @@ msgstr "Frames sind deine Erfahrungspunkte"
 msgid "Open profile"
 msgstr "Profil öffnen"
 
-#: .\templates\_header.html:221 .\templates\_header.html:234
-msgid "Light theme"
-msgstr "Helles Design"
-
-#: .\templates\_header.html:222
-msgid "Dark theme"
-msgstr "Dunkles Design"
-
 #: .\templates\_header.html:247
 msgid "Log out"
 msgstr "Abmelden"
@@ -2676,16 +2668,6 @@ msgstr "Zeigt nach einer Aktion eine einmalige Meldung"
 #: core/templates/core/privacy.html
 msgid "Until the message is shown"
 msgstr "Bis die Meldung angezeigt wurde"
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "Remembers the light or dark theme. Stored in the browser (localStorage) and never sent to the server"
-msgstr "Merkt sich das helle oder dunkle Design. Wird im Browser gespeichert (localStorage) und nie an den Server gesendet"
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "Until you clear the browser data"
-msgstr "Bis du die Browserdaten löschst"
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html

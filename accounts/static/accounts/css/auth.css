@@ -123,7 +123,7 @@
   font-size: 0.88rem;
 }
 
-/* The card stays dark in both themes, so the consent row uses the card's colours. */
+/* The card has its own colours, so the consent row uses them too. */
 .register-form-consent {
   display: grid;
   gap: 7px;

@@ -52,7 +52,7 @@ temporary development data.
 **Site**
 
 - Interface in English, Russian, Ukrainian, Kazakh, Spanish, and German
-- Light and dark themes, and an optional seasonal theme
+- Dark interface, and an optional [seasonal theme](#seasonal-theme-and-award)
 - [Privacy policy](#privacy) with recorded consent, and community guidelines
 - Rate limits on writing and search, and a lockout after repeated failed logins
 - Sitemaps, `robots.txt`, canonical URLs, Open Graph and JSON-LD metadata
@@ -309,7 +309,8 @@ These APIs always work with the signed-in user:
 ### Seasonal theme and award
 
 Set `SITE_EVENT=halloween-2026` in `.env` and restart the site to turn on the
-Halloween look; an empty value turns it off. Its styles are in
+Halloween look; an empty value turns it off. It is dark, like the rest of the site.
+Its styles are in
 [`static/css/halloween.css`](static/css/halloween.css).
 
 The "Review or Treat" achievement is independent of the theme. It is given once per

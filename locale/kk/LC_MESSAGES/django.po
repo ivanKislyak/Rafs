@@ -1032,14 +1032,6 @@ msgstr "Кадрлар – тәжірибе ұпайларыңыз"
 msgid "Open profile"
 msgstr "Профильді ашу"
 
-#: .\templates\_header.html:221 .\templates\_header.html:234
-msgid "Light theme"
-msgstr "Ашық тақырып"
-
-#: .\templates\_header.html:222
-msgid "Dark theme"
-msgstr "Қараңғы тақырып"
-
 #: .\templates\_header.html:247
 msgid "Log out"
 msgstr "Шығу"
@@ -2676,16 +2668,6 @@ msgstr "Әрекеттен кейін бір реттік хабарлама к�
 #: core/templates/core/privacy.html
 msgid "Until the message is shown"
 msgstr "Хабарлама көрсетілгенше"
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "Remembers the light or dark theme. Stored in the browser (localStorage) and never sent to the server"
-msgstr "Ашық немесе қараңғы тақырыпты есте сақтайды. Браузерде (localStorage) сақталады және серверге жіберілмейді"
-
-# DRAFT: to be checked by a native speaker.
-#: core/templates/core/privacy.html
-msgid "Until you clear the browser data"
-msgstr "Браузер деректерін тазартқанша"
 
 # DRAFT: to be checked by a native speaker.
 #: core/templates/core/privacy.html

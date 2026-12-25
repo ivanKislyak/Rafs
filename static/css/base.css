@@ -7,6 +7,9 @@
 }
 
 :root {
+  /* The site is dark only: native fields, menus, the date picker and scrollbars are dark too. */
+  color-scheme: dark;
+
   --rafs-logo-red: #a9241d;
 
   --rafs-red-deep: #681010;
@@ -43,19 +46,6 @@
   --space-s: 5px;
   --space-m: 10px;
   --space-l: 20px;
-}
-
-[data-theme="light"] {
-  --color-bg: #f4f1ec;
-  --color-surface: #fcfaf7;
-  --color-surface-raised: #ffffff;
-  --color-border: #d3cec6;
-
-  --color-text: #17191d;
-  --color-text-muted: #646a73;
-  --color-accent: var(--rafs-red-action);
-  --color-accent-surface-hover: color-mix(in srgb, var(--rafs-red-action) 8%, var(--color-surface-raised));
-  --color-accent-glow: rgb(145 24 24 / 8%);
 }
 
 @font-face {

@@ -1,4 +1,8 @@
 (() => {
+  // Clears the saved choice of the removed light theme. The line below can go after March 2027.
+  // prettier-ignore
+  try { localStorage.removeItem("rafs-theme"); } catch { /* Storage is blocked: nothing to clear. */ }
+
   const header = document.querySelector("[data-site-header]");
   if (!header) {
     return;
@@ -58,8 +62,8 @@
       }
     });
     item.panel.addEventListener("click", (event) => {
-      if (event.target.closest("a, [data-theme-toggle], .header-logout-button")) {
-        close(item, Boolean(event.target.closest("[data-theme-toggle]")));
+      if (event.target.closest("a, .header-logout-button")) {
+        close(item);
       }
     });
   });

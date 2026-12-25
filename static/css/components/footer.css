@@ -36,14 +36,6 @@
   object-fit: contain;
 }
 
-/* The front K is white on the dark theme and text-coloured on the light one: each theme hides the
-   other's logo. Only hiding here, and heavier than halloween.css's .halloween-art rule, so the
-   seasonal logos follow the theme too. */
-html:not([data-theme="light"]) .footer-logo.footer-logo--light,
-html[data-theme="light"] .footer-logo.footer-logo--dark {
-  display: none;
-}
-
 .added-option {
   margin: 12px 0 24px;
   color: var(--color-text-muted);

@@ -11,6 +11,8 @@ images are never downloaded. See css/halloween.css for the handoff.
 <html lang="{{ CURRENT_LANGUAGE }}"{% if site_event %} data-event="{{ site_event }}"{% endif %}>
     <head>
         <meta charset="UTF-8" />
+        {# Before the stylesheets: the browser paints a dark page while they load. #}
+        <meta name="color-scheme" content="dark">
         {# Bootstrap 5.0.2 is served from our own static files, so no page request goes to a CDN. #}
         <link href="{% static 'vendor/bootstrap-5.0.2/bootstrap.min.css' %}" rel="stylesheet">
         {% block social_meta %}
@@ -51,7 +53,6 @@ images are never downloaded. See css/halloween.css for the handoff.
             <link rel="apple-touch-icon" href="{% static 'images/apple-touch-icon.png' %}">
         {% endif %}
         <script src="{% static 'js/event-assets.js' %}"></script>
-        <script src="{% static 'js/theme.js' %}"></script>
         <link rel="stylesheet" href="{% static 'css/base.css' %}" />
         <link rel="stylesheet" href="{% static 'css/components/footer.css' %}" />
         <link rel="stylesheet" href="{% static 'css/components/header.css' %}" />

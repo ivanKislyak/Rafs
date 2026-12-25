@@ -61,7 +61,7 @@ class PrivacyPageTests(TestCase):
                 self.assertIn(f'href="mailto:{CONTACT_EMAIL}"', html)
                 self.assertIn(POLICY_VERSION, html)
                 self.assertIn('rel="canonical" href="https://rafs.app/privacy/"', html)
-                for name in ("sessionid", "csrftoken", "django_language", "messages", "rafs-theme"):
+                for name in ("sessionid", "csrftoken", "django_language", "messages"):
                     self.assertIn(f"<code>{name}</code>", html)
 
     def test_english_and_russian_texts_are_complete(self):
@@ -158,9 +158,6 @@ class PrivacyPageTests(TestCase):
         self.assertFalse(settings.AXES_USE_ATTEMPT_EXPIRATION)
         self.assertEqual(CONTACT_EMAIL, settings.FEEDBACK_EMAIL)
         self.assertEqual(inspect.signature(cleanup_read_notifications).parameters["days"].default, 90)
-        theme_js = finders.find("js/theme.js")
-        with open(theme_js, encoding="utf-8") as stream:
-            self.assertIn('const storageKey = "rafs-theme"', stream.read())
         longest = {"min": 60, "hour": 3600, "day": 86400}
         windows = [longest[rate.split("/")[1]] for rate in settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"].values()]
         self.assertLessEqual(max(windows), 24 * 3600)
