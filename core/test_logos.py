@@ -1,4 +1,4 @@
-"""Logos: SVG files in the header, the 500 page, the About page and the footer, one footer logo per theme."""
+"""Logos: SVG files in the header, the 500 page, the About page and the footer."""
 
 import re
 
@@ -7,11 +7,8 @@ from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.views.defaults import server_error
 
-FOOTER = {"footer-logo--dark": "images/kk-logo.svg", "footer-logo--light": "images/kk-logo-light.svg"}
-HALLOWEEN_FOOTER = {
-    "footer-logo--dark": "images/kk-logo-halloween.svg",
-    "footer-logo--light": "images/kk-logo-halloween-light.svg",
-}
+FOOTER_LOGO = "images/kk-logo.svg"
+SEASONAL_FOOTER_LOGO = "images/kk-logo-halloween.svg"
 
 
 def images(html: str) -> list[tuple[str, str]]:
@@ -42,26 +39,26 @@ class LogoTests(TestCase):
                                            "images/red_gl_rafs_logo.svg"])
         self.assert_files_exist(sources)
 
-    def test_footer_has_one_logo_per_theme(self):
+    def footer_logos(self) -> dict[str, str]:
         html = self.client.get(reverse("core:home")).content.decode()
-        footer = {cls.split()[1]: src for cls, src in images(html) if cls.startswith("footer-logo")}
-        self.assertEqual(footer, FOOTER)
-        self.assert_files_exist(footer.values())
+        return {src: cls for cls, src in images(html) if cls.startswith("footer-logo")}
+
+    def test_footer_has_one_logo(self):
+        self.assertEqual(self.footer_logos(), {FOOTER_LOGO: "footer-logo"})
+        self.assert_files_exist([FOOTER_LOGO])
 
     @override_settings(SITE_EVENT="halloween-2026")
-    def test_halloween_footer_has_its_own_logo_per_theme(self):
-        html = self.client.get(reverse("core:home")).content.decode()
-        seasonal = {cls.split()[1]: src for cls, src in images(html) if "halloween-art" in cls.split()
-                    and cls.startswith("footer-logo")}
-        self.assertEqual(seasonal, HALLOWEEN_FOOTER)
-        self.assert_files_exist(seasonal.values())
+    def test_seasonal_footer_hides_the_usual_logo_and_shows_its_own(self):
+        self.assertEqual(self.footer_logos(), {FOOTER_LOGO: "footer-logo",
+                                               SEASONAL_FOOTER_LOGO: "footer-logo halloween-art"})
+        self.assert_files_exist([FOOTER_LOGO, SEASONAL_FOOTER_LOGO])
+        with open(finders.find("css/halloween.css"), encoding="utf-8") as stream:
+            css = stream.read()
+        # Only .halloween-art stays visible while the event is on; base.css hides it the rest of the time.
+        self.assertRegex(css, r'\.footer-logo:not\(\.halloween-art\) \{\s*display: none;')
+        self.assertRegex(css, r'html\[data-event="halloween-2026"\] \.halloween-art \{\s*display: block;')
 
-    def test_the_light_variant_differs_only_by_the_front_letter(self):
-        for dark, light in ((FOOTER["footer-logo--dark"], FOOTER["footer-logo--light"]),
-                            (HALLOWEEN_FOOTER["footer-logo--dark"], HALLOWEEN_FOOTER["footer-logo--light"])):
-            with self.subTest(light=light):
-                with open(finders.find(dark)) as dark_file, open(finders.find(light)) as light_file:
-                    dark_svg, light_svg = dark_file.read(), light_file.read()
-                self.assertIn('fill="white"', dark_svg)
-                self.assertNotIn('fill="white"', light_svg)
-                self.assertEqual(re.sub(r'fill="[^"]*"', "", dark_svg), re.sub(r'fill="[^"]*"', "", light_svg))
+    def test_light_logos_are_gone(self):
+        for path in ("images/kk-logo-light.svg", "images/kk-logo-halloween-light.svg"):
+            with self.subTest(path=path):
+                self.assertIsNone(finders.find(path))

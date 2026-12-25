@@ -7,21 +7,14 @@
         <div class="main-left-info">
             <div class="child-left-info">
                 <a class="logo" href="{% url 'core:home' %}">
-                    {# One logo per theme: CSS shows the one of html[data-theme], set by theme.js before the first paint. #}
-                    <img class="footer-logo footer-logo--dark"
+                    {# The seasonal theme hides the usual logo and shows its own (css/halloween.css). #}
+                    <img class="footer-logo"
                          src="{% static 'images/kk-logo.svg' %}"
                          alt=""
                          aria-hidden="true" />
-                    <img class="footer-logo footer-logo--light"
-                         src="{% static 'images/kk-logo-light.svg' %}"
-                         alt=""
-                         aria-hidden="true" />
                     {% if site_event == "halloween-2026" %}
-                    <img class="footer-logo footer-logo--dark halloween-art"
+                    <img class="footer-logo halloween-art"
                          src="{% static 'images/kk-logo-halloween.svg' %}"
-                         alt="" aria-hidden="true" />
-                    <img class="footer-logo footer-logo--light halloween-art"
-                         src="{% static 'images/kk-logo-halloween-light.svg' %}"
                          alt="" aria-hidden="true" />
                     {% endif %}
                 </a>
