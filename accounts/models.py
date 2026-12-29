@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from movies.models import Movie
 from django.conf import settings
 from django.utils import timezone
+from django.db.models import Q
 
 class Achievement(models.Model):
     name = models.CharField(max_length=50, verbose_name=_("Name"))
@@ -151,4 +152,47 @@ class SearchHistory(models.Model):
 
     def __str__(self):
         return self.query
+
+class FramesTransaction(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="frames_transactions", verbose_name=_("User"),
+    )
+    amount = models.IntegerField(verbose_name=_("Amount"))
+
+    class Reason(models.TextChoices):
+        REVIEW = 'review', _("Review")
+        REVIEW_REVOKED = 'review_revoked', _("Review Revoked")
+        BONUS = 'bonus', _("Bonus")
+
+    reason = models.CharField(choices=Reason.choices, max_length=54)
+    review = models.ForeignKey(
+        "movies.Review",
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        verbose_name=_("Review"),
+    )
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        null=True,
+        blank=True,
+        verbose_name=_("Actor"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created at")) 
+
+    class Meta:
+        ordering = ['-created_at']
+        constraints = [
+            models.CheckConstraint(
+                condition=~Q(amount=0),
+                name="amount_not_zero"
+            )
+        ]
     
+    def __str__(self):
+        return f"{self.user_id}, amount ({self.amount}) for {self.reason}"
+
