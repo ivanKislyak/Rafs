@@ -3,12 +3,12 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
 
-def check_is_integer(value):
+def check_is_integer(value) -> bool:
     """A real int: not bool (True is an int in Python), not float, not str."""
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def check_is_positive_integer(value):
+def check_is_positive_integer(value) -> bool:
     return check_is_integer(value) and value > 0
 
 

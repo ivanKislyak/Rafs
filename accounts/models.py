@@ -182,7 +182,7 @@ class FramesTransaction(models.Model):
         blank=True,
         verbose_name=_("Actor"),
     )
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created at")) 
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created at"))
 
     class Meta:
         ordering = ['-created_at']
