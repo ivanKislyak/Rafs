@@ -132,6 +132,19 @@ class FramesFormatter(NotificationFormatter):
         return profile_url(self.notification)
 
 
+class FramesRevokedFormatter(NotificationFormatter):
+    """Frames were deducted from the recipient's account"""
+
+    kind = "frames_revoked"
+
+    def text(self) -> str:
+        amount = self.notification.amount or 0
+        return ngettext("-{amount} Frame", "-{amount} Frames", amount).replace("{amount}", str(amount))
+
+    def url(self) -> str | None:
+        return profile_url(self.notification)
+
+
 class LevelUpFormatter(NotificationFormatter):
     """The recipient reached a new level; `amount` is the level."""
 

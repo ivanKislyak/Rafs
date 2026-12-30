@@ -112,19 +112,24 @@ class StructureTests(FormatterTestCase):
         self.assertIn("badge", str(raised.exception))
 
     def test_a_new_kind_is_a_new_class_with_no_other_edit(self):
-        class FramesRevokedFormatter(NotificationFormatter):
-            kind = "frames_revoked"
+        class BirthdayFormatter(NotificationFormatter):
+            kind = "birthday"
 
             def text(self):
-                return f"-{self.notification.amount} Frames"
+                return f"RAFS is {self.notification.amount} today"
 
             def url(self):
                 return None
 
-        self.added.append("frames_revoked")
+        self.added.append("birthday")
+        formatter = NotificationFormatter.for_notification(self.note("birthday", amount=54))
+        self.assertIsInstance(formatter, BirthdayFormatter)
+        self.assertEqual(formatter.text_parts(), [{"text": "RAFS is 54 today", "strong": False}])  # the default
+
+    def test_revoked_frames_have_a_minus_and_lead_to_the_profile(self):
         formatter = NotificationFormatter.for_notification(self.note("frames_revoked", amount=100))
-        self.assertIsInstance(formatter, FramesRevokedFormatter)
-        self.assertEqual(formatter.text_parts(), [{"text": "-100 Frames", "strong": False}])  # the default
+        self.assertIn("-100", formatter.text())
+        self.assertEqual(formatter.url(), reverse("profile", kwargs={"username": "ivan"}))
 
     def test_a_subclass_needs_its_own_kind_and_both_methods(self):
         with self.assertRaises(TypeError):

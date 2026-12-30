@@ -7,6 +7,7 @@ class Notification(models.Model):
         REPLY = "reply", _("Reply")
         FRAMES = "frames", _("Frames")
         LEVEL_UP = "level_up", _("Level Up")
+        FRAMES_REVOKED = "frames_revoked", _("Frames revoked")
 
     recipient = models.ForeignKey(
         settings.AUTH_USER_MODEL,
