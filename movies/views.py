@@ -61,12 +61,14 @@ from .utils import url_template
 from core.throttling import (
     ScopedRateThrottle, WriteScopedRateThrottle, retry_after, retry_message, throttle_wait, throttled_json,
 )
-from accounts.models import User
+
 from .movie_models import Person, Studio
 from .services.movie_schema import movie_json_ld
 from .services.people import title_credits
+
+from accounts.models import User, FramesTransaction
 from accounts.services.achievements import award_review_or_treat
-from accounts.services.frames import award_frames
+from accounts.services.ledger import FramesService
 
 logger = logging.getLogger(__name__)
 
@@ -229,10 +231,11 @@ def make_review_form(request, movie_id):
             review.user = request.user
 
             with transaction.atomic():
+                review.save()
                 if is_new_review and not request.user.movies.filter(id=movie_id).exists():
                     request.user.movies.add(movie)
-                    award_frames(request.user, 100)
-                review.save()
+                    user_frame_service = FramesService(user=review.user)
+                    user_frame_service.award(amount=100, reason=FramesTransaction.Reason.REVIEW, review=review)
                 award, created = award_review_or_treat(review, previous_text)
                 if created:
                     name = award.achievement.name
@@ -645,12 +648,8 @@ class EditReplyAPIView(generics.RetrieveUpdateAPIView):
 @require_POST
 def delete_review(request, review_id):
     review = get_object_or_404(Review, id=review_id)
-    if review.user_id != request.user.id and not request.user.is_superuser:
-        raise PermissionDenied
-
     movie_id = review.movie_id
-
-    review.delete()
+    FramesService.delete_review(review, request.user)
     return redirect(feed_return_url(request) or reverse("movies:detail", kwargs={"movie_id": movie_id}))
 
 

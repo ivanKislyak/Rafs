@@ -93,6 +93,9 @@ class FramesService:
         revoked_transaction = user_frames_service.revoke(
             amount=frames_to_remove, reason=FramesTransaction.Reason.REVIEW_REVOKED, review=review, actor=by)
         revoked_frames = abs(revoked_transaction.amount) if revoked_transaction else 0
+        if revoked_frames:
+            # The reward was taken back, so a new review of this movie may earn it again.
+            review_author.movies.remove(review.movie_id)
 
         if revoked_frames and by != review_author:
             # Without a link to the review: Notification.review is CASCADE and would delete the notification.
