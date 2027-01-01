@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import date
 from html import escape
 from html.parser import HTMLParser
@@ -472,6 +473,63 @@ class ReviewFramesRewardTests(TransactionTestCase):
         review = Review.objects.filter(user=self.user).get(movie=self.movie)
         frames_transaction_record = FramesTransaction.objects.filter(user=self.user, review=review)
         self.assertEqual(list(frames_transaction_record.values_list('amount', 'reason')), [(100, FramesTransaction.Reason.REVIEW)])
+
+    def delete_review(self) -> None:
+        """Press "Delete" on the author's review as the signed-in user."""
+        review = Review.objects.get(user=self.user, movie=self.movie)
+        response = self.client.post(reverse("movies:delete_review", args=[review.pk]))
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(Review.objects.filter(user=self.user, movie=self.movie).exists())
+
+    def ledger(self) -> list[tuple[int, str]]:
+        """The author's ledger entries, oldest first."""
+        entries = FramesTransaction.objects.filter(user=self.user).order_by("pk")
+        return list(entries.values_list("amount", "reason"))
+
+    def test_author_deleting_own_review_loses_its_frames_without_a_notification(self):
+        self.submit_review("First review")
+        self.delete_review()
+
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.user_frames, 1)
+        # The review is gone, so its ledger entries no longer point to it (SET_NULL).
+        entry = FramesTransaction.objects.get(user=self.user, reason=FramesTransaction.Reason.REVIEW_REVOKED)
+        self.assertEqual((entry.amount, entry.review_id, entry.actor_id), (-100, None, self.user.pk))
+        self.assertFalse(Notification.objects.filter(kind=Notification.Kind.FRAMES_REVOKED).exists())
+
+    def test_moderator_deleting_a_review_takes_frames_from_its_author_and_notifies_them(self):
+        # Above the minimum of 1: frames wrongly taken from the moderator would show.
+        get_user_model().objects.filter(pk=self.superuser.pk).update(user_frames=501)
+        self.submit_review("First review")
+        self.client.force_login(self.superuser)
+        self.delete_review()
+
+        self.user.refresh_from_db()
+        self.superuser.refresh_from_db()
+        self.assertEqual((self.user.user_frames, self.superuser.user_frames), (1, 501))
+        self.assertEqual(self.ledger(), [(100, FramesTransaction.Reason.REVIEW),
+                                         (-100, FramesTransaction.Reason.REVIEW_REVOKED)])
+        self.assertFalse(FramesTransaction.objects.filter(user=self.superuser).exists())
+        notification = Notification.objects.get(kind=Notification.Kind.FRAMES_REVOKED)
+        self.assertEqual((notification.recipient_id, notification.actor_id, notification.amount),
+                         (self.user.pk, self.superuser.pk, 100))
+
+    def test_review_written_again_after_deletion_earns_frames_again(self):
+        self.submit_review("First review")
+        self.delete_review()
+        self.submit_review("Second review")
+
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.user_frames, 101)
+        self.assertEqual([amount for amount, _reason in self.ledger()], [100, -100, 100])
+
+    def test_editing_review_saves_the_text_and_adds_no_ledger_entry(self):
+        self.submit_review("First review")
+        self.submit_review("Updated review")
+
+        review = Review.objects.get(user=self.user, movie=self.movie)
+        self.assertEqual(review.text, "Updated review")
+        self.assertEqual(self.ledger(), [(100, FramesTransaction.Reason.REVIEW)])
 
 
 class ReviewVoteTests(TestCase):
@@ -1021,3 +1079,15 @@ class ReviewDeletionPermissionTests(TestCase):
         self.assertEqual(review_response.status_code, 302)
         self.assertFalse(ReviewReply.objects.filter(id=self.reply.id).exists())
         self.assertFalse(Review.objects.filter(id=self.review.id).exists())
+
+    def test_only_the_review_warns_that_its_frames_are_taken_back(self):
+        """A superuser sees both delete buttons on the movie page and in the feed."""
+        self.client.force_login(self.superuser)
+        for url in (reverse("movies:detail", args=[self.movie.id]), reverse("movies:show_reviews")):
+            with self.subTest(url=url):
+                html = self.client.get(url).content.decode()
+                review_text, reply_text = re.findall(r'data-delete-description="([^"]*)"', html)
+                self.assertTrue(review_text.startswith("The review will be removed from the site."), review_text)
+                self.assertTrue(review_text.endswith(" Frames awarded for this review will be taken back."), review_text)
+                self.assertTrue(reply_text.startswith("The reply will be removed from the site."), reply_text)
+                self.assertNotIn("Frames", reply_text)

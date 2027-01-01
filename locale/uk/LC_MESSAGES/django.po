@@ -2339,6 +2339,15 @@ msgstr[1] "+{amount} кадри"
 msgstr[2] "+{amount} кадрів"
 msgstr[3] "+{amount} кадра"
 
+# DRAFT
+#: notifications/formatters.py
+msgid "-{amount} Frame"
+msgid_plural "-{amount} Frames"
+msgstr[0] "-{amount} кадр"
+msgstr[1] "-{amount} кадри"
+msgstr[2] "-{amount} кадрів"
+msgstr[3] "-{amount} кадра"
+
 #: notifications/formatters.py
 msgid "New level: {amount}"
 msgstr "Новий рівень: {amount}"
@@ -3105,6 +3114,11 @@ msgstr "Лише оцінка, без тексту рецензії."
 #: movies/templates/movies/_review_card.html
 msgid "Add review text"
 msgstr "Додати текст рецензії"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/_review_card.html
+msgid "Frames awarded for this review will be taken back."
+msgstr "Кадри, нараховані за цю рецензію, буде списано."
 
 #: movies/review_feed.py
 msgid "Week"

@@ -2335,6 +2335,13 @@ msgid_plural "+{amount} Frames"
 msgstr[0] "+{amount} Frame"
 msgstr[1] "+{amount} Frames"
 
+# DRAFT
+#: notifications/formatters.py
+msgid "-{amount} Frame"
+msgid_plural "-{amount} Frames"
+msgstr[0] "-{amount} Frame"
+msgstr[1] "-{amount} Frames"
+
 #: notifications/formatters.py
 msgid "New level: {amount}"
 msgstr "Neues Level: {amount}"
@@ -3087,6 +3094,11 @@ msgstr "Nur eine Bewertung, ohne Rezensionstext."
 #: movies/templates/movies/_review_card.html
 msgid "Add review text"
 msgstr "Rezensionstext hinzufügen"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/_review_card.html
+msgid "Frames awarded for this review will be taken back."
+msgstr "Die für diese Rezension verdienten Frames werden wieder abgezogen."
 
 #: movies/review_feed.py
 msgid "Week"

@@ -2335,6 +2335,13 @@ msgid_plural "+{amount} Frames"
 msgstr[0] "+{amount} кадр"
 msgstr[1] "+{amount} кадр"
 
+# DRAFT
+#: notifications/formatters.py
+msgid "-{amount} Frame"
+msgid_plural "-{amount} Frames"
+msgstr[0] "-{amount} кадр"
+msgstr[1] "-{amount} кадр"
+
 #: notifications/formatters.py
 msgid "New level: {amount}"
 msgstr "Жаңа деңгей: {amount}"
@@ -3087,6 +3094,11 @@ msgstr "Тек баға, рецензия мәтінінсіз."
 #: movies/templates/movies/_review_card.html
 msgid "Add review text"
 msgstr "Рецензия мәтінін қосу"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/_review_card.html
+msgid "Frames awarded for this review will be taken back."
+msgstr "Осы рецензия үшін берілген кадрлар қайтарып алынады."
 
 #: movies/review_feed.py
 msgid "Week"

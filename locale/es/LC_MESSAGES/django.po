@@ -2337,6 +2337,14 @@ msgstr[0] "+{amount} fotograma"
 msgstr[1] "+{amount} de fotogramas"
 msgstr[2] "+{amount} fotogramas"
 
+# DRAFT
+#: notifications/formatters.py
+msgid "-{amount} Frame"
+msgid_plural "-{amount} Frames"
+msgstr[0] "-{amount} fotograma"
+msgstr[1] "-{amount} de fotogramas"
+msgstr[2] "-{amount} fotogramas"
+
 #: notifications/formatters.py
 msgid "New level: {amount}"
 msgstr "Nuevo nivel: {amount}"
@@ -3096,6 +3104,11 @@ msgstr "Solo una valoración, sin texto de reseña."
 #: movies/templates/movies/_review_card.html
 msgid "Add review text"
 msgstr "Añadir texto a la reseña"
+
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/_review_card.html
+msgid "Frames awarded for this review will be taken back."
+msgstr "Se retirarán los fotogramas ganados con esta reseña."
 
 #: movies/review_feed.py
 msgid "Week"
