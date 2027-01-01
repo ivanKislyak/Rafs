@@ -19,6 +19,7 @@ from django.urls import NoReverseMatch, reverse
 from django.utils import translation
 
 from notifications.models import Notification
+from accounts.models import FramesTransaction
 
 from .forms import MovieFilterForm, ReviewForm
 from .models import GlobalSearchIndex, Movie, Review, ReviewReply, ReviewVote
@@ -423,6 +424,12 @@ class ReviewFramesRewardTests(TransactionTestCase):
             username="reward-reviewer",
             password="test-password",
         )
+        self.superuser = get_user_model().objects.create_user(
+            username="superuser",
+            password="test-superuser",
+            email="test-superuser@mail.com",
+            is_superuser=True,
+        )
         self.movie = Movie.objects.create(name="Reward test movie", year=2024)
         self.client.force_login(self.user)
 
@@ -457,6 +464,14 @@ class ReviewFramesRewardTests(TransactionTestCase):
 
         notifications = Notification.objects.filter(recipient=self.user)
         self.assertEqual(list(notifications.values_list("kind", "amount")), [("frames", 100)])
+
+    def test_one_record_in_frames_transactions(self):
+        self.submit_review("First review")
+
+        self.user.refresh_from_db()
+        review = Review.objects.filter(user=self.user).get(movie=self.movie)
+        frames_transaction_record = FramesTransaction.objects.filter(user=self.user, review=review)
+        self.assertEqual(list(frames_transaction_record.values_list('amount', 'reason')), [(100, FramesTransaction.Reason.REVIEW)])
 
 
 class ReviewVoteTests(TestCase):
