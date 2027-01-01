@@ -3088,6 +3088,11 @@ msgstr "Тек баға, рецензия мәтінінсіз."
 msgid "Add review text"
 msgstr "Рецензия мәтінін қосу"
 
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/_review_card.html
+msgid "Frames awarded for this review will be taken back."
+msgstr "Осы рецензия үшін берілген кадрлар қайтарып алынады."
+
 #: movies/review_feed.py
 msgid "Week"
 msgstr "Апта"

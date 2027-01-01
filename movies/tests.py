@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import date
 from html import escape
 from html.parser import HTMLParser
@@ -1078,3 +1079,15 @@ class ReviewDeletionPermissionTests(TestCase):
         self.assertEqual(review_response.status_code, 302)
         self.assertFalse(ReviewReply.objects.filter(id=self.reply.id).exists())
         self.assertFalse(Review.objects.filter(id=self.review.id).exists())
+
+    def test_only_the_review_warns_that_its_frames_are_taken_back(self):
+        """A superuser sees both delete buttons on the movie page and in the feed."""
+        self.client.force_login(self.superuser)
+        for url in (reverse("movies:detail", args=[self.movie.id]), reverse("movies:show_reviews")):
+            with self.subTest(url=url):
+                html = self.client.get(url).content.decode()
+                review_text, reply_text = re.findall(r'data-delete-description="([^"]*)"', html)
+                self.assertTrue(review_text.startswith("The review will be removed from the site."), review_text)
+                self.assertTrue(review_text.endswith(" Frames awarded for this review will be taken back."), review_text)
+                self.assertTrue(reply_text.startswith("The reply will be removed from the site."), reply_text)
+                self.assertNotIn("Frames", reply_text)

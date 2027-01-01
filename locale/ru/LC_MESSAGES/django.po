@@ -2998,6 +2998,10 @@ msgstr "Только оценка, без текста рецензии."
 msgid "Add review text"
 msgstr "Добавить текст рецензии"
 
+#: movies/templates/movies/_review_card.html
+msgid "Frames awarded for this review will be taken back."
+msgstr "Кадры, начисленные за эту рецензию, будут списаны."
+
 #: movies/review_feed.py
 msgid "Week"
 msgstr "Неделя"

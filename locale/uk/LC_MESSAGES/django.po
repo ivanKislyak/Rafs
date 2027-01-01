@@ -3106,6 +3106,11 @@ msgstr "Лише оцінка, без тексту рецензії."
 msgid "Add review text"
 msgstr "Додати текст рецензії"
 
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/_review_card.html
+msgid "Frames awarded for this review will be taken back."
+msgstr "Кадри, нараховані за цю рецензію, буде списано."
+
 #: movies/review_feed.py
 msgid "Week"
 msgstr "Тиждень"

@@ -3097,6 +3097,11 @@ msgstr "Solo una valoración, sin texto de reseña."
 msgid "Add review text"
 msgstr "Añadir texto a la reseña"
 
+# DRAFT: to be checked by a native speaker.
+#: movies/templates/movies/_review_card.html
+msgid "Frames awarded for this review will be taken back."
+msgstr "Se retirarán los fotogramas ganados con esta reseña."
+
 #: movies/review_feed.py
 msgid "Week"
 msgstr "Semana"
