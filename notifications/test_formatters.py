@@ -197,6 +197,8 @@ class TextTests(FormatterTestCase):
             for amount, expected in zip((1, 2, 5, 21), FRAMES[language]):
                 with self.subTest(language=language, amount=amount):
                     self.assertEqual(self.text(self.note("frames", amount=amount), language), expected)
+                    self.assertEqual(self.text(self.note("frames_revoked", amount=amount), language),
+                                     expected.replace("+", "-"))
 
     def test_level_up_in_every_language(self):
         notification = self.note("level_up", amount=3)

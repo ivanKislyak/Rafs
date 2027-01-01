@@ -2339,6 +2339,15 @@ msgstr[1] "+{amount} кадри"
 msgstr[2] "+{amount} кадрів"
 msgstr[3] "+{amount} кадра"
 
+# DRAFT
+#: notifications/formatters.py
+msgid "-{amount} Frame"
+msgid_plural "-{amount} Frames"
+msgstr[0] "-{amount} кадр"
+msgstr[1] "-{amount} кадри"
+msgstr[2] "-{amount} кадрів"
+msgstr[3] "-{amount} кадра"
+
 #: notifications/formatters.py
 msgid "New level: {amount}"
 msgstr "Новий рівень: {amount}"

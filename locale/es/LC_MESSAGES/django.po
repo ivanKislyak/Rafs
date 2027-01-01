@@ -2337,6 +2337,14 @@ msgstr[0] "+{amount} fotograma"
 msgstr[1] "+{amount} de fotogramas"
 msgstr[2] "+{amount} fotogramas"
 
+# DRAFT
+#: notifications/formatters.py
+msgid "-{amount} Frame"
+msgid_plural "-{amount} Frames"
+msgstr[0] "-{amount} fotograma"
+msgstr[1] "-{amount} de fotogramas"
+msgstr[2] "-{amount} fotogramas"
+
 #: notifications/formatters.py
 msgid "New level: {amount}"
 msgstr "Nuevo nivel: {amount}"
