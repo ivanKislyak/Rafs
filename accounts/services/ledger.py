@@ -82,7 +82,9 @@ class FramesService:
         review_author: User = review.user
         if not by.is_superuser and by != review_author:
             raise PermissionDenied("Only the author or a moderator can delete this review")
-
+        
+        # Lock the author before counting: a second delete must wait and then find nothing to take.
+        User.objects.select_for_update().only("pk").get(pk=review_author.pk)
         user_frames_service = cls(review_author)
         frames_to_remove = user_frames_service.revocable_for(review)
 
